@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { Database } from "./client.js";
+import type { Database, DBTransaction } from "./client.js";
 
 /**
  * Runs `work` inside one transaction that has already executed
@@ -21,7 +21,7 @@ import type { Database } from "./client.js";
 export async function withWorkspace<T>(
   db: Database,
   workspaceId: string,
-  work: (tx: Database) => Promise<T>,
+  work: (tx: DBTransaction) => Promise<T>,
 ): Promise<T> {
   assertUuid(workspaceId);
 

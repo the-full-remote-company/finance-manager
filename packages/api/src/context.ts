@@ -1,4 +1,4 @@
-import type { Database } from "@finance/db";
+import type { Database, Db } from "@finance/db";
 
 /**
  * Request context.
@@ -20,7 +20,10 @@ export interface Context {
 }
 
 /** The identity a protected procedure runs as, resolved by middleware. */
-export interface AuthenticatedContext extends Context {
+export interface AuthenticatedContext extends Omit<Context, "db"> {
+  // Inside withWorkspace the db handle is a NodePgTransaction, not a bare NodePgDatabase.
+  // Omit + re-declare lets us widen db to Db without violating the extends constraint.
+  readonly db: Db;
   readonly session: {
     readonly sessionId: string;
     readonly userId: string;
