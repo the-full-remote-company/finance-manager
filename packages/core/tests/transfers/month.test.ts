@@ -4,7 +4,6 @@ import { type TransferInput, transfersForMonth } from "../../src/transfers/month
 // January 2026: year * 12 + (month - 1) = 2026 * 12 + 0 = 24312
 const JAN_2026 = 2026 * 12 + 0;
 const FEB_2026 = 2026 * 12 + 1;
-const APR_2026 = 2026 * 12 + 3;
 const EUR = "EUR";
 
 function base(overrides: Partial<TransferInput> = {}): TransferInput {

@@ -142,7 +142,10 @@
       "columnActions": "Aktionen",
       "editAction": "Bearbeiten",
       "directionIncome": "Einnahme",
-      "directionExpense": "Ausgabe"
+      "directionExpense": "Ausgabe",
+      "noticeDeadlineLabel": "Kündigungsfrist",
+      "descriptionLabel": "Beschreibung",
+      "deadlineApproaching": "Frist endet bald"
     },
     "rhythm": {
       "monthly": "Monatlich",
@@ -168,6 +171,8 @@
       "anchorMonthLabel": "Ankermonat",
       "startDateLabel": "Startdatum",
       "endDateLabel": "Vertragsende (optional)",
+      "noticeDeadlineLabel": "Kündigungsfrist (optional)",
+      "descriptionLabel": "Beschreibung (optional)",
       "amountLabel": "Betrag in Euro",
       "submit": "Verpflichtung anlegen",
       "submitting": "Wird angelegt …",

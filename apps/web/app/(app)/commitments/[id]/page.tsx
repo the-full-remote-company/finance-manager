@@ -46,6 +46,8 @@ export default function EditCommitmentPage() {
   const [anchorMonth, setAnchorMonth] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [noticeDeadline, setNoticeDeadline] = useState("");
+  const [description, setDescription] = useState("");
 
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -72,6 +74,8 @@ export default function EditCommitmentPage() {
         setAnchorMonth(commitment.anchorMonth ?? "");
         setStartDate(commitment.startDate);
         setEndDate(commitment.endDate ?? "");
+        setNoticeDeadline(commitment.noticeDeadline ?? "");
+        setDescription(commitment.description ?? "");
         setLoaded(true);
       })
       .catch(() => {
@@ -98,6 +102,8 @@ export default function EditCommitmentPage() {
         anchorMonth: rhythm === "monthly" ? undefined : anchorMonth,
         startDate,
         endDate: endDate.length > 0 ? endDate : null,
+        noticeDeadline: noticeDeadline.length > 0 ? noticeDeadline : null,
+        description: description.length > 0 ? description : null,
       });
       router.push("/commitments");
     } catch (error) {
@@ -246,6 +252,24 @@ export default function EditCommitmentPage() {
         value={endDate}
         onChange={setEndDate}
       />
+
+      <DatePicker
+        id="commitment-notice-deadline"
+        label={t("noticeDeadlineLabel")}
+        value={noticeDeadline}
+        onChange={setNoticeDeadline}
+      />
+
+      <div className="field">
+        <label htmlFor="commitment-description">{t("descriptionLabel")}</label>
+        <textarea
+          id="commitment-description"
+          value={description}
+          onChange={(event) => {
+            setDescription(event.target.value);
+          }}
+        />
+      </div>
 
       {formError !== null && <p role="alert">{formError}</p>}
 

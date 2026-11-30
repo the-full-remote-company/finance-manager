@@ -15,6 +15,19 @@ interface CommitmentRow {
   sourceAccountName: string;
   rhythm: "monthly" | "quarterly" | "half_yearly" | "yearly" | "one_off";
   currentAmount: { minor: string; currency: string };
+  noticeDeadline: string | null;
+  description: string | null;
+}
+
+/** True when the notice deadline falls within the next 30 days (inclusive). */
+function isDeadlineApproaching(noticeDeadline: string): boolean {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const deadline = new Date(noticeDeadline);
+  deadline.setHours(0, 0, 0, 0);
+  const diffMs = deadline.getTime() - today.getTime();
+  const diffDays = diffMs / (1000 * 60 * 60 * 24);
+  return diffDays >= 0 && diffDays <= 30;
 }
 
 /**
@@ -46,7 +59,31 @@ export default function CommitmentsPage() {
   }, [ready]);
 
   const columns: TableColumn<CommitmentRow>[] = [
-    { key: "name", header: t("columnName"), render: (row) => row.name },
+    {
+      key: "name",
+      header: t("columnName"),
+      render: (row) => (
+        <div>
+          <div>
+            {row.name}
+            {row.noticeDeadline && isDeadlineApproaching(row.noticeDeadline) ? (
+              <span className="pill" style={{ marginInlineStart: "0.5rem" }}>
+                {t("deadlineApproaching")}
+              </span>
+            ) : null}
+          </div>
+          {row.noticeDeadline ? (
+            <div style={{ fontSize: "0.875em", opacity: 0.75 }}>
+              {t("noticeDeadlineLabel")}:{" "}
+              {new Intl.DateTimeFormat("de-DE").format(new Date(row.noticeDeadline))}
+            </div>
+          ) : null}
+          {row.description ? (
+            <div style={{ fontSize: "0.875em", opacity: 0.75 }}>{row.description}</div>
+          ) : null}
+        </div>
+      ),
+    },
     { key: "category", header: t("columnCategory"), render: (row) => row.categoryName },
     { key: "account", header: t("columnAccount"), render: (row) => row.sourceAccountName },
     { key: "rhythm", header: t("columnRhythm"), render: (row) => tRhythm(row.rhythm) },
