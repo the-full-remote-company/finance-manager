@@ -63,8 +63,11 @@ export default function CommitmentsPage() {
       key: "name",
       header: t("columnName"),
       render: (row) => (
-        <div>
-          <div>
+        <div style={{ maxWidth: "16rem" }}>
+          <div
+            style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+            title={row.name}
+          >
             {row.name}
             {row.noticeDeadline && isDeadlineApproaching(row.noticeDeadline) ? (
               <span className="pill" style={{ marginInlineStart: "0.5rem" }}>
@@ -79,7 +82,18 @@ export default function CommitmentsPage() {
             </div>
           ) : null}
           {row.description ? (
-            <div style={{ fontSize: "0.875em", opacity: 0.75 }}>{row.description}</div>
+            <div
+              style={{
+                fontSize: "0.875em",
+                opacity: 0.75,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+              title={row.description}
+            >
+              {row.description}
+            </div>
           ) : null}
         </div>
       ),

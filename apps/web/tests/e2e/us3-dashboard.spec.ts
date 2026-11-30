@@ -13,6 +13,17 @@ async function registerFreshUser(page: Page, label: string): Promise<void> {
   await registerAndConfirm(page, { prefix: "dashboard", label, displayName: "Dashboard Test" });
 }
 
+async function setUpWorkspace(page: Page): Promise<void> {
+  await createAccount(page, "Girokonto");
+  await createCategory(page, "Wohnen", "Ausgabe");
+  await createCommitment(page, {
+    name: "Miete",
+    direction: "Ausgabe",
+    category: "Wohnen",
+    amount: "950,00",
+  });
+}
+
 function currentMonthStartDate(): string {
   const now = new Date();
   return `${String(now.getFullYear()).padStart(4, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
@@ -225,5 +236,41 @@ test.describe("US3: see a month summarised by category (Story 3)", () => {
     await page.goto("/dashboard");
     await expect(page.getByText("950,00").first()).toBeVisible();
     await expectNoSeriousA11yViolations(page, "/dashboard");
+  });
+
+  test("SC-006: first dashboard render completes in under 2 s on mobile (FR-035)", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile", "SC-006 is stated about a phone");
+
+    await registerFreshUser(page, "sc006-render");
+    await setUpWorkspace(page);
+
+    const start = Date.now();
+    await page.goto("/dashboard");
+    await expect(page.getByTestId("retrieved-at")).toBeVisible();
+    const elapsedMs = Date.now() - start;
+    expect(elapsedMs, `first dashboard render took ${String(elapsedMs)}ms`).toBeLessThan(2000);
+  });
+
+  test("SC-006: month switch from prefetched neighbour completes in under 1 s on mobile", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile", "SC-006 is stated about a phone");
+
+    await registerFreshUser(page, "sc006-switch");
+    await setUpWorkspace(page);
+
+    await page.goto("/dashboard");
+    await expect(page.getByTestId("retrieved-at")).toBeVisible();
+    // Allow the ±1 prefetch (T097) to finish so the neighbouring month is local.
+    await page.waitForTimeout(500);
+
+    const monthNav = page.getByTestId("month-nav");
+    const start = Date.now();
+    await monthNav.getByRole("button", { name: "Vorheriger Monat" }).click();
+    await expect(page.getByTestId("retrieved-at")).toBeVisible();
+    const elapsedMs = Date.now() - start;
+    expect(elapsedMs, `month switch took ${String(elapsedMs)}ms`).toBeLessThan(1000);
   });
 });

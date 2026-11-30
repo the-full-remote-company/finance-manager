@@ -63,7 +63,8 @@ export default function AccountsSettingsPage() {
       await reload();
     } catch (error) {
       const appError = toAppClientError(error);
-      setCreateError(appError?.appCode === "NAME_TAKEN" ? t("nameTaken") : t("genericError"));
+      if (appError?.appCode === "OFFLINE_READ_ONLY") setCreateError(tCommon("offlineReadOnly"));
+      else setCreateError(appError?.appCode === "NAME_TAKEN" ? t("nameTaken") : t("genericError"));
       nameRef.current?.focus();
     } finally {
       setSubmitting(false);
@@ -91,7 +92,23 @@ export default function AccountsSettingsPage() {
   }
 
   const columns: TableColumn<AccountRow>[] = [
-    { key: "name", header: t("columnName"), render: (row) => row.name },
+    {
+      key: "name",
+      header: t("columnName"),
+      render: (row) => (
+        <div
+          style={{
+            maxWidth: "14rem",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+          title={row.name}
+        >
+          {row.name}
+        </div>
+      ),
+    },
     { key: "note", header: t("columnNote"), render: (row) => row.note ?? "" },
     {
       key: "actions",

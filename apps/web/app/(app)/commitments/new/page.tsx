@@ -25,6 +25,7 @@ export default function NewCommitmentPage() {
   const router = useRouter();
   const t = useTranslations("commitments.form");
   const tErrors = useTranslations("commitments.errors");
+  const tCommon = useTranslations("common");
   const tRhythm = useTranslations("commitments.rhythm");
 
   const [accounts, setAccounts] = useState<Option[]>([]);
@@ -93,6 +94,9 @@ export default function NewCommitmentPage() {
     } catch (error) {
       const appError = toAppClientError(error);
       switch (appError?.appCode) {
+        case "OFFLINE_READ_ONLY":
+          setFormError(tCommon("offlineReadOnly"));
+          break;
         case "ANCHOR_REQUIRED":
           setFormError(tErrors("anchorRequired"));
           break;

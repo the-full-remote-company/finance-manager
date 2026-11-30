@@ -8,7 +8,8 @@
     "cancel": "Abbrechen",
     "delete": "Löschen",
     "rename": "Umbenennen",
-    "loading": "Wird geladen …"
+    "loading": "Wird geladen …",
+    "offlineReadOnly": "Diese Aktion erfordert eine Internetverbindung."
   },
   "auth": {
     "register": {

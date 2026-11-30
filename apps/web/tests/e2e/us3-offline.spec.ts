@@ -131,6 +131,9 @@ test.describe("US3: offline read-only dashboard (Story 3 scenarios 7–8)", () =
       // passed on the announcer before the error even rendered; on a slower
       // one the error rendered first and strict mode threw (CI).
       await expect(page.locator('p[role="alert"]')).toBeVisible();
+      await expect(page.locator('p[role="alert"]')).toContainText(
+        "Diese Aktion erfordert eine Internetverbindung.",
+      );
       const elapsedMs = Date.now() - start;
       // Failed immediately by the service worker's synthesised
       // `OFFLINE_READ_ONLY`, not left to hang to a transport timeout.

@@ -23,6 +23,7 @@ export default function DataRightsPage() {
   const ready = useRequireSession();
   const router = useRouter();
   const t = useTranslations("settings.data");
+  const tCommon = useTranslations("common");
 
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -75,6 +76,9 @@ export default function DataRightsPage() {
     } catch (error) {
       const appError = toAppClientError(error);
       switch (appError?.appCode) {
+        case "OFFLINE_READ_ONLY":
+          setDeleteError(tCommon("offlineReadOnly"));
+          break;
         case "AUTH_FAILED":
           setDeleteError(t("errors.authFailed"));
           break;

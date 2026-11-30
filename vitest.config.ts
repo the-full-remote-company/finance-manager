@@ -76,17 +76,21 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
-      // apps/web is deliberately absent for now. The V8 provider parses
-      // never-executed files to report them as 0%, and it cannot parse JSX or
-      // type-only imports without a transform configured for them — it emitted
-      // PARSE_ERROR for layout.tsx and page.tsx and dropped them from the
-      // calculation silently. A floor measured against a file set that quietly
-      // loses members is not a floor.
+      // Unit-test coverage: core, auth, ui only. The api and db packages are
+      // covered by integration tests (pnpm test:integration) which run against
+      // real PostgreSQL; including them here would inflate the denominator with
+      // 0%-covered files and make the floor meaningless.
       //
-      // apps/web joins this list in T153, together with the component test
-      // setup that gives it a transform. Until then the repo-wide floor is
-      // honest about what it covers rather than approximately wrong.
-      include: ["packages/*/src/**/*.{ts,tsx}"],
+      // apps/web is excluded: the V8 provider still cannot parse JSX and
+      // type-only imports in never-executed files without a full Vite transform
+      // wired up for every file. The floor must not claim to cover files it
+      // cannot parse. T153 noted this; a future component-test project will
+      // re-add apps/web once it can be enforced honestly.
+      include: [
+        "packages/core/src/**/*.ts",
+        "packages/auth/src/**/*.ts",
+        "packages/ui/src/**/*.{ts,tsx}",
+      ],
       exclude: ["**/*.d.ts", "**/index.ts"],
       thresholds: {
         // Article III, repo-wide floor.

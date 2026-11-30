@@ -142,5 +142,33 @@ describe("error contract", () => {
       expect(() => appError("MONTH_NOT_DUE", { dueMonths: ["2026-01", "2026-04"] })).not.toThrow();
       expect(() => appError("RATE_LIMITED", { retryAfterSeconds: 60 })).not.toThrow();
     });
+
+    it("Article VIII: NOT_FOUND carries no details", () => {
+      const error = notFound();
+      expect(error.details).toBeUndefined();
+      // The two cases — missing record and unauthorised record — produce
+      // byte-identical responses, per FR-003. No detail field could differ.
+    });
+
+    it("Article VIII: AUTH_FAILED carries no details (password, session, or email would be exposing internal state)", () => {
+      const error = appError("AUTH_FAILED");
+      expect(error.details).toBeUndefined();
+    });
+
+    it("Article VIII: AMOUNT_GAP detail carries a month string, not a monetary amount", () => {
+      // The key is 'firstUncoveredMonth' — a month string — never the amount
+      // that would have been in force for that month.
+      const error = appError("AMOUNT_GAP", { firstUncoveredMonth: "2026-01" });
+      expect(error.details?.firstUncoveredMonth).toBe("2026-01");
+      expect(error.details).not.toHaveProperty("amount");
+      expect(error.details).not.toHaveProperty("minor");
+    });
+
+    it("Article VIII: STILL_REFERENCED carries a count, not the account name or commitment identifiers", () => {
+      const error = appError("STILL_REFERENCED", { referenceCount: 3 });
+      expect(error.details?.referenceCount).toBe(3);
+      expect(error.details).not.toHaveProperty("accountName");
+      expect(error.details).not.toHaveProperty("commitmentIds");
+    });
   });
 });
