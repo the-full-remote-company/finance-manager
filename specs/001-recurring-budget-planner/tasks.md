@@ -381,17 +381,17 @@ any store.
 
 ### Tests for User Story 9 (write first, observe failing)
 
-- [ ] T142 [P] [US9] `packages/api/tests/data-rights-export.test.ts`: the export contains every field of every record the workspace holds, compared field by field against a populated fixture, and contains no `password_hash` and no session data (SC-008, FR-040)
-- [ ] T143 [P] [US9] `packages/api/tests/data-rights-delete.test.ts`: deletion requires re-authentication; it cascades to every tenant-scoped table in one transaction with no soft-delete flag anywhere; afterwards every previously valid identifier returns `NOT_FOUND` (FR-041, SC-009, Story 9 scenario 3)
-- [ ] T144 [P] [US9] `packages/api/tests/data-rights-audit.test.ts`: `export_performed` and `account_deleted` are recorded, and the retained `account_deleted` row has `workspace_id` and `user_id` set to `null` so it carries no personal data while remaining append-only (FR-006, Article VIII)
-- [ ] T145 [P] [US9] `apps/web/tests/e2e/us9-data-rights.spec.ts`: export and inspect the file; then delete the account, assert sign-out, assert every cache is gone from the device, and reuse the identifiers captured before deletion to assert nothing is reachable (SC-009); axe scan
+- [x] T142 [P] [US9] `packages/api/tests/data-rights-export.test.ts`: the export contains every field of every record the workspace holds, compared field by field against a populated fixture, and contains no `password_hash` and no session data (SC-008, FR-040)
+- [x] T143 [P] [US9] `packages/api/tests/data-rights-delete.test.ts`: deletion requires re-authentication; it cascades to every tenant-scoped table in one transaction with no soft-delete flag anywhere; afterwards every previously valid identifier returns `NOT_FOUND` (FR-041, SC-009, Story 9 scenario 3)
+- [x] T144 [P] [US9] `packages/api/tests/data-rights-audit.test.ts`: `export_performed` and `account_deleted` are recorded, and the retained `account_deleted` row has `workspace_id` and `user_id` set to `null` so it carries no personal data while remaining append-only (FR-006, Article VIII)
+- [x] T145 [P] [US9] `apps/web/tests/e2e/us9-data-rights.spec.ts`: export and inspect the file; then delete the account, assert sign-out, assert every cache is gone from the device, and reuse the identifiers captured before deletion to assert nothing is reachable (SC-009); axe scan
 
 ### Implementation for User Story 9
 
-- [ ] T146 [US9] Implement `dataRights.export` in `packages/api/src/routers/dataRights.ts`, emitting `schemaVersion: 1` with workspace, users, accounts, categories, commitments, amounts and overrides
-- [ ] T147 [US9] Implement `dataRights.deleteAccount`: re-authentication, one transaction, the workspace row deleted and cascaded, the audit row nulled, the cookie cleared
-- [ ] T148 [P] [US9] Build the export and delete-account flows in `apps/web/app/(app)/settings/`, with a confirmation that states the deletion is irreversible and requires the password
-- [ ] T149 [US9] Purge every cache and the persisted client store on deletion, on the same path as sign-out from T102 (FR-035e, SC-009)
+- [x] T146 [US9] Implement `dataRights.export` in `packages/api/src/routers/dataRights.ts`, emitting `schemaVersion: 1` with workspace, users, accounts, categories, commitments, amounts and overrides
+- [x] T147 [US9] Implement `dataRights.deleteAccount`: re-authentication, one transaction, the workspace row deleted and cascaded, the audit row nulled, the cookie cleared
+- [x] T148 [P] [US9] Build the export and delete-account flows in `apps/web/app/(app)/settings/`, with a confirmation that states the deletion is irreversible and requires the password
+- [x] T149 [US9] Purge every cache and the persisted client store on deletion, on the same path as sign-out from T102 (FR-035e, SC-009)
 
 **Checkpoint**: All nine stories are independently functional.
 
