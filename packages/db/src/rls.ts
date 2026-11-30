@@ -1,6 +1,14 @@
 import { sql } from "drizzle-orm";
 import type { Database } from "./client.js";
 
+// Drizzle passes a NodePgTransaction (a subclass of NodePgDatabase) into the transaction
+// callback, not a NodePgDatabase created by its own constructor. Inferring the tx type from
+// Database["transaction"] satisfies @typescript-eslint/no-unsafe-class-instance-assignment
+// without reaching into drizzle internals or weakening the type.
+type DBTransaction = Parameters<Database["transaction"]>[0] extends (tx: infer T) => Promise<unknown>
+  ? T
+  : never;
+
 /**
  * Runs `work` inside one transaction that has already executed
  * `SET LOCAL app.workspace_id`, which is what every RLS policy reads.
@@ -21,7 +29,7 @@ import type { Database } from "./client.js";
 export async function withWorkspace<T>(
   db: Database,
   workspaceId: string,
-  work: (tx: Database) => Promise<T>,
+  work: (tx: DBTransaction) => Promise<T>,
 ): Promise<T> {
   assertUuid(workspaceId);
 
