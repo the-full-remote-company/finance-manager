@@ -187,6 +187,33 @@
       "directionMismatch": "Die Richtung stimmt nicht mit der Kategorie überein.",
       "validationFailed": "Bitte die markierten Felder prüfen.",
       "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+    },
+    "amounts": {
+      "historyTitle": "Betragshistorie",
+      "addTitle": "Betrag hinzufügen",
+      "effectiveFromLabel": "Gültig ab",
+      "amountLabel": "Betrag",
+      "addSubmit": "Betrag hinzufügen",
+      "removeAction": "Entfernen",
+      "errors": {
+        "lastAmount": "Der letzte Betrag einer Verpflichtung kann nicht entfernt werden.",
+        "amountGap": "Nach dem Entfernen wären die frühesten Monate ohne gültigen Betrag.",
+        "effectiveMonthTaken": "Für diesen Monat ist bereits ein Betrag eingetragen.",
+        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+      }
+    },
+    "overrides": {
+      "title": "Monatsüberschreibungen",
+      "monthLabel": "Monat",
+      "amountLabel": "Betrag",
+      "setSubmit": "Überschreiben",
+      "removeAction": "Zurücksetzen",
+      "empty": "Keine Überschreibungen vorhanden.",
+      "errors": {
+        "monthNotActive": "Dieser Monat liegt außerhalb des aktiven Zeitraums.",
+        "monthNotDue": "Dieser Monat ist kein Fälligkeitsmonat dieser Verpflichtung.",
+        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+      }
     }
   },
   "transfers": {

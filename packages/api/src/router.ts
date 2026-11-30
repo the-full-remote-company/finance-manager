@@ -1,9 +1,11 @@
 import { accountsRouter } from "./routers/accounts.js";
+import { amountsRouter } from "./routers/amounts.js";
 import { authRouter } from "./routers/auth.js";
 import { categoriesRouter } from "./routers/categories.js";
 import { commitmentsRouter } from "./routers/commitments.js";
 import { dashboardRouter } from "./routers/dashboard.js";
 import { healthRouter } from "./routers/health.js";
+import { overridesRouter } from "./routers/overrides.js";
 import { transfersRouter } from "./routers/transfers.js";
 import { router } from "./trpc.js";
 
@@ -16,9 +18,11 @@ export const appRouter = router({
   health: healthRouter,
   auth: authRouter,
   accounts: accountsRouter,
+  amounts: amountsRouter,
   categories: categoriesRouter,
   commitments: commitmentsRouter,
   dashboard: dashboardRouter,
+  overrides: overridesRouter,
   transfers: transfersRouter,
 });
 
