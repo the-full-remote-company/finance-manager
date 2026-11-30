@@ -329,14 +329,14 @@ up to and including that month and absent from every month after it.
 
 ### Tests for User Story 7 (write first, observe failing)
 
-- [ ] T127 [P] [US7] `packages/core/tests/time/boundaries.test.ts`: months before the start month exclude the commitment; the month containing a 15 March start includes it at full amount; months after the end month exclude it and every total drops it; a commitment starting and ending inside one month counts for that month in full (FR-026, FR-026a, edge case)
-- [ ] T128 [P] [US7] `apps/web/tests/e2e/us7-contracts.spec.ts`: the notice deadline and the description are both visible in the commitment list without opening the record (Story 7 scenarios 4 and 6); `END_BEFORE_START` is explained inline; dates render in German locale conventions; axe scan
+- [x] T127 [P] [US7] `packages/core/tests/time/boundaries.test.ts`: months before the start month exclude the commitment; the month containing a 15 March start includes it at full amount; months after the end month exclude it and every total drops it; a commitment starting and ending inside one month counts for that month in full (FR-026, FR-026a, edge case)
+- [x] T128 [P] [US7] `apps/web/tests/e2e/us7-contracts.spec.ts`: the notice deadline and the description are both visible in the commitment list without opening the record (Story 7 scenarios 4 and 6); `END_BEFORE_START` is explained inline; dates render in German locale conventions; axe scan
 
 ### Implementation for User Story 7
 
-- [ ] T129 [P] [US7] Add `endDate`, `noticeDeadline` and `description` to the commitment form with inline validation, and confirm the projection boundaries already hold from T092
-- [ ] T130 [P] [US7] Include `noticeDeadline` and `description` in the `commitments.list` payload so both are satisfiable without a second request ([contracts/procedures.md](./contracts/procedures.md))
-- [ ] T131 [P] [US7] Display the deadline in the list with an approaching-deadline `.pill`, conveying urgency by label as well as colour and sending no notification — notifications are out of scope (FR-012, FR-043)
+- [x] T129 [P] [US7] Add `endDate`, `noticeDeadline` and `description` to the commitment form with inline validation, and confirm the projection boundaries already hold from T092
+- [x] T130 [P] [US7] Include `noticeDeadline` and `description` in the `commitments.list` payload so both are satisfiable without a second request ([contracts/procedures.md](./contracts/procedures.md))
+- [x] T131 [P] [US7] Display the deadline in the list with an approaching-deadline `.pill`, conveying urgency by label as well as colour and sending no notification — notifications are out of scope (FR-012, FR-043)
 
 **Checkpoint**: Projections are correct for anything that does not run forever.
 
