@@ -7,7 +7,7 @@ import {
   type Direction,
   type Rhythm,
 } from "@finance/core";
-import { and, eq, schema, type Database } from "@finance/db";
+import { and, eq, schema, type Db } from "@finance/db";
 import { z } from "zod";
 import { appError, notFound, toTrpcError } from "../errors.js";
 import {
@@ -79,7 +79,7 @@ function validateShapeRules(input: {
 }
 
 /** Resolves the category's direction, scoped by RLS; NOT_FOUND for a missing or foreign row (FR-003). */
-async function categoryDirection(db: Database, categoryId: string): Promise<Direction> {
+async function categoryDirection(db: Db, categoryId: string): Promise<Direction> {
   const [row] = await db
     .select({ direction: schema.categories.direction })
     .from(schema.categories)
@@ -89,7 +89,7 @@ async function categoryDirection(db: Database, categoryId: string): Promise<Dire
 }
 
 /** NOT_FOUND for an account id that does not resolve within the caller's workspace (FR-003). */
-async function assertAccountExists(db: Database, accountId: string): Promise<void> {
+async function assertAccountExists(db: Db, accountId: string): Promise<void> {
   const [row] = await db
     .select({ id: schema.accounts.id })
     .from(schema.accounts)
@@ -119,7 +119,7 @@ const commitmentSummaryOutput = z.object({
 });
 
 async function loadSummaries(
-  db: Database,
+  db: Db,
   filter?: {
     categoryId?: string | undefined;
     direction?: Direction | undefined;

@@ -11,6 +11,8 @@ export {
   createDatabase,
   createPool,
   type Database,
+  type Db,
+  type DBTransaction,
   type Pool,
   type PoolOptions,
 } from "./client.js";

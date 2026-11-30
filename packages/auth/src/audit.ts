@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { sql, type Database } from "@finance/db";
+import { sql, type Db } from "@finance/db";
 
 /**
  * The append-only audit log required by Article VIII and FR-006.
@@ -64,7 +64,7 @@ function assertDetailIsNotIdentifying(detail: AuditDetail): void {
   }
 }
 
-export async function recordAuditEvent(db: Database, event: AuditEventInput): Promise<void> {
+export async function recordAuditEvent(db: Db, event: AuditEventInput): Promise<void> {
   const detail = event.detail ?? {};
   assertDetailIsNotIdentifying(detail);
 

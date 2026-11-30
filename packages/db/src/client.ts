@@ -10,6 +10,20 @@ import * as schema from "./schema/index.js";
  */
 export type Database = NodePgDatabase<typeof schema>;
 
+// Drizzle passes a NodePgTransaction (a subclass of NodePgDatabase) into db.transaction()
+// callbacks. The new @typescript-eslint/no-unsafe-class-instance-assignment rule requires
+// annotating parameters with the actual runtime type rather than a structural supertype.
+// DBTransaction infers that type directly from Database so we don't reach into drizzle internals.
+export type DBTransaction = Parameters<Database["transaction"]>[0] extends (
+  tx: infer T,
+) => Promise<unknown>
+  ? T
+  : never;
+
+// Union accepted by any function that is called with both a top-level connection and a
+// transaction (e.g. recordAuditEvent, which is called from inside withWorkspace callbacks).
+export type Db = Database | DBTransaction;
+
 /** Re-exported so consumers need not depend on `pg` directly. */
 export type Pool = pg.Pool;
 

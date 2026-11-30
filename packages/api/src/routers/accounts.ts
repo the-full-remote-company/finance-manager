@@ -1,4 +1,4 @@
-import { eq, inArray, or, schema, sql, type Database } from "@finance/db";
+import { eq, inArray, or, schema, sql, type Db } from "@finance/db";
 import { z } from "zod";
 import { appError, notFound, toTrpcError } from "../errors.js";
 import { isUniqueViolation } from "../pg-errors.js";
@@ -165,7 +165,7 @@ export const accountsRouter = router({
  * source or as a transfer destination → both reference kinds count toward the
  * reported total."
  */
-async function countAccountReferences(db: Database, accountId: string): Promise<number> {
+async function countAccountReferences(db: Db, accountId: string): Promise<number> {
   const [row] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(schema.commitments)
