@@ -4,6 +4,7 @@ import { authRouter } from "./routers/auth.js";
 import { categoriesRouter } from "./routers/categories.js";
 import { commitmentsRouter } from "./routers/commitments.js";
 import { dashboardRouter } from "./routers/dashboard.js";
+import { dataRightsRouter } from "./routers/dataRights.js";
 import { healthRouter } from "./routers/health.js";
 import { overridesRouter } from "./routers/overrides.js";
 import { transfersRouter } from "./routers/transfers.js";
@@ -22,6 +23,7 @@ export const appRouter = router({
   categories: categoriesRouter,
   commitments: commitmentsRouter,
   dashboard: dashboardRouter,
+  dataRights: dataRightsRouter,
   overrides: overridesRouter,
   transfers: transfersRouter,
 });

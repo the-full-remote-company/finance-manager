@@ -229,5 +229,26 @@
     "shareLabel": "Anteil",
     "amountLabel": "Überweisung",
     "destinationTotalLabel": "Gesamtbetrag Zielkonto"
+  },
+  "settings": {
+    "data": {
+      "title": "Datenverwaltung",
+      "exportTitle": "Daten exportieren",
+      "exportDescription": "Exportiert alle Daten dieses Arbeitsbereichs als JSON-Datei. Enthält keine Passwörter oder Sitzungsdaten.",
+      "exportSubmit": "Daten herunterladen",
+      "exporting": "Wird exportiert …",
+      "deleteTitle": "Konto löschen",
+      "deleteWarning": "Diese Aktion ist unwiderruflich. Alle Daten dieses Arbeitsbereichs werden dauerhaft und vollständig gelöscht.",
+      "deletePasswordLabel": "Passwort bestätigen",
+      "deleteConfirmationLabel": "Zur Bestätigung DELETE eingeben",
+      "deleteConfirmationError": "Bitte genau DELETE eingeben, um die Löschung zu bestätigen.",
+      "deleteSubmit": "Konto unwiderruflich löschen",
+      "deleting": "Wird gelöscht …",
+      "errors": {
+        "authFailed": "Falsches Passwort.",
+        "rateLimited": "Zu viele Versuche. Bitte kurz warten.",
+        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+      }
+    }
   }
 }
