@@ -352,19 +352,19 @@ editing an amount never rewrites history.
 
 ### Tests for User Story 8 (write first, observe failing)
 
-- [ ] T132 [P] [US8] `packages/core/tests/amounts/in-force.test.ts`: the amount in force for a **due** month is the greatest effective month less than or equal to it; selecting on the due month rather than the displayed month is what keeps a smoothed view internally consistent — one charge, one amount, then divided (research B6, FR-021, FR-026b)
-- [ ] T133 [P] [US8] `packages/core/tests/amounts/overrides.test.ts`: an override replaces the charge for the month it names; removing it reverts to the amount in force; an override on an inactive month is rejected (FR-024); an override on a non-due month of a non-monthly commitment is rejected with `MONTH_NOT_DUE`, because there is no charge to replace and treating it as a smoothed share would break FR-028's exact-sum guarantee (OQ-1)
-- [ ] T134 [P] [US8] `packages/api/tests/amounts.test.ts`: `EFFECTIVE_MONTH_TAKEN` for two effective dates in the same calendar month (edge case); `NEGATIVE_AMOUNT`; `LAST_AMOUNT` when removing the only amount; `AMOUNT_GAP` when a removal would leave the earliest active months uncovered; a second override of one month replaces the first with no duplicate (edge case)
-- [ ] T135 [P] [US8] `apps/web/tests/e2e/us8-amount-history.spec.ts`: the independent-test scenario end to end, plus the assertion that changing a current amount leaves earlier months unchanged (Story 8 scenario 5); axe scan
+- [x] T132 [P] [US8] `packages/core/tests/amounts/in-force.test.ts`: the amount in force for a **due** month is the greatest effective month less than or equal to it; selecting on the due month rather than the displayed month is what keeps a smoothed view internally consistent — one charge, one amount, then divided (research B6, FR-021, FR-026b)
+- [x] T133 [P] [US8] `packages/core/tests/amounts/overrides.test.ts`: an override replaces the charge for the month it names; removing it reverts to the amount in force; an override on an inactive month is rejected (FR-024); an override on a non-due month of a non-monthly commitment is rejected with `MONTH_NOT_DUE`, because there is no charge to replace and treating it as a smoothed share would break FR-028's exact-sum guarantee (OQ-1)
+- [x] T134 [P] [US8] `packages/api/tests/amounts.test.ts`: `EFFECTIVE_MONTH_TAKEN` for two effective dates in the same calendar month (edge case); `NEGATIVE_AMOUNT`; `LAST_AMOUNT` when removing the only amount; `AMOUNT_GAP` when a removal would leave the earliest active months uncovered; a second override of one month replaces the first with no duplicate (edge case)
+- [x] T135 [P] [US8] `apps/web/tests/e2e/us8-amount-history.spec.ts`: the independent-test scenario end to end, plus the assertion that changing a current amount leaves earlier months unchanged (Story 8 scenario 5); axe scan
 
 ### Implementation for User Story 8
 
-- [ ] T136 [P] [US8] Implement `packages/core/src/amounts/in-force.ts` and `overrides.ts`
-- [ ] T137 [US8] Implement `packages/api/src/routers/amounts.ts` — `add`, `update`, `remove`
-- [ ] T138 [US8] Implement `packages/api/src/routers/overrides.ts` — `set` as an upsert on `(commitmentId, month)`, and `remove`
-- [ ] T139 [US8] Return `dueMonths` from `commitments.get` within the current horizon, so the override form can restrict the picker and make the OQ-1 rule discoverable rather than a surprise error
-- [ ] T140 [P] [US8] Build the amount-history panel and the override editor in `apps/web/app/(app)/commitments/[id]/`, with the month picker restricted to `dueMonths` and `MONTH_NOT_DUE` left in place as a backstop for the OpenAPI client
-- [ ] T141 [US8] Confirm the aggregation from T093 and T111 reads amounts through T136 for every month, and that no month's figure is computed from a commitment's "current" amount
+- [x] T136 [P] [US8] Implement `packages/core/src/amounts/in-force.ts` and `overrides.ts`
+- [x] T137 [US8] Implement `packages/api/src/routers/amounts.ts` — `add`, `update`, `remove`
+- [x] T138 [US8] Implement `packages/api/src/routers/overrides.ts` — `set` as an upsert on `(commitmentId, month)`, and `remove`
+- [x] T139 [US8] Return `dueMonths` from `commitments.get` within the current horizon, so the override form can restrict the picker and make the OQ-1 rule discoverable rather than a surprise error
+- [x] T140 [P] [US8] Build the amount-history panel and the override editor in `apps/web/app/(app)/commitments/[id]/`, with the month picker restricted to `dueMonths` and `MONTH_NOT_DUE` left in place as a backstop for the OpenAPI client
+- [x] T141 [US8] Confirm the aggregation from T093 and T111 reads amounts through T136 for every month, and that no month's figure is computed from a commitment's "current" amount
 
 **Checkpoint**: Past months stay truthful. The user's month-by-month variation is representable.
 
