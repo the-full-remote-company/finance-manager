@@ -4,6 +4,7 @@ import { categoriesRouter } from "./routers/categories.js";
 import { commitmentsRouter } from "./routers/commitments.js";
 import { dashboardRouter } from "./routers/dashboard.js";
 import { healthRouter } from "./routers/health.js";
+import { transfersRouter } from "./routers/transfers.js";
 import { router } from "./trpc.js";
 
 /**
@@ -18,6 +19,7 @@ export const appRouter = router({
   categories: categoriesRouter,
   commitments: commitmentsRouter,
   dashboard: dashboardRouter,
+  transfers: transfersRouter,
 });
 
 export type AppRouter = typeof appRouter;

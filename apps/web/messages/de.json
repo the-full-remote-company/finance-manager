@@ -183,5 +183,19 @@
       "validationFailed": "Bitte die markierten Felder prüfen.",
       "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
     }
+  },
+  "transfers": {
+    "title": "Überweisungen",
+    "monthNavLabel": "Monatsnavigation Überweisungen",
+    "monthPrev": "Vorheriger Monat",
+    "monthNext": "Nächster Monat",
+    "horizonBoundaryFirst": "Dies ist der früheste verfügbare Monat.",
+    "horizonBoundaryLast": "Dies ist der späteste verfügbare Monat.",
+    "empty": "In diesem Monat sind keine Beträge an ein Zielkonto weiterzuleiten.",
+    "totalLabel": "Gesamt",
+    "fromLabel": "Von",
+    "shareLabel": "Anteil",
+    "amountLabel": "Überweisung",
+    "destinationTotalLabel": "Gesamtbetrag Zielkonto"
   }
 }
