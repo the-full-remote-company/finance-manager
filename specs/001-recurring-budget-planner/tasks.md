@@ -303,17 +303,17 @@ targeting another produce two destinations with correct sums for the month.
 
 ### Tests for User Story 6 (write first, observe failing)
 
-- [ ] T119 [P] [US6] `packages/core/tests/transfers/month.test.ts`: each destination appears once with the sum of the amounts routed to it; a commitment with no destination never appears (FR-038); `sharePercent = 0` appears with amount zero while still counting in category totals (edge case); a 40,01 € commitment at 50% reads 20,01 € and the destination total contains exactly that figure (Story 6 scenario 6)
-- [ ] T120 [P] [US6] `packages/core/tests/transfers/totals.test.ts`: a destination total is the plain sum of its already-rounded lines, with no reconciling difference (FR-039b), and may exceed the exact mathematical total when several lines round up — accepted, because every line must be transferable (edge case)
-- [ ] T121 [P] [US6] `packages/api/tests/transfers-month.test.ts`: no `presentation` parameter exists; transfers are always computed from the cash view (OQ-2), and `MONTH_OUT_OF_HORIZON` applies
-- [ ] T122 [P] [US6] `apps/web/tests/e2e/us6-transfers.spec.ts`: the two-destination fixture; the explanatory empty state for a month that routes nothing (Story 6 scenario 5); axe scan
+- [x] T119 [P] [US6] `packages/core/tests/transfers/month.test.ts`: each destination appears once with the sum of the amounts routed to it; a commitment with no destination never appears (FR-038); `sharePercent = 0` appears with amount zero while still counting in category totals (edge case); a 40,01 € commitment at 50% reads 20,01 € and the destination total contains exactly that figure (Story 6 scenario 6)
+- [x] T120 [P] [US6] `packages/core/tests/transfers/totals.test.ts`: a destination total is the plain sum of its already-rounded lines, with no reconciling difference (FR-039b), and may exceed the exact mathematical total when several lines round up — accepted, because every line must be transferable (edge case)
+- [x] T121 [P] [US6] `packages/api/tests/transfers-month.test.ts`: no `presentation` parameter exists; transfers are always computed from the cash view (OQ-2), and `MONTH_OUT_OF_HORIZON` applies
+- [x] T122 [P] [US6] `apps/web/tests/e2e/us6-transfers.spec.ts`: the two-destination fixture; the explanatory empty state for a month that routes nothing (Story 6 scenario 5); axe scan
 
 ### Implementation for User Story 6
 
-- [ ] T123 [US6] Implement `packages/core/src/transfers/month.ts` on `applyShare` from T023 — the share is rounded in that one function and nowhere else
-- [ ] T124 [US6] Implement `packages/api/src/routers/transfers.ts` — `transfers.month`, cash view only
-- [ ] T125 [P] [US6] Build the transfers screen in `apps/web/app/(app)/transfers/`, showing each destination with its lines, each line's full charge, its share percent and its transferable amount
-- [ ] T126 [P] [US6] Add the empty state and the month navigator, reusing T096 rather than duplicating it
+- [x] T123 [US6] Implement `packages/core/src/transfers/month.ts` on `applyShare` from T023 — the share is rounded in that one function and nowhere else
+- [x] T124 [US6] Implement `packages/api/src/routers/transfers.ts` — `transfers.month`, cash view only
+- [x] T125 [P] [US6] Build the transfers screen in `apps/web/app/(app)/transfers/`, showing each destination with its lines, each line's full charge, its share percent and its transferable amount
+- [x] T126 [P] [US6] Add the empty state and the month navigator, reusing T096 rather than duplicating it
 
 **Checkpoint**: The task the spreadsheet performs worst is replaced.
 
