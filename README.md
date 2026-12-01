@@ -1,4 +1,4 @@
-# Finanzplaner
+# Finance Manager
 
 A self-hosted, offline-capable budget planning app for fixed monthly commitments.
 Plan your income and expenses by category, see what to transfer between accounts
