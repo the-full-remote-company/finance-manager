@@ -27,6 +27,25 @@ tracking file is worse than none, because the next contributor will trust it.
 `packages/ui/src` — an unconsumed component cannot be third-used. Nothing here
 is a promotion candidate yet, and nothing may be promoted before its third use.
 
+## CSS utility classes (feature 003)
+
+Feature 003 introduced CSS utility classes in `apps/web/app/globals.css` that
+are built on `@tfrc/product` tokens but are **not components in `packages/ui`**.
+They are app-specific layout primitives and are not candidates for upstream
+promotion (they encode product-specific visual patterns, not generic UI
+components). Recorded here for completeness.
+
+| Class namespace | Purpose | Promotion candidate |
+|---|---|---|
+| `.app-*` | App shell (top bar, sidebar, content area) | No — layout is product-specific |
+| `.month-nav*` | Month ‹ › navigator | No — specific to this planning product |
+| `.kpi-*` | Three-column KPI summary cards | Possibly — generic "stat card" pattern exists in many products. Flag at next design-system review. |
+| `.cat-row*` / `.progress-*` | Category rows with progress bar | No — finance-specific |
+| `.cl-*` | Grouped commitment list | No — finance-specific |
+| `.pl-*` | Monthly plan line rows | No — finance-specific |
+| `.card` / `.card__header` / `.card__body` | Generic white card container | **Yes — due for review.** A card with header + body is universally useful. Use count: 10+ screens. |
+| `.dash-header` | Dashboard top row | No — layout helper |
+
 ## Consumed from `@tfrc/product@1.1.0`
 
 17 classes, asserted by `packages/ui/tests/design-system-contract.test.ts` so an
