@@ -43,15 +43,22 @@ function clientIpFrom(request: Request): string | null {
  * bookmark, a link from elsewhere) must still carry the session, or every
  * such entry silently looks signed out.
  */
+// In production the cookie name carries the __Host- prefix (requires Secure +
+// Path=/ + no Domain). In local dev the name is plain "session" and Secure is
+// omitted so the cookie can be set over HTTP.
+const isSecureContext = (process.env.SESSION_COOKIE_NAME ?? "session").startsWith("__Host-");
+
 function serializeSessionCookie(token: string, expiresAt: Date): string {
-  const name = process.env.SESSION_COOKIE_NAME ?? "__Host-session";
+  const name = process.env.SESSION_COOKIE_NAME ?? "session";
   const maxAgeSeconds = Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
-  return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${String(maxAgeSeconds)}`;
+  const secure = isSecureContext ? "; Secure" : "";
+  return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly${secure}; SameSite=Lax; Max-Age=${String(maxAgeSeconds)}`;
 }
 
 function serializeClearedSessionCookie(): string {
-  const name = process.env.SESSION_COOKIE_NAME ?? "__Host-session";
-  return `${name}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+  const name = process.env.SESSION_COOKIE_NAME ?? "session";
+  const secure = isSecureContext ? "; Secure" : "";
+  return `${name}=; Path=/; HttpOnly${secure}; SameSite=Lax; Max-Age=0`;
 }
 
 export interface CreateContextResult {

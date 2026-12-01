@@ -3,6 +3,19 @@
     "name": "Finanzplaner",
     "skipToContent": "Zum Inhalt springen"
   },
+  "nav": {
+    "appName": "Finanzplaner",
+    "dashboard": "Dashboard",
+    "plan": "Monatsplan",
+    "commitments": "Verpflichtungen",
+    "transfers": "Überweisungen",
+    "settingsGroup": "Einstellungen",
+    "accounts": "Konten",
+    "categories": "Kategorien",
+    "dataRights": "Datenverwaltung",
+    "signOut": "Abmelden",
+    "sidebarLabel": "Hauptnavigation"
+  },
   "common": {
     "save": "Speichern",
     "cancel": "Abbrechen",
@@ -125,7 +138,11 @@
     "reservesTitle": "Rücklagen",
     "reservePillLabel": "Rücklage",
     "directionIncome": "Einnahme",
-    "directionExpense": "Ausgabe"
+    "directionExpense": "Ausgabe",
+    "remainingCardTitle": "Verfügbar",
+    "expensesByCategoryTitle": "Ausgaben nach Kategorie",
+    "reservesCardTitle": "Rücklagen",
+    "totalRow": "Gesamt"
   },
   "commitments": {
     "list": {
@@ -146,7 +163,8 @@
       "directionExpense": "Ausgabe",
       "noticeDeadlineLabel": "Kündigungsfrist",
       "descriptionLabel": "Beschreibung",
-      "deadlineApproaching": "Frist endet bald"
+      "deadlineApproaching": "Frist endet bald",
+      "incomeSection": "Einnahmen"
     },
     "rhythm": {
       "monthly": "Monatlich",
@@ -232,6 +250,43 @@
     "destinationTotalLabel": "Gesamtbetrag Zielkonto"
   },
   "settings": {
+    "accounts": {
+      "title": "Konten",
+      "nameLabel": "Name",
+      "noteLabel": "Notiz",
+      "createSubmit": "Konto hinzufügen",
+      "empty": "Noch keine Konten vorhanden.",
+      "columnName": "Name",
+      "columnNote": "Notiz",
+      "columnActions": "Aktionen",
+      "renameSubmit": "Umbenennen",
+      "deleteAction": "Löschen",
+      "stillReferencedTitle": "Konto wird verwendet",
+      "stillReferencedBody": "Dieses Konto wird noch von {count} Verpflichtung(en) verwendet und kann nicht gelöscht werden. Es kann stattdessen umbenannt werden.",
+      "closeLabel": "Schließen",
+      "nameTaken": "Dieser Name wird bereits verwendet.",
+      "genericError": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+    },
+    "categories": {
+      "title": "Kategorien",
+      "nameLabel": "Name",
+      "directionLabel": "Richtung",
+      "directionIncome": "Einnahme",
+      "directionExpense": "Ausgabe",
+      "createSubmit": "Kategorie hinzufügen",
+      "empty": "Noch keine Kategorien vorhanden.",
+      "columnName": "Name",
+      "columnDirection": "Richtung",
+      "columnActions": "Aktionen",
+      "renameSubmit": "Umbenennen",
+      "deleteAction": "Löschen",
+      "stillReferencedTitle": "Kategorie wird verwendet",
+      "stillReferencedBody": "Diese Kategorie wird noch von {count} Verpflichtung(en) verwendet und kann nicht gelöscht werden.",
+      "closeLabel": "Schließen",
+      "nameTaken": "Dieser Name wird bereits verwendet.",
+      "directionImmutable": "Die Richtung einer Kategorie kann nicht geändert werden.",
+      "genericError": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+    },
     "data": {
       "title": "Datenverwaltung",
       "exportTitle": "Daten exportieren",
@@ -251,5 +306,10 @@
         "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
       }
     }
+  },
+  "plan": {
+    "title": "Monatsplan",
+    "incomeSection": "Einnahmen",
+    "smoothedBadge": "∼ geglättet"
   }
 }

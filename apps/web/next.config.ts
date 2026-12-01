@@ -39,8 +39,17 @@ const withSerwist = withSerwistInit({
  * strict `script-src` nonce must be fresh per request; this static list is
  * everything that safely can be.
  */
+// HSTS is only meaningful (and safe to cache) when served over HTTPS. Sending
+// it on the HTTP dev server causes Safari to cache it and then refuse to open
+// http://localhost:3000 at all on the next visit.
+const isDev = process.env.NODE_ENV !== "production";
+
 const securityHeaders = [
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  // Omitted in development: an HSTS header sent over HTTP is cached by Safari
+  // and breaks the dev server on the next visit.
+  ...(!isDev
+    ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]
+    : []),
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "no-referrer" },
   { key: "X-Frame-Options", value: "DENY" },

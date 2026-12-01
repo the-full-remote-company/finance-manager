@@ -48,7 +48,10 @@ export function proxy(request: NextRequest): NextResponse {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "upgrade-insecure-requests",
+    // upgrade-insecure-requests tells browsers to rewrite http:// to https://.
+    // Correct in production; breaks the HTTP dev server on Safari (the browser
+    // caches the directive and refuses to load http://localhost:3000 at all).
+    ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 
   const requestHeaders = new Headers(request.headers);

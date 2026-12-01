@@ -2,13 +2,11 @@
 
 import { Amount } from "@finance/ui";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { trpc } from "../../../lib/trpc/browser.js";
 import { useRequireSession } from "../../../lib/use-require-session.js";
 
 type Presentation = "cash" | "smoothed";
-
 type MoneyOut = { minor: string; currency: string };
 
 interface Line {
@@ -65,31 +63,53 @@ function addMonthString(month: string, delta: number): string {
   return `${String(nextYear).padStart(4, "0")}-${String(nextMonth).padStart(2, "0")}`;
 }
 
-function formatPercent(percent: { numerator: string; denominator: string } | null): string | null {
-  if (!percent) return null;
-  const numerator = Number(percent.numerator);
-  const denominator = Number(percent.denominator);
-  if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator === 0) {
-    return null;
-  }
-  // The one display boundary where a percentage is rounded (Article II):
-  // packages/core never rounds it, Intl.NumberFormat does, here.
-  return new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 0 }).format(
-    numerator / denominator,
+/** "2026-12" → "Dezember 2026" */
+function formatMonthLong(month: string): string {
+  return new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric" }).format(
+    new Date(`${month}-01`),
   );
 }
 
 /**
- * T095-T097: the month dashboard. Income list with its total, expense
- * category rows with totals and percentages, the overall expense total and
- * the remaining figure (all through `@finance/ui`'s `Amount`), a month
- * navigator that stops at the horizon boundary, and a background prefetch of
- * the neighbouring months so a switch is local (SC-006).
+ * Formats a minor-unit amount for KPI cards (no sign, absolute value).
+ * The sign is communicated by the card's background colour, not by the number.
+ * This is the display boundary where bigint → number conversion happens,
+ * per Article II.
  */
+function formatKpi(minor: string, currency: string): string {
+  const digits = 2; // EUR always 2
+  const abs = Math.abs(Number(minor)) / 10 ** digits;
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(abs);
+}
+
+/** Returns the percentage as a 0–100 number for progress-bar width, capped at 100. */
+function pctWidth(percent: { numerator: string; denominator: string } | null): number {
+  if (!percent) return 0;
+  const n = Number(percent.numerator);
+  const d = Number(percent.denominator);
+  if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) return 0;
+  return Math.min(100, Math.max(0, (n / d) * 100));
+}
+
+/** Formats a percentage for display next to a category row ("43 %"). */
+function formatPct(percent: { numerator: string; denominator: string } | null): string | null {
+  if (!percent) return null;
+  const pct = pctWidth(percent);
+  if (pct === 0) return null;
+  return new Intl.NumberFormat("de-DE", {
+    style: "percent",
+    maximumFractionDigits: 0,
+  }).format(pct / 100);
+}
+
 export default function DashboardPage() {
   const ready = useRequireSession();
   const t = useTranslations("dashboard");
-  const router = useRouter();
 
   const [horizon, setHorizon] = useState<Horizon | null>(null);
   const [month, setMonth] = useState<string | null>(null);
@@ -97,12 +117,8 @@ export default function DashboardPage() {
   const [data, setData] = useState<DashboardMonth | null>(null);
   const [offline, setOffline] = useState(false);
 
-  // Cache keyed by `${month}:${presentation}` so a prefetched neighbour makes
-  // the next navigation instant rather than a fresh round trip (SC-006).
   const cache = useRef(new Map<string, DashboardMonth>());
 
-  // FR-030: the chosen presentation is retained across navigation and
-  // sessions.
   useEffect(() => {
     const stored = window.localStorage.getItem(PRESENTATION_STORAGE_KEY);
     if (stored === "cash" || stored === "smoothed") setPresentation(stored);
@@ -132,9 +148,6 @@ export default function DashboardPage() {
         setOffline(false);
       })
       .catch(() => {
-        // Offline and never cached for this month: FR-035e's "not available
-        // offline" (distinct from "no data") is left to the e2e-tested
-        // service worker; here the dashboard simply has nothing to show.
         setOffline(true);
       });
   }, []);
@@ -144,7 +157,7 @@ export default function DashboardPage() {
     load(month, presentation);
   }, [month, presentation, load]);
 
-  // T097: prefetch the neighbouring months in the background.
+  // T097: prefetch neighbours so month-switching is instant (SC-006).
   useEffect(() => {
     if (!month || !horizon) return;
     const prevMonth = addMonthString(month, -1);
@@ -152,13 +165,13 @@ export default function DashboardPage() {
     if (prevMonth >= horizon.firstMonth) {
       void trpc.dashboard.month
         .query({ month: prevMonth, presentation })
-        .then((result) => cache.current.set(`${prevMonth}:${presentation}`, result))
+        .then((r) => cache.current.set(`${prevMonth}:${presentation}`, r))
         .catch(() => undefined);
     }
     if (nextMonth <= horizon.lastMonth) {
       void trpc.dashboard.month
         .query({ month: nextMonth, presentation })
-        .then((result) => cache.current.set(`${nextMonth}:${presentation}`, result))
+        .then((r) => cache.current.set(`${nextMonth}:${presentation}`, r))
         .catch(() => undefined);
     }
   }, [month, presentation, horizon]);
@@ -175,227 +188,224 @@ export default function DashboardPage() {
     setMonth(next);
   }
 
-  async function handleSignOut(): Promise<void> {
-    await trpc.auth.signOut.mutate({});
-    // Offline support is read-only and device-local (ADR 0006): nothing here
-    // is a personal record that must outlive the session, so the simplest
-    // correct action on sign-out is to destroy every cache outright rather
-    // than selectively invalidate one. A later sign-in on the same device
-    // starts with no stale figures left over from the previous account.
-    if (typeof caches !== "undefined") {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((key) => caches.delete(key)));
-    }
-    router.push("/sign-in");
-  }
-
   if (!ready || !horizon || !month) return null;
 
   const atFirst = month <= horizon.firstMonth;
   const atLast = month >= horizon.lastMonth;
+  const remainingNegative = data ? data.remaining.minor.startsWith("-") : false;
 
   return (
-    <section>
-      <h1>{t("title")}</h1>
-      <p>
-        <button
-          type="button"
-          className="btn btn--ghost"
-          onClick={() => {
-            void handleSignOut();
-          }}
+    <div>
+      {/* ── Month navigator + presentation toggle ────────────────────── */}
+      <div className="dash-header">
+        <nav
+          className="month-nav"
+          aria-label={t("monthNavLabel")}
+          data-testid="month-nav"
         >
-          {t("signOut")}
-        </button>
-      </p>
+          <button
+            type="button"
+            className="month-nav__btn"
+            disabled={atFirst}
+            onClick={() => { goToMonth(-1); }}
+            aria-label={t("monthPrev")}
+          >
+            ‹
+          </button>
+          <span className="month-nav__label" data-testid="month-label">
+            {formatMonthLong(month)}
+          </span>
+          <button
+            type="button"
+            className="month-nav__btn"
+            disabled={atLast}
+            onClick={() => { goToMonth(1); }}
+            aria-label={t("monthNext")}
+          >
+            ›
+          </button>
+        </nav>
 
-      <div className="seg" role="group" aria-label={t("presentationLabel")}>
-        <button
-          type="button"
-          aria-pressed={presentation === "cash"}
-          onClick={() => {
-            choosePresentation("cash");
-          }}
-        >
-          {t("presentationCash")}
-        </button>
-        <button
-          type="button"
-          aria-pressed={presentation === "smoothed"}
-          onClick={() => {
-            choosePresentation("smoothed");
-          }}
-        >
-          {t("presentationSmoothed")}
-        </button>
+        <div className="seg" role="group" aria-label={t("presentationLabel")}>
+          <button
+            type="button"
+            aria-pressed={presentation === "cash"}
+            onClick={() => { choosePresentation("cash"); }}
+          >
+            {t("presentationCash")}
+          </button>
+          <button
+            type="button"
+            aria-pressed={presentation === "smoothed"}
+            onClick={() => { choosePresentation("smoothed"); }}
+          >
+            {t("presentationSmoothed")}
+          </button>
+        </div>
       </div>
-      {/* T113: FR-028b means the two views can legitimately disagree over a
-          partially covered period — explained once, near the toggle that
-          switches between them, rather than left for the user to notice as
-          an apparent inconsistency. */}
-      <p>
-        {presentation === "smoothed" ? t("presentationSmoothedHint") : t("presentationCashHint")}
-      </p>
 
-      <div className="seg" role="group" aria-label={t("monthNavLabel")} data-testid="month-nav">
-        <button
-          type="button"
-          disabled={atFirst}
-          onClick={() => {
-            goToMonth(-1);
-          }}
-          aria-label={t("monthPrev")}
-        >
-          ‹
-        </button>
-        <button type="button" aria-pressed disabled data-testid="month-label">
-          {month}
-        </button>
-        <button
-          type="button"
-          disabled={atLast}
-          onClick={() => {
-            goToMonth(1);
-          }}
-          aria-label={t("monthNext")}
-        >
-          ›
-        </button>
-      </div>
-      {atFirst ? <p role="status">{t("horizonBoundaryFirst")}</p> : null}
-      {atLast ? <p role="status">{t("horizonBoundaryLast")}</p> : null}
+      {presentation === "smoothed" ? (
+        <p className="presentation-hint">{t("presentationSmoothedHint")}</p>
+      ) : null}
 
-      {offline ? <p role="status">{t("notAvailableOffline")}</p> : null}
+      {atFirst ? <p className="status-banner" role="status">{t("horizonBoundaryFirst")}</p> : null}
+      {atLast  ? <p className="status-banner" role="status">{t("horizonBoundaryLast")}</p>  : null}
+      {offline  ? <p className="status-banner" role="status">{t("notAvailableOffline")}</p>  : null}
 
       {data ? (
         <>
-          {/* Not `.balance`: that card is white-on-accent, and `.amt--gain` /
-              `.amt--loss` are tuned for the page background — nesting one in
-              the other fails WCAG contrast (found by the e2e a11y scan).
-              `.amt`'s own tabular, bold styling already sets this apart from
-              body text without it. */}
-          <p>
-            <strong>{t("remainingLabel")}</strong>{" "}
-            <Amount
-              value={{ minor: BigInt(data.remaining.minor), currency: data.remaining.currency }}
-              direction={data.remaining.minor.startsWith("-") ? "expense" : "income"}
-              directionLabel={
-                data.remaining.minor.startsWith("-")
-                  ? t("remainingNegative")
-                  : t("remainingPositive")
-              }
-            />
-          </p>
-
-          {/* T100: a staleness indicator, not a money figure — `.pill` with
-              neither `--gain` nor `--loss` (research Part C; Article V
-              reserves those for literal money direction). */}
-          <p role="status" className="pill" data-testid="retrieved-at">
-            {t("retrievedAt", { time: new Date(data.retrievedAt).toLocaleString("de-DE") })}
-          </p>
-
-          <h2>{t("incomeTitle")}</h2>
-          {data.income.lines.length === 0 ? (
-            <p>{t("incomeEmpty")}</p>
-          ) : (
-            <div className="list">
-              {data.income.lines.map((line) => (
-                <div className="row" key={line.commitmentId}>
-                  <div className="row__main">
-                    <div className="row__t">{line.name}</div>
-                  </div>
-                  <Amount
-                    value={{ minor: BigInt(line.amount.minor), currency: line.amount.currency }}
-                    direction="income"
-                    directionLabel={t("directionIncome")}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-          <p>
-            {t("incomeTotalLabel")}{" "}
-            <Amount
-              value={{
-                minor: BigInt(data.income.total.minor),
-                currency: data.income.total.currency,
-              }}
-              direction="income"
-              directionLabel={t("directionIncome")}
-            />
-          </p>
-
-          <h2>{t("expensesTitle")}</h2>
-          {data.expenseCategories.length === 0 ? (
-            <p>{t("expensesEmpty")}</p>
-          ) : (
-            <div className="list">
-              {data.expenseCategories.map((category) => {
-                const percent = formatPercent(category.percentOfIncome);
-                return (
-                  <div className="row" key={category.categoryId}>
-                    <div className="row__main">
-                      <div className="row__t">{category.name}</div>
-                      {percent ? (
-                        <span className="pill" data-testid={`percent-${category.categoryId}`}>
-                          {percent}
-                        </span>
-                      ) : null}
-                    </div>
-                    <Amount
-                      value={{
-                        minor: BigInt(category.total.minor),
-                        currency: category.total.currency,
-                      }}
-                      direction="expense"
-                      directionLabel={t("directionExpense")}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          <p>
-            {t("expenseTotalLabel")}{" "}
-            <Amount
-              value={{
-                minor: BigInt(data.expenseTotal.minor),
-                currency: data.expenseTotal.currency,
-              }}
-              direction="expense"
-              directionLabel={t("directionExpense")}
-            />
-          </p>
-
-          {data.reserveCategories.length > 0 ? (
-            <>
-              <h2>{t("reservesTitle")}</h2>
-              <div className="list">
-                {data.reserveCategories.map((category) => (
-                  <div className="row" key={category.categoryId}>
-                    <div className="row__main">
-                      <div className="row__t">{category.name}</div>
-                      {/* T118: a reserve is money set aside, not spent —
-                          status, not money direction, so this is a `.pill`
-                          with neither `--gain` nor `--loss` (research Part C,
-                          Article V). */}
-                      <span className="pill">{t("reservePillLabel")}</span>
-                    </div>
-                    <Amount
-                      value={{
-                        minor: BigInt(category.total.minor),
-                        currency: category.total.currency,
-                      }}
-                      direction="expense"
-                      directionLabel={t("directionExpense")}
-                    />
-                  </div>
-                ))}
+          {/* ── KPI summary cards ───────────────────────────────────── */}
+          <div className="kpi-row">
+            <div className="kpi-card">
+              <div className="kpi-card__label">{t("incomeTitle")}</div>
+              <div className="kpi-card__value">
+                {formatKpi(data.income.total.minor, data.currency)}
               </div>
-            </>
+            </div>
+
+            <div className="kpi-card">
+              <div className="kpi-card__label">{t("expensesTitle")}</div>
+              <div className="kpi-card__value">
+                {formatKpi(data.combinedTotal.minor, data.currency)}
+              </div>
+            </div>
+
+            <div className={`kpi-card ${remainingNegative ? "kpi-card--negative" : "kpi-card--positive"}`}>
+              <div className="kpi-card__label">{t("remainingCardTitle")}</div>
+              <div className="kpi-card__value">
+                {formatKpi(data.remaining.minor, data.currency)}
+              </div>
+            </div>
+          </div>
+
+          {/* ── Expense categories ──────────────────────────────────── */}
+          <div className="card">
+            <div className="card__header">
+              <h2>{t("expensesByCategoryTitle")}</h2>
+            </div>
+            <div className="card__body">
+              {data.expenseCategories.length === 0 ? (
+                <p>{t("expensesEmpty")}</p>
+              ) : (
+                <div className="cat-rows">
+                  {data.expenseCategories.map((cat) => {
+                    const pct = formatPct(cat.percentOfIncome);
+                    const width = pctWidth(cat.percentOfIncome);
+                    return (
+                      <div className="cat-row" key={cat.categoryId}>
+                        <div className="cat-row__meta">
+                          <span className="cat-row__name">{cat.name}</span>
+                          {pct ? (
+                            <span
+                              className="cat-row__pct"
+                              data-testid={`percent-${cat.categoryId}`}
+                            >
+                              {pct}
+                            </span>
+                          ) : null}
+                          <span className="cat-row__amount">
+                            <Amount
+                              value={{
+                                minor: BigInt(cat.total.minor),
+                                currency: cat.total.currency,
+                              }}
+                              direction="expense"
+                              directionLabel={t("directionExpense")}
+                            />
+                          </span>
+                        </div>
+                        {width > 0 ? (
+                          <div className="progress-track">
+                            <div
+                              className="progress-fill"
+                              style={{ width: `${width.toFixed(1)}%` }}
+                              aria-hidden="true"
+                            />
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                  <div className="cat-row cat-row--total">
+                    <div className="cat-row__meta">
+                      <span className="cat-row__name">{t("totalRow")}</span>
+                      <span className="cat-row__amount">
+                        <Amount
+                          value={{
+                            minor: BigInt(data.expenseTotal.minor),
+                            currency: data.currency,
+                          }}
+                          direction="expense"
+                          directionLabel={t("directionExpense")}
+                        />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* ── Reserves ────────────────────────────────────────────── */}
+          {data.reserveCategories.length > 0 ? (
+            <div className="card">
+              <div className="card__header">
+                <h2>{t("reservesCardTitle")}</h2>
+              </div>
+              <div className="card__body">
+                <div className="cat-rows">
+                  {data.reserveCategories.map((cat) => (
+                    <div className="cat-row" key={cat.categoryId}>
+                      <div className="cat-row__meta">
+                        <span className="cat-row__name">{cat.name}</span>
+                        {/* T118: a reserve is status, not money direction —
+                            .pill with neither --gain nor --loss (Article V). */}
+                        <span className="pill">{t("reservePillLabel")}</span>
+                        <span className="cat-row__amount">
+                          <Amount
+                            value={{
+                              minor: BigInt(cat.total.minor),
+                              currency: cat.total.currency,
+                            }}
+                            direction="expense"
+                            directionLabel={t("directionExpense")}
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                  <div className="cat-row cat-row--total">
+                    <div className="cat-row__meta">
+                      <span className="cat-row__name">{t("totalRow")}</span>
+                      <span className="cat-row__amount">
+                        <Amount
+                          value={{
+                            minor: BigInt(data.reservesTotal.minor),
+                            currency: data.currency,
+                          }}
+                          direction="expense"
+                          directionLabel={t("directionExpense")}
+                        />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           ) : null}
+
+          {/* ── Retrieval timestamp (T100) ───────────────────────────── */}
+          <p
+            role="status"
+            className="retrieved-pill pill"
+            data-testid="retrieved-at"
+          >
+            {t("retrievedAt", {
+              time: new Date(data.retrievedAt).toLocaleString("de-DE"),
+            })}
+          </p>
         </>
       ) : null}
-    </section>
+    </div>
   );
 }
