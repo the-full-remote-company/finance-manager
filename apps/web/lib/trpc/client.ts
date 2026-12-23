@@ -1,5 +1,5 @@
 import type { AppRouter } from "@finance/api";
-import { createTRPCClient, httpLink, type TRPCClient } from "@trpc/client";
+import { createTRPCClient, httpLink, routerType, type TRPCClient } from "@trpc/client";
 
 /**
  * VQ-2 (research.md Part A6, ADR 0006): the tRPC client transport, pinned
@@ -27,7 +27,8 @@ import { createTRPCClient, httpLink, type TRPCClient } from "@trpc/client";
  * on staying under a budget.
  */
 export function createWebTrpcClient(url: string): TRPCClient<AppRouter> {
-  return createTRPCClient<AppRouter>({
+  return createTRPCClient({
+    router: routerType<AppRouter>(),
     links: [
       httpLink({
         url,
