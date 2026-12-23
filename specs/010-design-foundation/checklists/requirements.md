@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Two markers are open on purpose for the clarify step: the navigation on a computer (FR-006) and
-  the view of twelve months (FR-013). Both have a recommendation and an image.
+- One marker is open on purpose for the clarify step: the view of twelve months (FR-013). It has a
+  recommendation and an image. The navigation (FR-006) was answered by the owner on 2026-12-23.
 - Pixel sizes and contrast ratios describe what is seen, not how it is built.

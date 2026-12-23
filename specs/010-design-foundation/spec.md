@@ -9,6 +9,12 @@
 **Input**: The owner asked for the design of the finance manager, in the direction of Finanzfluss
 Copilot (2026-12-23). Feature 007 left the look to this specification on purpose.
 
+## Clarifications
+
+### Session 2026-12-23
+
+- Q: Where does the navigation sit on a computer, in a light column on the left or in tabs at the top? → A: In a light column on the left.
+
 ## Background
 
 All 12 pages work, but only four of them were ever designed (feature 003). Seen on 2026-12-23 in the
@@ -52,8 +58,7 @@ Exact distances are decided in the plan.
 Not drawn, because they follow a drawn page: new commitment (edit), categories (accounts), data
 management (cards like accounts), register and confirm (sign in), dialogs (cards).
 
-Alternatives for the two open questions: [navigation at the top](preview/option-tabs.png) and
-[a view of twelve months](preview/option-year.png).
+Alternative for the open question in FR-013: [a view of twelve months](preview/option-year.png).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -129,7 +134,7 @@ A user recognises the pages in the navigation by icon and name, and sees which o
 
 **Navigation**
 
-- **FR-006**: On a computer, the navigation MUST be [NEEDS CLARIFICATION: a light column on the left (recommended) or tabs at the top, as in the current web version of Finanzfluss Copilot?]
+- **FR-006**: On a computer, the navigation MUST be a light column on the left that always shows all seven pages, the user and signing out.
 - **FR-007**: Below 1024 pixels, the menu button, the name of the open page and the panel stay as decided in feature 007, in the new look.
 - **FR-008**: The first page MUST be called "Übersicht" everywhere.
 - **FR-009**: "Zum Inhalt springen" MUST only take space while it has the focus, at every width.
