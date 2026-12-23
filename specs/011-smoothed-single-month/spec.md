@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Approved on 2026-12-23
+**Status**: Implemented on 2026-12-23 (approved on 2026-12-23). Still open: adapting the plan of feature 010 after the merge, see [verification.md](./verification.md).
 
 **Input**: Request of the owner, 2026-12-23: a specification for the error found while planning
 feature 010. In the view "Geglättet", an amount that was changed for a single month is not spread

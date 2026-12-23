@@ -39,8 +39,8 @@ description: "Task list for 011-smoothed-single-month"
 
 - [X] T008 Run all local checks against a separate database, end-to-end tests and production build included. Confirm that `packages/api/openapi/openapi.json` does not change. Record the results
 - [X] T009 With the owner's go-ahead: push the branch and open the pull request, with the articles it touches
-- [ ] T010 Follow the twelve checks on GitHub and solve what fails without weakening a check
-- [ ] T011 Record the results, set the status in `spec.md` to implemented and mark the finished tasks
+- [X] T010 Follow the twelve checks on GitHub and solve what fails without weakening a check
+- [X] T011 Record the results, set the status in `spec.md` to implemented and mark the finished tasks
 
 ## Phase 5: After the merge
 

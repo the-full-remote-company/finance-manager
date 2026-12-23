@@ -30,3 +30,17 @@ because version 17 was not available there. GitHub uses 17.
 
 The commands ran one by one, not through `pnpm verify`. The code check ran for the three changed
 packages. The end-to-end tests used an installed Chromium of another version than Playwright expects.
+
+## Checks on GitHub (T010)
+
+Run on 2026-12-23 for commit `6d51e5cb` of pull request 6: 12 of 12 pass, end-to-end tests included.
+
+## Success criteria
+
+| Criterion | Result |
+|---|---|
+| SC-001 | 0 cents of difference for 404 amounts in each of the three rhythms |
+| SC-002 | Without a single amount, both corrections leave the calculation as it was. The existing tests for these commitments pass unchanged. No separate comparison of stored data was made |
+| SC-003 | All existing tests pass, and none was changed |
+
+Still open: the plan of feature 010 has to follow the corrected rule after the merge (T012).
