@@ -146,6 +146,8 @@ export const dashboardRouter = router({
         })
         .from(schema.commitmentAmounts);
 
+      // All months, not only the requested one: the smoothed view divides the
+      // charge of the period's due month, which is usually another month.
       const overrideRows = await ctx.db
         .select({
           commitmentId: schema.amountOverrides.commitmentId,
@@ -153,8 +155,7 @@ export const dashboardRouter = router({
           amountMinor: schema.amountOverrides.amountMinor,
           currency: schema.amountOverrides.currency,
         })
-        .from(schema.amountOverrides)
-        .where(eq(schema.amountOverrides.month, input.month));
+        .from(schema.amountOverrides);
 
       const commitments: AggregateCommitment[] = commitmentRows
         .filter((row) => row.startMonth !== null)
