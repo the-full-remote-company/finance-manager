@@ -4,7 +4,7 @@ description: "Task list for 010-design-foundation"
 
 # Tasks: Design Foundation
 
-**Status**: Draft, waiting for the owner's approval
+**Status**: Approved on 2026-12-24
 
 **Input**: [spec.md](./spec.md), [plan.md](./plan.md), [research.md](./research.md) (R1 to R12), [data-model.md](./data-model.md), [contracts/](./contracts/), [design-system-needs.md](./design-system-needs.md), [quickstart.md](./quickstart.md), images in [preview/](./preview/)
 
