@@ -23,9 +23,9 @@ Items marked "tried" were tested on 2026-12-23 in this repository and removed ag
 
 ## R4. Equal to the summary to the cent
 
-- **Decision**: `packages/core` calls the existing `aggregateMonth` once per month and keeps only the totals. For each month it passes only the single-month amounts of that month, exactly as `dashboard.month` does.
+- **Decision**: `packages/core` calls the existing `aggregateMonth` once per month and keeps only the totals. It passes all single-month amounts to every call, exactly as `dashboard.month` does since feature 011: the smoothed view divides the amount of the due month over its whole period, and that is usually another month.
 - **Rationale**: One calculation cannot contradict itself.
-- **Found, tried**: With all single-month amounts, the smoothed view gives other results than today: 200 €, 200 €, 200 € instead of 200 €, 100 €, 100 € for a quarterly 300 € that is set to 600 € once. The first is what "geglättet" promises, so today's result is an error in `dashboard.month`. It is not repaired here (FR-022). Whoever repairs it changes one function that both queries share.
+- **Settled**: Until feature 011 the smoothed view used such an amount only in its own month. Found while planning this feature, repaired there on 2026-12-23. The rules are in `packages/core/src/dashboard/aggregate.ts` and are not repeated here.
 
 ## R5. Chart without a library
 

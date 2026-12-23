@@ -126,13 +126,11 @@ description: "Task list for 010-design-foundation"
 
 **Read**: R3 to R6, R12; data-model.md; contracts/outlook.md. Images: `overview`, `phone-overview`.
 
-**Before the start**: The plan says that the repair of the smoothed amounts (plan, "Known limits") is merged before this phase. If it is, R4, contracts/outlook.md and "Known limits" are first brought in line with it and shown to the owner. If it is not, ask the owner before starting.
-
 ### Tests
 
-- [ ] T028 [US3] Create branch `010-twelve-months` from `main`, check the condition above, and run `specs/010-design-foundation/screens` as `before`
+- [ ] T028 [US3] Create branch `010-twelve-months` from `main` and run `specs/010-design-foundation/screens` as `before`
 - [ ] T029 [US3] _(test first)_ Write `packages/core/tests/dashboard/outlook.test.ts` with the cases of contracts/outlook.md, "Tests", first row. Every month is compared with `aggregateMonth`, not with numbers copied from the new code
-- [ ] T030 [US3] _(test first)_ Write `packages/api/tests/dashboard-outlook.test.ts`: rules 1, 2 and 3 of contracts/outlook.md, for 12 months and 2 views, with a change of amount and a single-month amount; two workspaces; no session
+- [ ] T030 [US3] _(test first)_ Write `packages/api/tests/dashboard-outlook.test.ts`: rules 1 to 4 of contracts/outlook.md, for 12 months and 2 views, with the cases of its table "Tests", second row
 - [ ] T031 [P] [US3] Write `packages/ui/tests/outlook-chart.test.tsx`: twelve columns, highlighted month, income that changes, shortfall with stripes and their explanation in words, one very expensive month, sentence of FR-027 with one, several and only equal amounts, list with all amounts, whole euros rounded for display only
 - [ ] T032 [US3] _(test first)_ Write `apps/web/tests/e2e/feature-010-twelve-months.spec.ts`: 12 of 12 amounts equal the summary in both views (SC-005); the list by keyboard; the five states of data-model.md; a failed request leaves the summary usable; readable offline after one visit; new amounts after a commitment was changed (FR-030); on a phone only the amounts of FR-029; checks of quickstart step 3
 
@@ -214,12 +212,10 @@ description: "Task list for 010-design-foundation"
 
 ```text
 Phase 1 ──▶ Phase 2 ──▶ Phase 3 ──▶ Phase 4 ──▶ Phase 5
-                          ▲
-        repair of the smoothed amounts
 ```
 
-Each phase starts after the previous pull request is merged. If the repair takes longer, phase 4 can
-run before phase 3: neither needs the other. The owner decides that.
+Each phase starts after the previous pull request is merged. Phases 3 and 4 do not need each other, so
+the owner can swap them. The repair of the smoothed amounts (feature 011) is merged.
 
 ## Parallel work within a phase
 

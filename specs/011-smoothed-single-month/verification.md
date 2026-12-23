@@ -43,4 +43,4 @@ Run on 2026-12-23 for commit `6d51e5cb` of pull request 6: 12 of 12 pass, end-to
 | SC-002 | Without a single amount, both corrections leave the calculation as it was. The existing tests for these commitments pass unchanged. No separate comparison of stored data was made |
 | SC-003 | All existing tests pass, and none was changed |
 
-Still open: the plan of feature 010 has to follow the corrected rule after the merge (T012).
+The plan of feature 010 follows the corrected rule (T012).

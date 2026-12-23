@@ -122,7 +122,6 @@ content. That is usable, but it looks unfinished until number 5.
 
 ## Known limits
 
-- **Smoothed amounts and single-month amounts.** Today, "Geglättet" uses an amount for a single month only in that month, not in the other months of the same period. Example: a quarterly 300 € set to 600 € once gives 200 €, 100 €, 100 € instead of three times 200 €. The chart shows the same amounts as the summary (FR-026), so it shows this error too. The repair changes existing amounts, which FR-022 forbids here. It needs a specification of its own (R4).
 - **First opening in a new month**: the offline copy can show last month's twelve months once, until the new answer has arrived. The overview behaves the same way today.
 - **Safari and Firefox** are not part of the automated tests, as in feature 007. The owner's own phone is the test for them.
 - **Preview and texts**: where an image shows a label that differs from today's text and no requirement names it, today's text stays.
