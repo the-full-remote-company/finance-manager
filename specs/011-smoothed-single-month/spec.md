@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft, waiting for the owner's approval
+**Status**: Approved on 2026-12-23
 
 **Input**: Request of the owner, 2026-12-23: a specification for the error found while planning
 feature 010. In the view "Geglättet", an amount that was changed for a single month is not spread
@@ -118,7 +118,7 @@ quarterly with a later due month, and compare the months in both views.
 
 ## Assumptions
 
-**Decisions to be confirmed with the approval of this specification**
+**Decisions confirmed by the owner's approval on 2026-12-23**
 
 - **Amounts that are already visible change, also in past months.** This concerns only "Geglättet", and only commitments that are not monthly and have a single amount. The new amounts are the correct ones. The app does not show a notice about it.
 - **The leftover amount (User Story 2) is part of this feature**, because the correction would otherwise make that error bigger.

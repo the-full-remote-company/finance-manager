@@ -34,4 +34,4 @@
 - Both errors were measured on `main` through the same interface that the screens use, with a
   separate test database. The screens themselves were not opened.
 - FR-007 names the constitution's rule on failing tests, because it binds every correction.
-- No clarification markers: open choices are listed as decisions to be confirmed with the approval.
+- No clarification markers: open choices were listed as decisions and confirmed by the owner's approval.
