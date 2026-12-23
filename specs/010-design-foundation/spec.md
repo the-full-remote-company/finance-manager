@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft, waiting for the owner's approval
+**Status**: Approved on 2026-12-23
 
 **Input**: The owner asked for the design of the finance manager, in the direction of Finanzfluss
 Copilot (2026-12-23). Feature 007 left the look to this specification on purpose.
