@@ -6,7 +6,7 @@ description: "Task list for 009-dependency-updates"
 
 **Input**: Design documents from `/specs/009-dependency-updates/`
 
-**Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [quickstart.md](./quickstart.md)
+**Prerequisites**: [plan.md](./plan.md) (approved on 2026-12-23), [spec.md](./spec.md), [research.md](./research.md), [quickstart.md](./quickstart.md)
 
 **Tests**: The existing checks (research, R4).
 
