@@ -34,4 +34,4 @@
 - The feature is about packages and checks, so it names them. Its users are the owner, the agents
   who work on the app and authors of other clients.
 - The causes were read from the check logs of pull request 2 and repeated locally on its commit.
-- No clarification markers: open choices are listed under "Decisions made for this draft".
+- No clarification markers: open choices were listed as decisions and confirmed by the owner's approval.

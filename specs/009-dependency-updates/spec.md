@@ -1,10 +1,10 @@
 # Feature Specification: Merge the pending dependency updates
 
-**Feature Branch**: `009-dependency-updates`
+**Feature Branch**: `claude/project-thread-paibxp`
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Approved on 2026-12-23
 
 **Input**: Request of the owner, 2026-12-23: a specification for the open dependency update, pull
 request 2. It brings nine updates, and three of its twelve checks are red.
@@ -98,9 +98,9 @@ names and examples of three errors change, so nobody is blocked today.
 
 ## Assumptions
 
-**Decisions made for this draft, to be confirmed or changed at approval**
+**Decisions confirmed by the owner's approval on 2026-12-23**
 
-- **A new pull request replaces pull request 2.** It holds the nine updates, the corrections and this specification. Dependabot normally closes its own pull request once the versions are on `main`. The alternative is to add the corrections to Dependabot's branch. Then Dependabot stops updating that branch.
+- **A new pull request replaces pull request 2.** It holds the nine updates, the corrections and this specification. Dependabot normally closes its own pull request once the versions are on `main`. Adding the corrections to Dependabot's branch was the alternative, and the owner decided against it.
 - **Next.js 16.5.2, not 16.5.3.** Version 16.5.3 is from 2026-12-17 and does not yet meet the waiting period of seven days (ADR 0012). Its listed changes do not concern this app.
 - **No visible change**, so there are no drafts of screens.
 
