@@ -14,6 +14,7 @@ Copilot (2026-12-23). Feature 007 left the look to this specification on purpose
 ### Session 2026-12-23
 
 - Q: Where does the navigation sit on a computer, in a light column on the left or in tabs at the top? → A: In a light column on the left.
+- Q: Does the view of the next twelve months belong to this feature or to its own specification? → A: To this feature.
 
 ## Background
 
@@ -58,8 +59,6 @@ Exact distances are decided in the plan.
 Not drawn, because they follow a drawn page: new commitment (edit), categories (accounts), data
 management (cards like accounts), register and confirm (sign in), dialogs (cards).
 
-Alternative for the open question in FR-013: [a view of twelve months](preview/option-year.png).
-
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - I understand my month at a glance (Priority: P1)
@@ -98,7 +97,27 @@ images and the requirements.
 
 ---
 
-### User Story 3 - I find my way without reading every word (Priority: P2)
+### User Story 3 - I see expensive months coming (Priority: P2)
+
+A user sees on the overview what the next twelve months cost compared with the income, and which
+month is the most expensive one, for example because a yearly insurance is due.
+
+**Why this priority**: Planning ahead is the purpose of the app, but today a user has to open twelve
+months one after the other. The page is useful without it, so it comes after the summary.
+
+**Independent Test**: With monthly, quarterly and yearly commitments, compare each of the twelve
+amounts with the summary of that month, in both views.
+
+**Acceptance Scenarios**:
+
+1. **Given** commitments with different rhythms, **When** the overview opens, **Then** it shows twelve bars from the current month on, a line for the income, and names the most expensive month with its amount.
+2. **Given** the view "Geglättet", **When** the user switches to it, **Then** the twelve months show the smoothed amounts too.
+3. **Given** a month whose expenses and reserves exceed its income, **When** the twelve months are shown, **Then** it is marked by more than colour, and the list says "Fehlbetrag".
+4. **Given** a screen reader or a phone, **When** the user opens the list, **Then** it gives income, expenses with reserves, and the rest for all twelve months.
+
+---
+
+### User Story 4 - I find my way without reading every word (Priority: P2)
 
 A user recognises the pages in the navigation by icon and name, and sees which one is open.
 
@@ -116,6 +135,8 @@ A user recognises the pages in the navigation by icon and name, and sees which o
 - Expenses and reserves above the income, income of zero, or a month without any commitment: the bar never exceeds its width, and the figures stay correct in words.
 - A share too small to be seen in the bar: its amount is still written beside it.
 - Names of 200 letters and amounts up to `-9.999.999,99 €`: the rules of feature 007 still apply.
+- No commitments, or none with an amount in the twelve months: the card says so instead of showing an empty chart.
+- One month far more expensive than the others, up to the largest possible amount: all bars stay in the card and in proportion.
 - Text enlarged to 200 %, 400 % zoom, forced colours and reduced motion set in the system.
 - Two categories with the same amount: ordered by name.
 - Offline, loading, empty and error messages: they get the new look too, with unchanged meaning.
@@ -144,22 +165,32 @@ A user recognises the pages in the navigation by icon and name, and sees which o
 - **FR-010**: The overview and the plan MUST start with one summary: the available amount as the largest figure, a bar of the income, and the amounts for income, expenses, reserves and the rest. Expenses and reserves MUST be separate, so that "Ausgaben" means the same everywhere on the page.
 - **FR-011**: With a shortfall, the summary MUST say so in words and with the sign, and the bar MUST show expenses and reserves only.
 - **FR-012**: Categories on the overview and in the plan MUST be ordered by amount, the largest first, and commitments within a category in the plan likewise. Equal amounts are ordered by name.
-- **FR-013**: The overview MUST [NEEDS CLARIFICATION: stay without the view of twelve months, which gets its own specification next (recommended), or contain it from the start?]
+- **FR-013**: Below the summary, the overview MUST show the next twelve months, as described in FR-024 to FR-030.
 - **FR-014**: The month MUST be written and operated the same way on the overview, the plan and the transfers.
 - **FR-015**: The fields of a commitment MUST be grouped into "Grunddaten", "Zahlung" and "Vertrag". On a computer, the amount history and the single-month amounts stand beside them.
 - **FR-016**: Sign in, register and confirm MUST show the name of the app and a card of limited width.
 - **FR-017**: Actions that delete or remove something MUST look different from other actions, not only by colour: their word names what they do, as today.
 
+**The next twelve months**
+
+- **FR-024**: The chart MUST show the current month and the eleven after it, which are the last months the app plans. Choosing another month above does not move it. The chosen month is highlighted if it is among the twelve.
+- **FR-025**: Each bar MUST show expenses and reserves together, in the chosen view, "Kassenwirksam" or "Geglättet". A line MUST show the income, month by month if it changes.
+- **FR-026**: Every amount MUST be calculated by the same rules as the summary of that month and MUST be equal to it to the cent. The bars may show whole euros.
+- **FR-027**: A sentence MUST name the most expensive month with its exact amount. With equal amounts it names the first one. If all twelve are equal, there is no sentence.
+- **FR-028**: "Als Liste zeigen" MUST open a list of the twelve months with income, expenses with reserves, and the rest. A month with a shortfall says "Fehlbetrag" there and has a mark in the chart that does not depend on colour.
+- **FR-029**: On a computer every bar shows its amount. On a phone only the highlighted and the most expensive month do, and only the latter if both would overlap. The chart itself is not operated: the month is changed with the arrows, because bars on a phone are narrower than 44 pixels.
+- **FR-030**: While the twelve months are loading, cannot be loaded, or are not available offline, the rest of the overview MUST work, and the card says so. Once loaded, they MUST be readable offline like the overview. After a change of a commitment they MUST NOT show old amounts.
+
 **Floor**
 
 - **FR-018**: Every page MUST meet Article IV: 4.5:1 for text, 3:1 for large text and for the borders of fields and buttons, targets of at least 44 by 44 pixels at every width.
-- **FR-019**: No information may exist only in the bar or in a colour.
+- **FR-019**: No information may exist only in a bar or in a colour.
 - **FR-020**: Only values of the design system may be used (Article V). Where one is missing, it is derived from an existing value and recorded in `PROMOTE.md`. Gain and loss colours keep their reserved meaning.
 - **FR-021**: All requirements of feature 007 for phone and tablet stay valid, except where FR-005 to FR-010 change the look.
 
 **What stays as it is**
 
-- **FR-022**: Amounts, calculations, stored data and what a user can do MUST NOT change. Only the order (FR-012), the split of the summary (FR-010) and the names in FR-008 and FR-015 change what is read.
+- **FR-022**: Existing amounts, calculation rules, stored data and what a user can do MUST NOT change. Only the order (FR-012), the split of the summary (FR-010), the names in FR-008 and FR-015 and the twelve months (FR-013) change what is read.
 - **FR-023**: Existing tests MUST NOT be deleted, skipped or weakened. A test that describes the old look is changed to describe the new one, and the pull request names it.
 
 ## Success Criteria *(mandatory)*
@@ -170,8 +201,9 @@ A user recognises the pages in the navigation by icon and name, and sees which o
 - **SC-002**: 0 texts below 13 pixels, apart from the marks of the design system.
 - **SC-003**: 0 borders of fields and buttons below 3:1 (today 1.28:1 for fields), and 0 serious or critical findings of the accessibility scan.
 - **SC-004**: For the same data, every amount shown before the change is shown afterwards with the same value, except that the combined 2.193,37 € appears as its two parts.
-- **SC-005**: No page scrolls sideways from 320 pixels on.
-- **SC-006**: All checks of the repository pass, with no new exception.
+- **SC-005**: In both views, 12 of 12 amounts of the chart and the list equal the summary of their month.
+- **SC-006**: No page scrolls sideways from 320 pixels on.
+- **SC-007**: All checks of the repository pass, with no new exception.
 
 ## Assumptions
 
@@ -181,11 +213,11 @@ A user recognises the pages in the navigation by icon and name, and sees which o
 - **Typefaces stay** (Bricolage Grotesque and IBM Plex Sans), and so does the indigo. They belong to the design system.
 - **A bar instead of a ring chart.** The categories differ too much in size for a ring to be readable, and the design system has no colours for categories.
 - **The fixed order is part of this feature** (FR-012), because sorted bars need it. This also settles that rows of the plan have no fixed order today.
-- **Three or four small pull requests**: the shared parts and navigation, then overview and plan, then commitments and transfers, then settings and sign in.
+- **Five small pull requests**: the shared parts and navigation, then summary and plan, then the twelve months, then commitments and transfers, then settings and sign in.
 
 **Out of scope**
 
-- New functions, a dark look, choosing or moving cards, colours or icons per category.
+- New functions other than the twelve months, a dark look, choosing or moving cards, colours or icons per category.
 - Changes in the design system itself.
 
 **Dependencies**

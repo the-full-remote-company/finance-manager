@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,6 +31,6 @@
 
 ## Notes
 
-- One marker is open on purpose for the clarify step: the view of twelve months (FR-013). It has a
-  recommendation and an image. The navigation (FR-006) was answered by the owner on 2026-12-23.
+- Both open questions, the navigation (FR-006) and the twelve months (FR-013), were answered by the
+  owner on 2026-12-23.
 - Pixel sizes and contrast ratios describe what is seen, not how it is built.
