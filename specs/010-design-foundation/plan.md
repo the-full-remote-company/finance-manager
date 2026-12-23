@@ -1,6 +1,6 @@
 # Implementation Plan: Design Foundation
 
-**Branch**: one per pull request (see "Order of work") | **Date**: 2026-12-23 | **Spec**: [spec.md](./spec.md) | **Status**: Draft, waiting for the owner's approval
+**Branch**: one per pull request (see "Order of work") | **Date**: 2026-12-23 | **Spec**: [spec.md](./spec.md) | **Status**: Approved on 2026-12-23
 
 **Input**: Feature specification from `specs/010-design-foundation/spec.md`
 
@@ -31,7 +31,7 @@ which calls the existing calculation once per month. No database change, no new 
 
 **Constraints**: Content security policy unchanged. Offline reading unchanged. Existing amounts unchanged (FR-022).
 
-**Scale/Scope**: 12 pages, 1 style file (1,343 lines) that gets shorter, 11 new shared components, 1 new API query, 2 changes in `packages/core`, about 12 existing test files to adapt.
+**Scale/Scope**: 12 pages, 1 style file (1,343 lines) that gets shorter, 11 new shared components, 1 new API query, 2 changes in `packages/core`, about 20 existing test files to adapt, most of them only for class names.
 
 ## Constitution Check
 
@@ -103,7 +103,8 @@ replacements, the app shell and the arrangement of pages (R1).
 
 ## Order of work
 
-Each pull request starts after the previous one is merged, in a session with a clean context.
+Each pull request starts after the previous one is merged, in a thread of its own with a clean context
+(owner, 2026-12-23). Everything a thread needs stands in this folder.
 
 | # | Content | Requirements |
 |---|---|---|

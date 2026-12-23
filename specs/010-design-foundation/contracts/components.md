@@ -50,7 +50,7 @@ them for keyboard, 200 % text and forced colours on the pages that use them.
 
 ## Existing tests that describe the old look
 
-They keep what they check. Only the place where they look changes. Each pull request lists its own.
+They keep what they check. Only the place where they look changes. [tasks.md](../tasks.md) names the files per pull request.
 
 | Test | Why it changes |
 |---|---|
