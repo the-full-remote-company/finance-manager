@@ -202,7 +202,16 @@ function resolveLine(
   // period), there is no amount history before the start month — the
   // creation invariant only guarantees one at-or-before the start itself.
   const amountLookupMonth = Math.max(start, commitment.startMonth);
-  const dueAmount = resolveAmount(commitment.id, amountLookupMonth, amounts, overrides, currency);
+  // Nothing is due in that start month, so an override left there replaces no
+  // charge and must not count, as in the cash view (feature 011, FR-004).
+  const dueOverrides = start < commitment.startMonth ? [] : overrides;
+  const dueAmount = resolveAmount(
+    commitment.id,
+    amountLookupMonth,
+    amounts,
+    dueOverrides,
+    currency,
+  );
   if (!dueAmount) return null;
 
   const shareMinor = smoothedShareForMonth(month, start, period, dueAmount.minor);
