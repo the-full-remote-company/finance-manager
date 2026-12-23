@@ -30,9 +30,9 @@ description: "Task list for 009-dependency-updates"
 ## Phase 3: Proof and pull request
 
 - [X] T004 Run the local checks, the integration and isolation tests against a separate database, and the production build. Record the results
-- [ ] T005 With the owner's go-ahead: push the branch and open the pull request, with the articles it touches
-- [ ] T006 Follow the twelve checks on GitHub, end-to-end tests included, and solve what fails without weakening a check (FR-005)
-- [ ] T007 Record the results, set the status in `spec.md` to implemented and mark the finished tasks
+- [X] T005 With the owner's go-ahead: push the branch and open the pull request, with the articles it touches
+- [X] T006 Follow the twelve checks on GitHub, end-to-end tests included, and solve what fails without weakening a check (FR-005)
+- [X] T007 Record the results, set the status in `spec.md` to implemented and mark the finished tasks
 
 ## Phase 4: After the merge
 

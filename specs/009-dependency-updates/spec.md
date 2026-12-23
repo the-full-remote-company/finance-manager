@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Approved on 2026-12-23
+**Status**: Implemented on 2026-12-23 (approved on 2026-12-23). Still open: the closing of pull request 2 after the merge, see [verification.md](./verification.md).
 
 **Input**: Request of the owner, 2026-12-23: a specification for the open dependency update, pull
 request 2. It brings nine updates, and three of its twelve checks are red.

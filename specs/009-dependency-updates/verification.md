@@ -29,4 +29,16 @@ The end-to-end tests ran on GitHub only. The commands ran one by one for each pa
 
 ## Checks on GitHub (T006)
 
-Not run yet.
+Run on 2026-12-23 for commit `a76f93ca` of pull request 4: 12 of 12 pass (SC-001). End-to-end tests:
+602 pass, 4 skipped, 0 fail.
+
+## Success criteria
+
+| Criterion | Result |
+|---|---|
+| SC-001 | 12 of 12 checks pass |
+| SC-002 | 9 of 9 updates, package files and lockfile are identical to pull request 2 |
+| SC-003 | No test fails, and no test was removed or changed |
+| SC-004 | Outside the named files, only `apps/web/lib/trpc/client.ts` changes |
+
+Still open: whether Dependabot closes pull request 2 after the merge (T008).
