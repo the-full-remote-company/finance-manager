@@ -1,0 +1,1343 @@
+/* The single source of visual truth. Consumed, never forked (Article V).
+   @tfrc/product ships tokens + components; themes/finance is the product theme. */
+
+/* Layer order of the design system (decision record 0010 upstream, contracts/styles.md):
+   its reset and components first, then every style of this app, then Tailwind utilities.
+   Declared once, before any import. */
+@layer theme, base, components, app, utilities;
+
+/* The design system's typefaces, served from the app itself (decision record 0014,
+   contracts/styles.md "Typefaces"): only the weights the release names. */
+@import "@fontsource/bricolage-grotesque/800.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@tfrc/product";
+@import "@tfrc/product/themes/finance";
+@import "tailwindcss";
+
+/* Tailwind scans only the app by default. The shared components use utilities too,
+   such as the label that only screen readers read (FR-019, research R11). */
+@source "../../../packages/ui/src";
+
+/* Every style this app defines lives in this layer. It beats the design system's
+   components and loses to utilities such as sr-only. */
+@layer app {
+  /* =========================================================================
+   App shell — layout primitives
+   ========================================================================= */
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  /* Top bar */
+  .app-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 3.5rem;
+    padding: 0 var(--space-6);
+    background: var(--theme-product-hue);
+    color: var(--color-accent-fg);
+    flex-shrink: 0;
+    gap: var(--space-4);
+  }
+
+  .app-topbar__brand {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--color-accent-fg);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+
+  .app-topbar__end {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .app-topbar__user {
+    font-size: var(--step-sm);
+  }
+
+  .app-topbar__signout {
+    background: transparent;
+    border: 1px solid var(--color-accent-fg-line);
+    border-radius: var(--radius-sm);
+    color: var(--color-accent-fg);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: var(--step-sm);
+    font-weight: 600;
+    padding: var(--space-1) var(--space-3);
+    transition:
+      background var(--duration-fast) var(--ease-quint),
+      border-color var(--duration-fast);
+  }
+
+  .app-topbar__signout:hover {
+    background: var(--color-accent-fg-hover-bg);
+    border-color: var(--color-accent-fg-line-hover);
+  }
+
+  /* Body: sidebar + content */
+  .app-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Sidebar */
+  .app-sidebar {
+    width: 13rem;
+    background: var(--color-surface-raised);
+    border-right: 1px solid var(--color-border-subtle);
+    flex-shrink: 0;
+    overflow-y: auto;
+    padding: var(--space-5) 0 var(--space-8);
+  }
+
+  .app-sidebar__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .app-sidebar__section-label {
+    margin: var(--space-5) var(--space-5) var(--space-1);
+    font-size: var(--step-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .app-sidebar__link {
+    display: block;
+    padding: 0.5625rem var(--space-5);
+    font-size: var(--step-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition:
+      color var(--duration-fast),
+      border-color var(--duration-fast);
+  }
+
+  .app-sidebar__link:hover {
+    color: var(--color-text-primary);
+    background: var(--color-surface-sunken);
+  }
+
+  .app-sidebar__link[aria-current="page"] {
+    font-weight: 700;
+    color: var(--color-accent);
+    border-left-color: var(--color-accent);
+    background: var(--color-accent-bg);
+  }
+
+  /* Main content */
+  .app-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--color-surface);
+    padding: var(--space-6);
+  }
+
+  /* =========================================================================
+   Dashboard — month header + KPI cards + category rows
+   ========================================================================= */
+
+  /* Top row: month navigator left, presentation toggle right */
+  .dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .month-nav__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-raised);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    transition: background var(--duration-fast);
+  }
+
+  .month-nav__btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .month-nav__btn:hover:not(:disabled) {
+    background: var(--color-surface-sunken);
+  }
+
+  .month-nav__label {
+    min-width: 11rem;
+    text-align: center;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--color-text-primary);
+    padding: 0 var(--space-2);
+  }
+
+  /* Three KPI summary cards */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .kpi-card {
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.125rem var(--space-5);
+  }
+
+  .kpi-card__label {
+    font-size: var(--step-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-2);
+  }
+
+  .kpi-card__value {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-primary);
+  }
+
+  .kpi-card--positive {
+    background: var(--color-gain-tint);
+    border-color: transparent;
+  }
+
+  .kpi-card--positive .kpi-card__value {
+    color: var(--color-gain);
+  }
+
+  .kpi-card--negative {
+    background: var(--color-danger-bg);
+    border-color: transparent;
+  }
+
+  /* The label too: the grey of the other cards is not readable on red. */
+  .kpi-card--negative > div {
+    color: var(--color-danger-fg);
+  }
+
+  /* Category rows inside a card */
+  .cat-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cat-row {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .cat-row:last-child {
+    border-bottom: none;
+  }
+
+  .cat-row__meta {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .cat-row__name {
+    flex: 1;
+    font-size: var(--step-body);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cat-row__pct {
+    font-size: var(--step-xs);
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    min-width: 2.5rem;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .cat-row__amount {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: var(--step-body);
+    min-width: 7.5rem;
+    text-align: right;
+    flex-shrink: 0;
+    color: var(--color-text-primary);
+  }
+
+  /* Progress bar */
+  .progress-track {
+    margin-top: 0.4rem;
+    height: 3px;
+    background: var(--color-border-subtle);
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--color-accent);
+    border-radius: 9999px;
+    transition: width var(--duration-base) var(--ease-quint);
+    min-width: 2px;
+  }
+
+  /* Total row at bottom of a card */
+  .cat-row--total {
+    border-top: 1px solid var(--color-border-strong);
+    border-bottom: none;
+    padding-top: 0.875rem;
+    margin-top: var(--space-1);
+  }
+
+  .cat-row--total .cat-row__name {
+    color: var(--color-text-secondary);
+    font-weight: 600;
+  }
+
+  .cat-row--total .cat-row__amount {
+    font-size: var(--step-lg);
+  }
+
+  /* Presentation hint */
+  .presentation-hint {
+    font-size: var(--step-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-4);
+    line-height: 1.5;
+  }
+
+  /* Offline / boundary status */
+  .status-banner {
+    padding: 0.625rem var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--color-info-bg);
+    color: var(--color-info-fg);
+    font-size: var(--step-sm);
+    font-weight: 600;
+    margin-bottom: var(--space-4);
+  }
+
+  /* Retrieved-at indicator */
+  .retrieved-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: var(--space-4);
+    font-size: var(--step-xs);
+    color: var(--color-text-secondary);
+  }
+
+  /* =========================================================================
+   Commitment list — grouped by category, Finanzfluss-inspired
+   ========================================================================= */
+
+  .cl-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-5);
+    gap: var(--space-4);
+  }
+
+  .cl-page-header h1 {
+    margin: 0;
+  }
+
+  /* One card per category group */
+  .cl-section {
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: var(--space-3);
+  }
+
+  .cl-section__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-5);
+    background: var(--color-surface-sunken);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .cl-section__title {
+    font-size: var(--step-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .cl-section__total {
+    font-size: var(--step-sm);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Row grid: icon | name block | rhythm | amount | action */
+  .cl-row {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr 5.5rem 8.5rem 5.5rem;
+    align-items: center;
+    gap: 0.875rem;
+    padding: var(--space-3) var(--space-5);
+    border-bottom: 1px solid var(--color-border-subtle);
+    transition: background var(--duration-fast);
+  }
+
+  .cl-row:last-child {
+    border-bottom: none;
+  }
+
+  .cl-row:hover {
+    background: var(--color-surface-sunken);
+  }
+
+  /* Category initial icon */
+  .cl-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .cl-icon--income {
+    background: var(--color-gain-tint);
+    color: var(--color-gain);
+  }
+
+  .cl-icon--expense {
+    background: var(--color-surface-sunken);
+    color: var(--color-text-secondary);
+  }
+
+  /* Name + subtitle */
+  .cl-name-block {
+    min-width: 0;
+  }
+
+  .cl-name {
+    font-size: var(--step-body);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .cl-sub {
+    font-size: var(--step-xs);
+    color: var(--color-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 0.1rem;
+  }
+
+  /* Notice deadline and description: complete, so they wrap, also within a very
+   long word, and keep the line breaks that were typed. */
+  .cl-detail {
+    font-size: var(--step-xs);
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+    margin-top: var(--space-1);
+  }
+
+  /* Rhythm */
+  .cl-rhythm {
+    font-size: var(--step-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Amount */
+  .cl-amount {
+    text-align: right;
+  }
+
+  /* Edit action */
+  .cl-action {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .cl-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.75rem;
+    padding: 0 0.625rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-family: inherit;
+    font-size: var(--step-xs);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background var(--duration-fast),
+      color var(--duration-fast);
+  }
+
+  .cl-edit-btn:hover {
+    background: var(--color-surface-raised);
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* =========================================================================
+   Monthly plan view — individual lines per category
+   ========================================================================= */
+
+  .pl-section-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.625rem var(--space-5);
+    background: var(--color-surface-sunken);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .pl-section-header__title {
+    font-size: var(--step-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    flex: 1;
+  }
+
+  .pl-section-header__pct {
+    font-size: var(--step-xs);
+    font-weight: 700;
+    color: var(--color-text-secondary);
+  }
+
+  .pl-section-header__total {
+    font-size: var(--step-sm);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    min-width: 8rem;
+    text-align: right;
+  }
+
+  .pl-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: 0.5625rem var(--space-5);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .pl-row:last-child {
+    border-bottom: none;
+  }
+
+  .pl-row:hover {
+    background: var(--color-surface-sunken);
+  }
+
+  .pl-row__name {
+    flex: 1;
+    font-size: var(--step-body);
+    font-weight: 500;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pl-row__smoothed {
+    font-size: var(--step-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+
+  .pl-row__amount {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: var(--step-body);
+    min-width: 8.5rem;
+    text-align: right;
+  }
+
+  /* =========================================================================
+   Card — the primary content container
+   ========================================================================= */
+
+  .card {
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .card + .card {
+    margin-top: var(--space-4);
+  }
+
+  .card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem var(--space-5);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .card__header h2,
+  .card__header h3 {
+    font-size: var(--step-body);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+
+  .card__body {
+    padding: var(--space-5);
+  }
+
+  .card__body > * + * {
+    margin-top: var(--space-3);
+  }
+
+  /* =========================================================================
+   Fields — the release styles .field textarea like .field input, but gives it
+   no vertical inner spacing (FR-017, research R10, PROMOTE.md).
+   ========================================================================= */
+
+  .field textarea {
+    padding-block: var(--space-2);
+  }
+
+  /* =========================================================================
+   Design system row subtitle — darker than the design system because of
+   contrast (feature 004, PROMOTE.md). No design-system value is redefined.
+   ========================================================================= */
+
+  .row__s {
+    color: var(--color-text-secondary);
+  }
+
+  /* =========================================================================
+   Phone and tablet (feature 007, specs/007-phone-layout/contracts)
+
+   Everything of that feature stands in the queries below. From 64rem on,
+   none of it applies, so the computer layout cannot change by accident. The
+   limits are in rem, so they follow a larger text size set in the browser.
+   ========================================================================= */
+
+  @media (width < 64rem) {
+    /* What gets the focus is scrolled to below the top bar, never under it. */
+    :root {
+      scroll-padding-top: calc(3.5rem + var(--space-3));
+    }
+
+    /* Behind the open menu, the page stays where it is. */
+    :root:has(.app-shell[data-menu="open"]) {
+      overflow: hidden;
+    }
+
+    /* Takes space only while it has the focus, and then lies over the top bar. */
+    .skip-link {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 3;
+      min-height: 3.5rem;
+      background: var(--color-surface-raised);
+    }
+
+    /* Invisible, but not smaller: it keeps the size of a target. */
+    .skip-link:not(:focus) {
+      clip-path: inset(50%);
+    }
+
+    /* Top bar: the menu button and the name of the open page */
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      justify-content: flex-start;
+      gap: var(--space-2);
+      padding: 0 var(--space-3) 0 var(--space-2);
+    }
+
+    .app-topbar__brand,
+    .app-topbar__end {
+      display: none;
+    }
+
+    .app-topbar__menu {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-shrink: 0;
+      min-height: var(--touch-min);
+      padding: 0 var(--space-2);
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--color-accent-fg);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: var(--step-body);
+      font-weight: 600;
+    }
+
+    .app-topbar__menu:focus-visible {
+      outline: 2px solid var(--color-accent-fg);
+      outline-offset: -2px;
+    }
+
+    .app-topbar__title {
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    /* The navigation as a panel below the top bar. It covers the whole page
+     and scrolls inside itself, for a phone held sideways. */
+    .app-sidebar {
+      display: none;
+      position: fixed;
+      inset: 3.5rem 0 0;
+      z-index: 1;
+      width: auto;
+      border-right: 0;
+      overscroll-behavior: contain;
+      padding-bottom: calc(var(--space-8) + var(--safe-bottom));
+    }
+
+    .app-shell[data-menu="open"] .app-sidebar {
+      display: block;
+    }
+
+    .app-sidebar__link {
+      display: flex;
+      align-items: center;
+      min-height: var(--touch-min);
+      font-size: var(--step-body);
+    }
+
+    .app-sidebar__account {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-top: var(--space-5);
+      padding: var(--space-4) var(--space-5) 0;
+      border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .app-sidebar__account .app-topbar__user {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      color: var(--color-text-secondary);
+    }
+
+    .app-sidebar__account .app-topbar__signout {
+      min-height: var(--touch-min);
+      border-color: var(--color-border-strong);
+      color: var(--color-text-primary);
+    }
+
+    .app-sidebar__account .app-topbar__signout:hover {
+      background: var(--color-surface-sunken);
+    }
+
+    /* The top bar shows the title. Here it is only for screen readers, which
+     expect it in the page (research R5). */
+    .app-content h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .cl-page-header {
+      justify-content: flex-end;
+    }
+
+    /* With nothing but the hidden title, the row takes no space either. */
+    .cl-page-header:has(> h1:only-child) {
+      margin-bottom: 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: var(--touch-min);
+      padding-right: var(--space-3);
+      color: var(--color-accent);
+      font-size: var(--step-body);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* The page itself scrolls and not a part of it. Only then can the month
+     stay in view (research R10). */
+    .app-content {
+      min-width: 0;
+      overflow: visible;
+    }
+
+    /* A name on one line. If it does not fit, it is a button that shows it
+     completely (packages/ui, Name). */
+    .name,
+    .name__button {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .name__button {
+      display: block;
+      width: 100%;
+      min-height: var(--touch-min);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      letter-spacing: inherit;
+      text-align: left;
+      text-transform: inherit;
+    }
+
+    .name__button[aria-expanded="true"] {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .name__button:focus-visible {
+      outline-offset: -2px;
+    }
+
+    /* Summary cards: three of the same width, as on a computer. A card whose
+     amount needs more takes the next line. */
+    .kpi-row {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .kpi-card {
+      flex: 1 1 calc((100% - 2 * var(--space-3)) / 3);
+      min-width: max-content;
+    }
+
+    /* Commitment entry: the mark beside the deadline, so it takes no room from
+     the name (FR-005, FR-019). The parts of the name lie in the same grid. */
+    .cl-name-block {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: var(--space-2);
+      align-items: center;
+    }
+
+    .cl-name {
+      display: contents;
+      overflow: visible;
+    }
+
+    .cl-name > span:first-child {
+      grid-row: 1;
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+
+    .cl-name .pill {
+      grid-row: 3;
+      grid-column: 2;
+      justify-self: start;
+      margin-top: var(--space-1);
+      white-space: nowrap;
+    }
+
+    /* Each account on one line: the source, below it the destination. Two names
+     of 30 letters do not fit beside each other. */
+    .cl-sub {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      min-width: 0;
+      white-space: pre;
+    }
+
+    .cl-detail {
+      grid-row: 4;
+      grid-column: 1 / -1;
+    }
+
+    .cl-deadline {
+      grid-row: 3;
+      grid-column: 1;
+    }
+
+    /* Transfer: the source account on one line, beside its label */
+    .transfer-row .row__s {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-1);
+    }
+
+    .transfer-row .row__s > .name {
+      min-width: 0;
+    }
+
+    /* Accounts and categories: columns and rows keep a distance, and so does
+     deleting from what is next to it (FR-023). A name of 30 letters fits. */
+    .data-table td {
+      padding-block: var(--space-1);
+      overflow-wrap: anywhere;
+    }
+
+    .data-table :is(th, td):not(:last-child) {
+      padding-right: var(--space-3);
+    }
+
+    .data-table__name {
+      max-width: 18rem;
+    }
+
+    .data-table__actions {
+      display: flex;
+      gap: var(--space-2);
+      overflow-wrap: normal;
+    }
+
+    /* A dialog is wide enough for a name of 30 letters in its field. */
+    dialog {
+      min-width: min(24rem, 100%);
+    }
+
+    /* The complete name of a commitment, above its form */
+    .complete-name {
+      margin-bottom: var(--space-4);
+      font-size: var(--step-body);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    /* Targets of at least 44 pixels (FR-023) */
+    .month-nav__btn {
+      width: var(--touch-min);
+      height: var(--touch-min);
+    }
+
+    .seg button {
+      min-height: var(--touch-min);
+    }
+
+    .cl-edit-btn {
+      height: var(--touch-min);
+    }
+  }
+
+  @media (width < 48rem) {
+    .app-content {
+      padding: var(--space-4);
+    }
+
+    /* No text below 13 pixels (FR-008) */
+    .app-sidebar__section-label,
+    .kpi-card__label,
+    .cat-row__pct,
+    .cl-section__title,
+    .cl-sub,
+    .cl-detail,
+    .cl-rhythm,
+    .pl-section-header__title,
+    .pl-section-header__pct,
+    .pl-row__smoothed,
+    .row__s {
+      font-size: var(--step-sm);
+    }
+
+    /* Month: across the full width, one arrow at each end. The view below it. */
+    .dash-header {
+      display: contents;
+    }
+
+    .month-nav,
+    .transfers-month {
+      display: flex;
+      align-items: center;
+      margin: 0 calc(-1 * var(--space-4));
+      padding: var(--space-1) var(--space-4);
+      background: var(--color-surface);
+    }
+
+    .month-nav__label,
+    .transfers-month > span {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+    }
+
+    .dash-header .seg {
+      margin: var(--space-2) 0 var(--space-4);
+    }
+
+    /* Summary cards: what is left first and across the full width. Income and
+     expenses beside each other, if both amounts fit. */
+    .kpi-card {
+      flex-basis: calc((100% - var(--space-3)) / 2);
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .kpi-card:last-child {
+      order: -1;
+      flex-basis: 100%;
+    }
+
+    /* Rows of categories, plan and section titles: the name keeps its length.
+     What does not fit beside it moves to the next line together, on the right
+     (research R6). */
+    .cat-row__meta,
+    .pl-row,
+    .pl-section-header,
+    .cl-section__header {
+      flex-wrap: wrap;
+      gap: 0 var(--space-3);
+    }
+
+    .cat-row__name,
+    .pl-row__name,
+    .pl-section-header__title,
+    .cl-section__title {
+      flex: 0 1 auto;
+      max-width: 100%;
+    }
+
+    .line-end {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: var(--space-3);
+      margin-left: auto;
+    }
+
+    .cat-row__amount,
+    .pl-row__amount,
+    .pl-section-header__total,
+    .cl-section__total {
+      min-width: 0;
+      margin-left: auto;
+    }
+
+    .card__body {
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .card__header,
+    .pl-row,
+    .pl-section-header,
+    .cl-section__header {
+      padding-inline: var(--space-4);
+    }
+
+    /* Commitment list: title and new commitment */
+    .cl-page-header .btn {
+      flex: 1;
+    }
+
+    /* Commitment entry: name / rhythm and amount / accounts / deadline and mark
+     / description, all in one grid (research R7) */
+    .cl-row {
+      position: relative;
+      grid-template-columns: auto 1fr;
+      gap: 0 var(--space-2);
+      padding: var(--space-3) var(--space-8) var(--space-3) var(--space-4);
+    }
+
+    .cl-name-block,
+    .cl-action {
+      display: contents;
+    }
+
+    .cl-icon {
+      display: none;
+    }
+
+    .cl-rhythm,
+    .cl-amount {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+
+    .cl-rhythm {
+      justify-self: start;
+    }
+
+    .cl-amount {
+      justify-self: end;
+    }
+
+    .cl-sub {
+      grid-row: 3;
+    }
+
+    .cl-name .pill,
+    .cl-deadline {
+      grid-row: 4;
+    }
+
+    .cl-detail:not(.cl-deadline) {
+      grid-row: 5;
+    }
+
+    /* The link lies over the whole entry, so a tap anywhere opens it (research R8). */
+    .cl-edit-btn {
+      position: absolute;
+      inset: 0;
+      justify-content: flex-end;
+      height: auto;
+      padding: 0 var(--space-3);
+      border: 0;
+      border-radius: 0;
+      font-size: var(--step-lg);
+    }
+
+    .cl-edit-btn:hover {
+      background: transparent;
+    }
+
+    /* For screen readers: "Miete Bearbeiten". One target per entry, named after
+     the commitment and not after all its text (FR-020). */
+    .cl-edit-btn::before {
+      content: attr(data-name) " ";
+    }
+
+    .cl-edit-btn::before,
+    .cl-edit-btn__text {
+      position: absolute;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .cl-edit-btn:focus-visible {
+      outline-offset: -2px;
+    }
+
+    /* Transfer: name and amount / source account / share. If name and amount do
+     not fit beside each other, the amount takes the next line, on the right. */
+    .transfer-row {
+      flex-wrap: wrap;
+      gap: 0 var(--space-3);
+    }
+
+    .transfer-row .row__main {
+      display: contents;
+    }
+
+    .transfer-row .row__t {
+      flex: 0 1 auto;
+      max-width: 100%;
+    }
+
+    .transfer-row > .amt {
+      order: 1;
+      margin-left: auto;
+    }
+
+    .transfer-row .row__s {
+      order: 2;
+      flex-basis: 100%;
+      min-width: 0;
+    }
+
+    .transfer-row .pill {
+      order: 3;
+      margin-top: var(--space-1);
+    }
+
+    /* Amounts of a commitment: date and amount, below them the actions */
+    .amount-row {
+      flex-wrap: wrap;
+      gap: 0 var(--space-3);
+    }
+
+    .amount-row .row__main {
+      flex: 1 0 auto;
+    }
+
+    .amount-row > .amt {
+      margin-left: auto;
+    }
+
+    .amount-row__actions {
+      display: flex;
+      flex-wrap: wrap;
+      flex-basis: 100%;
+      gap: var(--space-2);
+    }
+
+    /* Accounts and categories: name / note or direction / actions. The titles
+     of the columns are only for screen readers (research R11). */
+    .data-table,
+    .data-table :is(tbody, tr, td) {
+      display: block;
+    }
+
+    .data-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .data-table tr {
+      padding-block: var(--space-2);
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .data-table td,
+    .data-table :is(th, td):not(:last-child) {
+      padding: 0;
+    }
+
+    .data-table__name {
+      max-width: none;
+    }
+
+    .data-table__actions {
+      flex-wrap: wrap;
+      margin-top: var(--space-2);
+    }
+
+    /* Dialogs use the full width and never more than the visible height. What
+     does not fit scrolls inside. */
+    dialog {
+      width: 100%;
+      max-width: 100%;
+      max-height: 100dvh;
+      padding: var(--space-4);
+      overscroll-behavior: contain;
+    }
+  }
+
+  /* Only with enlarged text: at the usual size, no phone is this narrow (288
+   pixels). A phone with text of 200 % is, and so is a computer with 400 %. */
+  @media (width < 18rem) {
+    /* The three figures of the month get as large as the width allows. */
+    .kpi-card__value {
+      font-size: min(1.75rem, 7vw);
+    }
+
+    .month-nav__label {
+      padding: 0;
+      font-size: var(--step-sm);
+    }
+
+    /* Commitment entry: the amount below the rhythm, on the right as before */
+    .cl-rhythm {
+      align-self: start;
+    }
+
+    .cl-amount {
+      margin-top: calc(1.5 * var(--step-sm));
+    }
+
+    .app-content :is(h2, h3) {
+      hyphens: auto;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* The month stays below the top bar, unless the screen is so low that both
+   would cover too much of the page, as at 400 % zoom (FR-012). */
+  @media (width < 48rem) and (height >= 30rem) {
+    .month-nav,
+    .transfers-month {
+      position: sticky;
+      top: 3.5rem;
+    }
+
+    :root:has(.month-nav, .transfers-month) {
+      scroll-padding-top: calc(3.5rem + var(--touch-min) + 2 * var(--space-1) + var(--space-3));
+    }
+  }
+}

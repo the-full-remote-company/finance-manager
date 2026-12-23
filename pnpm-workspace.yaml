@@ -1,0 +1,66 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# pnpm 12 reads settings here rather than from package.json.
+#
+# pmOnFail: ignore keeps pnpm-lock.yaml a single YAML document (001 T164, ADR 0012).
+# While pnpm checks its own version against the `packageManager` field it writes
+# a second, leading "boot document" into the lockfile, and GitHub's dependency
+# graph does not detect dependencies in a two-document file, so Dependabot alerts
+# and security updates never fire. The boot document appears for every pmOnFail
+# value except `ignore` (tested). The cost: pnpm no longer switches or warns when
+# it runs at a different version than `packageManager`. CI still gets the pinned
+# version from `packageManager` through pnpm/action-setup, and a lockfile written
+# by another pnpm that differs fails `pnpm install --frozen-lockfile` there.
+pmOnFail: ignore
+#
+# Install scripts run only for the packages listed below. Anything else is a
+# supply-chain decision that has to be made deliberately, which is the same
+# reason "Baseline security controls" requires dependency vulnerability
+# scanning rather than trust.
+#
+# @node-rs/argon2 is listed ahead of its first use (T054): it ships a prebuilt
+# native binding and will need this the moment password hashing lands.
+allowBuilds:
+  "@parcel/watcher": true
+  "@swc/core": true
+  "@node-rs/argon2": true
+  esbuild: true
+  sharp: true
+
+# Transitive dependencies with published advisories whose parents have not
+# released a fix. Each selector matches only the vulnerable range and pins a
+# patched release that is at least seven days old (ADR 0012), so nothing healthy
+# is rewritten.
+# Re-check on every `pnpm audit`: an entry whose parent has since moved on is
+# dead weight and should be deleted, not kept.
+#
+#   brace-expansion  via @serwist/next > glob > minimatch
+#   esbuild          via drizzle-kit > @esbuild-kit/* (0.18 -> 0.25: dev-only
+#                    config loader; verified by running `db:reset`)
+#   fast-uri         via stylelint > table > ajv
+#   glob             via @serwist/next > @serwist/build (build-time precache
+#                    manifest; 9.5.13 pins glob 13.0.6 exactly and the first
+#                    patched release is 14.0.2, so no parent upgrade can fix
+#                    this). 13 -> 14 is a major jump, verified by comparing the
+#                    generated service worker's precache list before and after
+#   minimatch        via glob, eslint and typescript-eslint (10 -> 11, the first
+#                    patched major; dev tooling plus the glob above)
+#   qs               via trpc-to-openapi > co-body
+#   semver           via @serwist/next, which pins 7.8.5 exactly, and
+#                    next > sharp
+#   source-map-js    via next > postcss
+#   vite             via vitest > @vitest/mocker
+#   zod              via @serwist/next
+overrides:
+  "brace-expansion@<5.0.12": "5.0.12"
+  "esbuild@<0.25.0": "0.25.12"
+  "fast-uri@<3.1.9": "3.1.9"
+  "glob@<14.0.2": "14.0.4"
+  "minimatch@<11.0.8": "11.0.10"
+  "qs@<6.16.1": "6.16.1"
+  "semver@>=7.0.0 <7.8.6": "7.8.6"
+  "source-map-js@<1.2.2": "1.2.2"
+  "vite@<8.3.7": "8.3.8"
+  "zod@<4.6.6": "4.6.7"

@@ -1,0 +1,42 @@
+{
+  "name": "@finance/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --no-error-on-unmatched-pattern"
+  },
+  "dependencies": {
+    "@finance/api": "workspace:*",
+    "@finance/auth": "workspace:*",
+    "@finance/core": "workspace:*",
+    "@finance/db": "workspace:*",
+    "@finance/ui": "workspace:*",
+    "@fontsource/bricolage-grotesque": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@tanstack/react-query": "^5.108.4",
+    "@tfrc/product": "1.2.5",
+    "@trpc/client": "11.29.11",
+    "@trpc/server": "11.29.11",
+    "@trpc/tanstack-react-query": "11.29.11",
+    "next": "16.4.6",
+    "next-intl": "4.16.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "serwist": "9.5.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@serwist/next": "9.5.15",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

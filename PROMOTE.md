@@ -1,0 +1,148 @@
+# Design system promotion candidates
+
+Required by Article V. `@tfrc/product` is consumed, never forked; components it
+does not ship are built locally in `packages/ui` on its published tokens.
+
+**The rule**: a component is promoted upstream on its **third identical use**,
+never earlier, and the local duplicates are deleted in the same upstream release
+cycle. The design system counts **products**, not screens: a pattern is due when
+three products use it, and any number of screens in this one app counts as one
+use. React implementations stay in this repository; only CSS and tokens
+graduate.
+
+**Why three**: promoting on first duplication produces wrong abstractions that
+cost quarters to unwind. Two uses is a coincidence; three is a pattern.
+
+## Upstream decisions of 2026-12-16
+
+- **Drop-down list and date field** are covered by the design system's field
+  style: `.field` styles `input`, `select` and `textarea` since release 1.2.5.
+  They are no promotion candidates any more.
+- **Table and dialog** stay in this app. Promotion counts products, and one of
+  three products uses them.
+
+This file MUST be updated in the same commit that makes it stale. A stale
+tracking file is worse than none, because the next contributor will trust it.
+
+## Candidates
+
+| Component | Uses | Where | Promote at | Notes |
+|---|---|---|---|---|
+| `Table` | 2 | `settings/accounts`, `settings/categories` | 3 products — not due | Stays in this app (upstream decision of 2026-12-16): one of three products uses it. Since feature 007 with explicit roles, because its rows are stacked on a phone. Look: `.data-table` in `globals.css`. |
+| `DatePicker` | 7 | `commitments/new` (start date, contract end date, notice deadline, 3), `commitments/[id]` (same 3 fields + amount-history effective-from, 4) | — | Covered by the design system's `.field` (upstream decision of 2026-12-16). Not a candidate. |
+| `Select` | 13 | `settings/categories` (direction, 1), `commitments/new` (direction, kind, category, source account, transfer account, rhythm, 6), `commitments/[id]` (the same 6) | — | Covered by the design system's `.field` (upstream decision of 2026-12-16). Not a candidate. |
+| `Modal` | 5 | `settings/accounts` (rename, still-referenced), `settings/categories` (rename, still-referenced), `commitments/[id]` (edit amount) | 3 products — not due | Stays in this app (upstream decision of 2026-12-16): one of three products uses it. On a phone it takes the full width (feature 007, rule for `dialog` in `globals.css`). |
+| `AmountField` | 4 | `commitments/new` (amount, 1), `commitments/[id]` (amount from a date, single-month amount, edit dialog, 3) | 3 products — not due | Added in feature 005. Label, decimal keypad, message and cursor handling; the rule for reading the text is passed in from `packages/core` and stays here. Used by this product only. |
+| `Name` | 12 | `dashboard` (categories, 2), `plan` (lines and section titles, 4), `commitments` (section titles, 1), `transfers` (destination, line, source account, 3), `settings/accounts` (1), `settings/categories` (1) | 3 products — not due | Added in feature 007. A name on one line; below 1024 pixels, one that is cut off becomes a button that shows it completely. Look: `.name` and `.name__button` in `globals.css`. Used by this product only. |
+
+`Uses` counts the places in this app that render a component, not its existence
+in `packages/ui/src`. For promotion they count as one product. Nothing here is due
+for promotion.
+
+## CSS utility classes (feature 003)
+
+Feature 003 introduced CSS utility classes in `apps/web/app/globals.css` that
+are built on `@tfrc/product` tokens but are **not components in `packages/ui`**.
+They are app-specific layout primitives and are not candidates for upstream
+promotion (they encode product-specific visual patterns, not generic UI
+components). Recorded here for completeness.
+
+| Class namespace | Purpose | Promotion candidate |
+|---|---|---|
+| `.app-*` | App shell (top bar, sidebar, content area). Since feature 007 also the menu button, the name of the page (`.app-topbar__menu`, `.app-topbar__title`) and the user at the end of the menu (`.app-sidebar__account`), all below 1024 pixels | No — layout is product-specific |
+| `.skip-link` | "Zum Inhalt springen", below 1024 pixels only visible with the focus (feature 007) | No — layout helper |
+| `.back-link` | Way back from a commitment to the list, below 1024 pixels (feature 007) | No — used on 2 pages of one product |
+| `.name*` | Look of the component `Name`, below 1024 pixels (feature 007) | With the component |
+| `.complete-name` | Complete long name above the form of an opened commitment, below 1024 pixels (feature 007) | No — used on 1 page |
+| `.line-end` | Percentage or mark and amount of a row, which move to the next line together on a phone (feature 007) | No — layout helper |
+| `.data-table*` | Look of the component `Table`. Below 1024 pixels distances and the width of names, on a phone stacked rows (feature 007) | With the component |
+| `.transfer-row` | A transfer: on a phone name and amount, source account, share (feature 007) | No — finance-specific |
+| `.amount-row*` | Amount history and single-month amounts of a commitment: on a phone the actions below date and amount (feature 007) | No — finance-specific |
+| `.month-nav*`, `.transfers-month` | Month ‹ › navigator. On a phone, both stay below the top bar while scrolling (feature 007) | No — specific to this planning product |
+| `.kpi-*` | Three-column KPI summary cards | Possibly — generic "stat card" pattern exists in many products. Flag at next design-system review. |
+| `.cat-row*` / `.progress-*` | Category rows with progress bar | No — finance-specific |
+| `.cl-*` | Grouped commitment list. On a phone the whole entry is one link (feature 007) | No — finance-specific |
+| `.pl-*` | Monthly plan line rows | No — finance-specific |
+| `.card` / `.card__header` / `.card__body` | Generic white card container | Not due. Used on 2 screens (dashboard, monthly plan) of one product; promotion counts products, so it waits for a third product that needs the same card. |
+| `.dash-header` | Top row of the dashboard and the monthly plan | No — layout helper |
+
+## Consumed from `@tfrc/product@1.2.5`
+
+17 classes, exactly those found in the markup (feature 004, T019 and T056), asserted by
+`packages/ui/tests/design-system-contract.test.ts` and
+`scripts/verify-design-system.mjs` so an upstream rename fails our build rather
+than a screen:
+
+`.amt` `.amt--gain` `.amt--loss` `.btn` `.btn--block` `.btn--ghost`
+`.btn--primary` `.btn--secondary` `.field` `.list` `.num` `.pill` `.row`
+`.row__main` `.row__s` `.row__t` `.seg`
+
+`--color-gain` and `--color-loss` are reserved by the package for literal market
+direction. In this product, income and expense direction is literal money
+direction, so `.amt--gain` and `.amt--loss` are correct consumers. The
+reserve-versus-expense distinction and the offline staleness indicator are
+*status*, not direction, and use neither.
+
+## The design system checker
+
+`pnpm verify:design` runs `tfrc-verify` from the installed `@tfrc/product`, never
+a downloaded one, for the repository root, `apps/web` and `packages/ui`. A
+warning or an allowed raw value fails it like a violation (Article V, decision
+record 0013). `pnpm verify:design-system` adds the two checks it lacks: no copied
+design-system CSS, and every class above exists in the installed package.
+
+## Darker than the design system because of contrast
+
+Feature 004 (pull request 4). The design system's muted text,
+`--color-text-muted`, is too light for text (2.47:1 to 3.02:1, see open topic 1
+below). These places use `--color-text-secondary` instead. No design-system
+value is redefined. When a release darkens `--color-text-muted` to at least
+4.5:1, these places can go back to it and the `.row__s` rule can be removed.
+
+| Place in `apps/web/app/globals.css` | What it shows |
+|---|---|
+| `.app-sidebar__section-label` | Section labels in the sidebar |
+| `.kpi-card__label` | Labels of the summary cards (dashboard, monthly plan) |
+| `.cat-row__pct` | Share of a category on the dashboard |
+| `.presentation-hint` | Hint about smoothed amounts (dashboard, monthly plan) |
+| `.retrieved-pill` | "Stand: …" load time (dashboard, monthly plan) |
+| `.cl-section__title` | Section titles of the commitment list |
+| `.cl-icon--expense` | Icon of an expense in the commitment list |
+| `.cl-sub` | Subtitle of a commitment |
+| `.cl-rhythm` | Rhythm of a commitment |
+| `.pl-section-header__title` | Section titles of the monthly plan |
+| `.pl-section-header__pct` | Share of a section in the monthly plan |
+| `.pl-row__smoothed` | "Smoothed" badge in the monthly plan |
+| `.row__s` (design system, rule in `@layer app`) | Row subtitle |
+
+Measured contrast, computed from the colour values of release 1.2.5:
+
+| Background | Muted text | Secondary text |
+|---|---|---|
+| White (cards, lists) | 3.02:1 | 7.21:1 |
+| Page background | 2.85:1 | 6.80:1 |
+| Grey (sunken) | 2.67:1 | 6.38:1 |
+| Green tint (success, gain) | 2.57 to 2.61:1 | 6.13 to 6.23:1 |
+| Red tint (danger, loss) | 2.47 to 2.49:1 | 5.88 to 5.93:1 |
+
+The user name in the top bar lost its `opacity: 0.8` in the same pull request
+(about 4.0:1 before, 5.24:1 after). That is no deviation from the design system.
+
+## Open upstream topics
+
+Reported to the design system only once this repository is public, because
+the design system's repository is public and would name this one.
+
+1. **Contrast of muted text and of control borders.** `--color-text-muted`
+   measures 2.47:1 to 3.02:1 on the app's backgrounds, below the 4.5:1 text
+   needs. Borders of buttons and fields stay below 3:1, and the release offers
+   no border value that reaches it.
+2. **Inner spacing of multi-line fields.** `.field textarea` has no vertical
+   padding, so text touches the upper border.
+
+## Registration as a consumer
+
+Once this repository is public, this app is to be registered in the
+design system's `CONSUMERS.md`, with the version it uses (`@tfrc/product`
+1.2.5 today) and that it runs the checker in CI (`pnpm verify:design`). Not
+before: the design system's repository is public and would name this one.

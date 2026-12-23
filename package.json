@@ -1,0 +1,48 @@
+{
+  "name": "finance-manager",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.4.2",
+  "engines": {
+    "node": ">=22.22.0 <23"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "lint": "pnpm lint:code && pnpm lint:styles",
+    "lint:code": "turbo run lint && pnpm lint:boundaries",
+    "lint:boundaries": "depcruise --config .dependency-cruiser.cjs packages apps",
+    "lint:styles": "stylelint \"{apps,packages}/**/*.css\"",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "test:unit": "vitest run --project core --project ui --project auth-unit --project web-unit --project scripts",
+    "test:integration": "vitest run --project integration",
+    "test:isolation": "vitest run --project isolation",
+    "test:e2e": "playwright test",
+    "verify:design": "node ./scripts/verify-design.mjs",
+    "verify:design-system": "node ./scripts/verify-design-system.mjs && vitest run --project ui -t \"design system class contract\"",
+    "openapi:check": "turbo run openapi:generate && git diff --exit-code -- packages/api/openapi/openapi.json",
+    "db:migrate": "pnpm --filter @finance/db migrate",
+    "db:reset": "pnpm --filter @finance/db reset",
+    "db:seed:dev": "pnpm --filter @finance/db seed:dev",
+    "db:verify:generated-columns": "pnpm --filter @finance/db verify:generated-columns",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format && pnpm verify:image-pins && pnpm test:unit && pnpm test:integration && pnpm test:isolation && pnpm verify:design && pnpm verify:design-system && pnpm openapi:check && pnpm test:e2e && pnpm build",
+    "verify:image-pins": "node ./scripts/verify-image-pins.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.1",
+    "@vitest/coverage-v8": "5.1.1",
+    "dependency-cruiser": "^18.9.0",
+    "eslint": "^10.15.0",
+    "prettier": "^3.10.1",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard": "^40.0.0",
+    "turbo": "^2.11.13",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "5.1.1"
+  }
+}
