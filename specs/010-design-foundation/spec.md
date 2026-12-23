@@ -15,6 +15,7 @@ Copilot (2026-12-23). Feature 007 left the look to this specification on purpose
 
 - Q: Where does the navigation sit on a computer, in a light column on the left or in tabs at the top? → A: In a light column on the left.
 - Q: Does the view of the next twelve months belong to this feature or to its own specification? → A: To this feature.
+- Q: Does this feature also create the shared components and name what the design system has to provide? → A: Yes. The components are built once in this repository. The missing values are listed in [design-system-needs.md](design-system-needs.md) and released by the design system first.
 
 ## Background
 
@@ -130,6 +131,22 @@ A user recognises the pages in the navigation by icon and name, and sees which o
 1. **Given** any page, **When** the user looks at the navigation, **Then** the open page is marked by more than colour, and every entry has an icon and its name.
 2. **Given** a computer and the keyboard, **When** the first key press moves the focus, **Then** "Zum Inhalt springen" appears, and it takes no space before.
 
+### User Story 5 - The next page is built from the same parts (Priority: P2)
+
+Whoever builds the next feature finds cards, titles, rows, groups of fields, icons and the month
+selection as finished parts and does not design them again.
+
+**Why this priority**: Without it, this would be a new look for 12 pages and not a foundation. Users
+notice it only later, because pages stay alike.
+
+**Independent Test**: Search the pages for a part that is drawn in more than one way, and compare the
+parts with the list in `PROMOTE.md`.
+
+**Acceptance Scenarios**:
+
+1. **Given** any two pages with the same kind of part, **When** they are compared, **Then** both use the same shared component.
+2. **Given** a value that the design system lacks today, **When** the first page is built in the new look, **Then** the value comes from a release of the design system.
+
 ### Edge Cases
 
 - Expenses and reserves above the income, income of zero, or a month without any commitment: the bar never exceeds its width, and the figures stay correct in words.
@@ -185,8 +202,16 @@ A user recognises the pages in the navigation by icon and name, and sees which o
 
 - **FR-018**: Every page MUST meet Article IV: 4.5:1 for text, 3:1 for large text and for the borders of fields and buttons, targets of at least 44 by 44 pixels at every width.
 - **FR-019**: No information may exist only in a bar or in a colour.
-- **FR-020**: Only values of the design system may be used (Article V). Where one is missing, it is derived from an existing value and recorded in `PROMOTE.md`. Gain and loss colours keep their reserved meaning.
+- **FR-020**: Only values of the design system may be used (Article V). Gain and loss colours keep their reserved meaning.
 - **FR-021**: All requirements of feature 007 for phone and tablet stay valid, except where FR-005 to FR-010 change the look.
+
+**Shared components and design system**
+
+- **FR-031**: Every part that appears on more than one page MUST exist once as a shared component: card with title and total, page title with actions, list row, group of fields, month selection, choice of view, summary with its bar, icon, and message for empty, loading, offline and error. The navigation exists once in the app shell. The chart of the twelve months is a component too, although only one page uses it.
+- **FR-032**: Shared components MUST be tested on their own, including keyboard use, text enlarged to 200 % and forced colours. Existing ones (`Name`, `Amount`, `AmountField`, `Table`, `Modal`, `Select`, `DatePicker`) are adapted and not built a second time.
+- **FR-033**: `PROMOTE.md` MUST list every shared component with its uses, in the same commit that changes them. None is moved to the design system now: that needs three products, and today it is one.
+- **FR-034**: The values listed as required in [design-system-needs.md](design-system-needs.md) MUST come from a release of the design system. The first pull request that changes the look MUST pin that exact version. No substitute is built in this repository meanwhile.
+- **FR-035**: Existing deviations that the release makes unnecessary MUST be removed, and `PROMOTE.md` MUST say so: text that is darker than the design system intends, and the inner spacing of multi-line fields.
 
 **What stays as it is**
 
@@ -203,7 +228,8 @@ A user recognises the pages in the navigation by icon and name, and sees which o
 - **SC-004**: For the same data, every amount shown before the change is shown afterwards with the same value, except that the combined 2.193,37 € appears as its two parts.
 - **SC-005**: In both views, 12 of 12 amounts of the chart and the list equal the summary of their month.
 - **SC-006**: No page scrolls sideways from 320 pixels on.
-- **SC-007**: All checks of the repository pass, with no new exception.
+- **SC-007**: 0 parts named in FR-031 exist in more than one version, and 0 values listed as required are defined in this repository.
+- **SC-008**: All checks of the repository pass, with no new exception.
 
 ## Assumptions
 
@@ -218,8 +244,10 @@ A user recognises the pages in the navigation by icon and name, and sees which o
 **Out of scope**
 
 - New functions other than the twelve months, a dark look, choosing or moving cards, colours or icons per category.
-- Changes in the design system itself.
+- The work in the design system's own repository. It follows that repository's rules. This feature only names what is needed.
+- Moving components to the design system.
 
 **Dependencies**
 
+- The design system releases the required values before the first pull request that changes the look. If that release is delayed, the owner decides whether to wait or to change FR-034.
 - The open update of Next.js, tRPC and other packages is merged before the implementation starts.
