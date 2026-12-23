@@ -578,3 +578,110 @@ describe("aggregateMonth", () => {
     });
   });
 });
+
+describe("aggregateMonth with a single amount and a rhythm that is not monthly (feature 011)", () => {
+  const ID = "insurance";
+  const PERIODS = { quarterly: 3, half_yearly: 6, yearly: 12 } as const;
+
+  /** The expense total of each of `count` months from January 2026 on, in cents. */
+  function totals(
+    count: number,
+    options: {
+      presentation?: "cash" | "smoothed";
+      commitment?: Partial<AggregateCommitment>;
+      amounts?: readonly (readonly [month: string, minor: bigint])[];
+      overrides: readonly (readonly [month: string, minor: bigint])[];
+    },
+  ): bigint[] {
+    const amounts = options.amounts ?? [["2025-01", 30000n]];
+    return Array.from(
+      { length: count },
+      (_, index) =>
+        aggregateMonth({
+          month: JAN_2026 + index,
+          presentation: options.presentation ?? "smoothed",
+          currency: "EUR",
+          commitments: [
+            commitment({
+              id: ID,
+              rhythm: "quarterly",
+              anchorMonth: JAN_2026,
+              ...options.commitment,
+            }),
+          ],
+          amounts: amounts.map(([month, amountMinor]) => ({
+            commitmentId: ID,
+            effectiveMonth: parseMonth(month),
+            amountMinor,
+            currency: "EUR",
+          })),
+          overrides: options.overrides.map(([month, amountMinor]) => ({
+            commitmentId: ID,
+            month: parseMonth(month),
+            amountMinor,
+            currency: "EUR",
+          })),
+        }).expenseTotal.minor,
+    );
+  }
+
+  it.each(["quarterly", "half_yearly", "yearly"] as const)(
+    "the shares of a complete period add up to the charge in the cash view: %s (FR-002, SC-001)",
+    (rhythm) => {
+      const larger = [66_03n, 100_00n, 999_99n, 1_234_567n];
+      const generated = Array.from({ length: 400 }, (_, index) => BigInt(index));
+      for (const minor of [...generated, ...larger]) {
+        const options = {
+          commitment: { rhythm },
+          overrides: [["2026-01", minor]] as const,
+        };
+        const sum = (list: bigint[]) => list.reduce((total, share) => total + share, 0n);
+        const smoothed = sum(totals(PERIODS[rhythm], options));
+        const cash = sum(totals(PERIODS[rhythm], { ...options, presentation: "cash" }));
+        expect(smoothed, `amount=${String(minor)}`).toBe(minor);
+        expect(cash, `amount=${String(minor)}`).toBe(minor);
+      }
+    },
+  );
+
+  it("keeps the unchanged share when the contract ends within the period (edge case)", () => {
+    expect(
+      totals(3, {
+        commitment: { endMonth: parseMonth("2026-02") },
+        overrides: [["2026-01", 60000n]],
+      }),
+    ).toEqual([20000n, 20000n, 0n]);
+  });
+
+  it("uses each of two single amounts only in its own period (edge case)", () => {
+    expect(
+      totals(7, {
+        overrides: [
+          ["2026-01", 60000n],
+          ["2026-04", 90000n],
+        ],
+      }),
+    ).toEqual([20000n, 20000n, 20000n, 30000n, 30000n, 30000n, 10000n]);
+  });
+
+  it("wins for the whole period when the normal amount changes within it (edge case)", () => {
+    expect(
+      totals(4, {
+        amounts: [
+          ["2025-01", 30000n],
+          ["2026-02", 45000n],
+        ],
+        overrides: [["2026-01", 60000n]],
+      }),
+    ).toEqual([20000n, 20000n, 20000n, 15000n]);
+  });
+
+  it("ignores one in the start month if nothing is due in that month, in both views (FR-004)", () => {
+    const options = {
+      commitment: { startMonth: JAN_2026, anchorMonth: parseMonth("2026-03") },
+      overrides: [["2026-01", 60000n]] as const,
+    };
+    expect(totals(3, options)).toEqual([10000n, 10000n, 10000n]);
+    expect(totals(3, { ...options, presentation: "cash" })).toEqual([0n, 0n, 30000n]);
+  });
+});
