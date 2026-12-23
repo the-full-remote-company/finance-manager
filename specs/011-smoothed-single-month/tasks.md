@@ -44,7 +44,7 @@ description: "Task list for 011-smoothed-single-month"
 
 ## Phase 5: After the merge
 
-- [ ] T012 Have the plan of feature 010 adapted to the corrected rule
+- [X] T012 Have the plan of feature 010 adapted to the corrected rule
 
 ## Order
 
