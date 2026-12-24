@@ -269,7 +269,7 @@ Full ADRs: `decisions/`
 ### Add a new page
 
 1. Create `apps/web/app/(app)/your-route/page.tsx`
-2. Add the page to the list in `apps/web/lib/pages.ts`, which the navigation and the top bar use
+2. Add the page to the list with its icon in `apps/web/lib/pages.ts`, which the navigation and the top bar use
 3. Add i18n strings to `apps/web/messages/de.json`
 4. Write an e2e test in `apps/web/tests/e2e/`
 

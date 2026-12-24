@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice } from "@finance/ui";
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { MonthState } from "../../../lib/use-month-figures.js";
@@ -7,9 +8,6 @@ import type { MonthState } from "../../../lib/use-month-figures.js";
 /**
  * Shows the figures of the selected month, or says why there are none
  * (feature 006, contracts/month-display.md).
- *
- * The status region is always in the page: screen readers do not reliably
- * announce a region that appears together with its text.
  */
 export function MonthContent<T>({
   state,
@@ -43,7 +41,7 @@ export function MonthContent<T>({
 
   return (
     <div ref={area}>
-      <div role="status">{notice === null ? null : <p className="status-banner">{notice}</p>}</div>
+      <Notice text={notice} />
       {state.status === "ready" ? children(state.figures) : null}
     </div>
   );

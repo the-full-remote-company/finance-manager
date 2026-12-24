@@ -4,11 +4,11 @@ import { registerAndConfirm } from "../support/account.js";
 import { openMenu } from "../support/layout.js";
 
 /**
- * T030 (retroactive): App shell — persistent top bar + sidebar navigation.
+ * T030 (retroactive): App shell — sidebar navigation.
  *
  * Verifies:
  * - Sidebar links are keyboard-reachable and have correct aria-current state
- * - Sign-out in the top bar redirects to /sign-in
+ * - Sign-out in the navigation redirects to /sign-in
  * - Axe scan on the shell
  */
 
@@ -23,8 +23,8 @@ test.describe("Feature 003: app shell", () => {
     // The app should land on /dashboard after confirmation
     await page.goto("/dashboard");
 
-    // Dashboard link should be aria-current
-    const dashLink = page.locator(".app-sidebar__link", { hasText: "Dashboard" });
+    // The link of the overview should be aria-current
+    const dashLink = page.locator(".app-sidebar__link", { hasText: "Übersicht" });
     await expect(dashLink).toHaveAttribute("aria-current", "page");
 
     // Other links should NOT be aria-current
@@ -39,7 +39,7 @@ test.describe("Feature 003: app shell", () => {
     await expect(dashLink).not.toHaveAttribute("aria-current", "page");
   });
 
-  test("sign-out button in the top bar redirects to /sign-in and clears the session", async ({
+  test("sign-out button in the navigation redirects to /sign-in and clears the session", async ({
     page,
   }) => {
     await registerAndConfirm(page, {
@@ -71,7 +71,7 @@ test.describe("Feature 003: app shell", () => {
     await expect(skipLink).toHaveAttribute("href", "#main");
   });
 
-  test("axe scan: app shell with sidebar and top bar", async ({ page }) => {
+  test("axe scan: app shell with sidebar", async ({ page }) => {
     await registerAndConfirm(page, {
       prefix: "shell",
       label: "axe",

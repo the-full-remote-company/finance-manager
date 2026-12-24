@@ -15,7 +15,7 @@ test.describe.configure({ mode: "parallel" });
 const SHORT = "Miete";
 /** Too long for a phone, but not for a tablet. */
 const MEDIUM = "Beitrag zur Gemeinschaft der Eigentümer Nordwest";
-const CATEGORY = "Wohnen, Nebenkosten und Instandhaltung im Haus";
+const CATEGORY = "Wohnen, Nebenkosten und Instandhaltung im Mehrfamilienhaus";
 
 let workspace: Workspace;
 

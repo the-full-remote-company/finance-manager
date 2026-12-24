@@ -18,10 +18,7 @@ export function useDisplayName(): string | null {
   return displayName;
 }
 
-/**
- * User name and signing out. They stand in the top bar on a computer and at the
- * end of the navigation below 1024 pixels; only one of the two is ever shown.
- */
+/** User name and signing out, at the end of the navigation. */
 export function AccountActions({ displayName }: { displayName: string | null }) {
   const router = useRouter();
   const t = useTranslations("nav");
@@ -37,10 +34,10 @@ export function AccountActions({ displayName }: { displayName: string | null }) 
 
   return (
     <>
-      {displayName ? <span className="app-topbar__user">{displayName}</span> : null}
+      {displayName ? <span className="app-sidebar__user">{displayName}</span> : null}
       <button
         type="button"
-        className="app-topbar__signout"
+        className="app-sidebar__signout"
         onClick={() => {
           void handleSignOut();
         }}

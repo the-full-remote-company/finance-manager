@@ -1,6 +1,6 @@
 "use client";
 
-import { Amount, Name } from "@finance/ui";
+import { Amount, Icon, Name, PageHeader } from "@finance/ui";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -76,9 +76,7 @@ export default function CommitmentsPage() {
   if (!hasAccount || !hasCategory) {
     return (
       <div>
-        <div className="cl-page-header">
-          <h1>{t("title")}</h1>
-        </div>
+        <PageHeader title={t("title")} />
         <p>{t("needsSetupFirst")}</p>
         <p>
           <Link href="/settings/accounts" className="btn btn--secondary">
@@ -202,12 +200,15 @@ export default function CommitmentsPage() {
 
   return (
     <div>
-      <div className="cl-page-header">
-        <h1>{t("title")}</h1>
-        <Link href="/commitments/new" className="btn btn--primary">
-          {t("createLink")}
-        </Link>
-      </div>
+      <PageHeader
+        title={t("title")}
+        actions={
+          <Link href="/commitments/new" className="btn btn--primary">
+            <Icon name="plus" />
+            {t("createLink")}
+          </Link>
+        }
+      />
 
       {commitments.length === 0 ? (
         <p>{t("empty")}</p>

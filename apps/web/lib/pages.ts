@@ -1,3 +1,5 @@
+import type { IconName } from "@finance/ui";
+
 /**
  * The pages after signing in: one list for the navigation and for the name in
  * the top bar, so that the two cannot disagree (feature 007, research R5).
@@ -7,18 +9,20 @@ export interface NavPage {
   href: string;
   /** Key of the page's name in messages/de.json. */
   titleKey: string;
+  /** Accompanies the name and never stands without it. */
+  icon: IconName;
   group: "main" | "settings";
 }
 
 /** In the order of the navigation. */
 export const NAV_PAGES: readonly NavPage[] = [
-  { href: "/dashboard", titleKey: "nav.dashboard", group: "main" },
-  { href: "/plan", titleKey: "nav.plan", group: "main" },
-  { href: "/commitments", titleKey: "nav.commitments", group: "main" },
-  { href: "/transfers", titleKey: "nav.transfers", group: "main" },
-  { href: "/settings/accounts", titleKey: "nav.accounts", group: "settings" },
-  { href: "/settings/categories", titleKey: "nav.categories", group: "settings" },
-  { href: "/settings/data", titleKey: "nav.dataRights", group: "settings" },
+  { href: "/dashboard", titleKey: "nav.dashboard", icon: "home", group: "main" },
+  { href: "/plan", titleKey: "nav.plan", icon: "plan", group: "main" },
+  { href: "/commitments", titleKey: "nav.commitments", icon: "list", group: "main" },
+  { href: "/transfers", titleKey: "nav.transfers", icon: "transfer", group: "main" },
+  { href: "/settings/accounts", titleKey: "nav.accounts", icon: "account", group: "settings" },
+  { href: "/settings/categories", titleKey: "nav.categories", icon: "category", group: "settings" },
+  { href: "/settings/data", titleKey: "nav.dataRights", icon: "data", group: "settings" },
 ];
 
 export interface CurrentPage {
