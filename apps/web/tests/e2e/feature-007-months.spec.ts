@@ -78,39 +78,42 @@ for (const screen of WITH_VIEWS) {
     page,
   }) => {
     await open(page, household, screen);
-    const cards = page.locator(".kpi-card");
-    const [income, expenses, remaining] = [cards.nth(0), cards.nth(1), cards.nth(2)];
+    const amounts = page.locator(".ui-summary__amount");
+    const [income, expenses, reserves] = [amounts.nth(0), amounts.nth(1), amounts.nth(2)];
+    const remaining = page.locator(".ui-summary__figure");
+    await expect(page.locator(".ui-summary__label")).toHaveText("Fehlbetrag");
     await expect(income).toContainText("Einnahmen");
     await expect(expenses).toContainText("Ausgaben");
-    await expect(remaining).toContainText("Fehlbetrag");
+    await expect(reserves).toContainText("Rücklagen");
+    await expect(amounts.nth(3)).toContainText("Fehlbetrag");
 
-    for (const card of [income, expenses, remaining]) {
-      await expect(card, "visible without scrolling").toBeInViewport({ ratio: 1 });
+    for (const part of [remaining, income, expenses, reserves, amounts.nth(3)]) {
+      await expect(part, "visible without scrolling").toBeInViewport({ ratio: 1 });
     }
     const first = await boxOf(remaining);
     expect(first.bottom, "above the income").toBeLessThanOrEqual((await boxOf(income)).y);
     expect(first.bottom, "above the expenses").toBeLessThanOrEqual((await boxOf(expenses)).y);
-    expect([first.x, first.width], "the full width").toEqual([16, 390 - 32]);
+    const card = await boxOf(page.locator(".ui-card").filter({ has: remaining }));
+    expect([card.x, card.width], "the full width").toEqual([16, 390 - 32]);
   });
 
   test(`Feature 007: ${screen.path} shows income and expenses side by side if both fit`, async ({
     page,
   }) => {
-    // At 390 pixels, "1.200,00 €" fits with 0.1 pixels to spare on a Mac and not
-    // at all on Linux, where the same typeface is drawn a little wider.
     await page.setViewportSize({ width: 412, height: 844 });
     await open(page, long, screen);
-    const income = await boxOf(page.locator(".kpi-card").nth(0));
-    const expenses = await boxOf(page.locator(".kpi-card").nth(1));
+    const income = await boxOf(page.locator(".ui-summary__amount").nth(0));
+    const expenses = await boxOf(page.locator(".ui-summary__amount").nth(1));
     expect(expenses.y).toBe(income.y);
     expect(expenses.x).toBeGreaterThan(income.right);
 
-    // Amounts of seven digits do not fit beside each other.
+    // On the narrowest phone, amounts of seven digits do not fit beside each other.
+    await page.setViewportSize({ width: 320, height: 844 });
     await signInWith(page, household);
     await page.reload();
-    await expect(page.locator(".kpi-card").nth(2)).toContainText("Fehlbetrag");
-    const above = await boxOf(page.locator(".kpi-card").nth(0));
-    const below = await boxOf(page.locator(".kpi-card").nth(1));
+    await expect(page.locator(".ui-summary__label")).toHaveText("Fehlbetrag");
+    const above = await boxOf(page.locator(".ui-summary__amount").nth(0));
+    const below = await boxOf(page.locator(".ui-summary__amount").nth(1));
     expect(below.y).toBeGreaterThanOrEqual(above.bottom);
   });
 
@@ -156,26 +159,26 @@ for (const { path, view, row, name, amount, between } of [
   {
     path: "/dashboard",
     view: "cash",
-    row: ".cat-row",
-    name: ".cat-row__name",
+    row: ".ui-list-row",
+    name: ".ui-list-row__name",
     amount: ".amt",
-    between: ".cat-row__pct, .pill",
+    between: ".ui-row-end__detail",
   },
   {
     path: "/plan",
     view: "smoothed",
-    row: ".pl-row",
-    name: ".pl-row__name",
+    row: ".ui-list-row",
+    name: ".ui-list-row__name",
     amount: ".amt",
-    between: ".pl-row__smoothed",
+    between: ".ui-row-end__detail",
   },
   {
     path: "/plan",
     view: "cash",
-    row: ".pl-section-header",
-    name: ".pl-section-header__title",
+    row: ".ui-card__header",
+    name: ".name",
     amount: ".amt",
-    between: ".pl-section-header__pct",
+    between: ".ui-row-end__detail",
   },
 ]) {
   test(`Feature 007: ${path}, ${row}: an amount that does not fit stands below its name`, async ({
@@ -294,7 +297,7 @@ for (const screen of WITH_MONTH) {
       // asked what lies on top.
       const clip = { x: 0, y: row.y, width: row.width, height: row.height };
       const withMonth = await page.screenshot({ clip });
-      await page.locator(".month-nav, .transfers-month").evaluate((node: HTMLElement) => {
+      await page.locator(".ui-month-nav, .transfers-month").evaluate((node: HTMLElement) => {
         node.style.visibility = "hidden";
       });
       const without = await page.screenshot({ clip });

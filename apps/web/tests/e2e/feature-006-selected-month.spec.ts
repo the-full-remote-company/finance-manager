@@ -31,13 +31,13 @@ const SCREENS: readonly Screen[] = [
     path: "/dashboard",
     hasViews: true,
     empty: "Ausgaben0,00",
-    figures: (page) => page.locator(".kpi-row"),
+    figures: (page) => page.locator(".ui-summary"),
   },
   {
     path: "/plan",
     hasViews: true,
     empty: "Ausgaben0,00",
-    figures: (page) => page.locator(".kpi-row"),
+    figures: (page) => page.locator(".ui-summary"),
   },
   {
     path: "/transfers",

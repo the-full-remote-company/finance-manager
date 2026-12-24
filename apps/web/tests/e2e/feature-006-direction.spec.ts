@@ -16,11 +16,12 @@ async function createCommitment(
   name: string,
   direction: Direction,
   minor: string,
+  kind: "expense" | "reserve" = "expense",
 ): Promise<string> {
   return workspace.create("commitments.create", {
     name,
     direction,
-    kind: "expense",
+    kind,
     categoryId: await workspace.create("categories.create", { name, direction }),
     sourceAccountId: await workspace.create("accounts.create", { name: `Konto ${name}` }),
     rhythm: "monthly",
@@ -29,7 +30,17 @@ async function createCommitment(
   });
 }
 
-const remainingCard = (page: Page): Locator => page.locator(".kpi-card").last();
+/** The four amounts of the summary: income, expenses, reserves, and what remains. */
+const amounts = (page: Page): Locator => page.locator(".ui-summary__amount");
+
+/** What remains stands twice: as the largest figure and as the last of the four. */
+async function expectRemaining(page: Page, label: string, amount: RegExp): Promise<void> {
+  await expect(page.locator(".ui-summary__label")).toHaveText(label);
+  await expect(page.locator(".ui-summary__figure")).toHaveText(amount);
+  await expect(amounts(page)).toHaveCount(4);
+  await expect(amounts(page).last().locator("dt")).toHaveText(label);
+  await expect(amounts(page).last().locator("dd")).toHaveText(amount);
+}
 
 for (const path of ["/dashboard", "/plan"]) {
   test.describe(`Feature 006: the remaining amount on ${path}`, () => {
@@ -39,8 +50,8 @@ for (const path of ["/dashboard", "/plan"]) {
       await signInWith(page, workspace);
       await page.goto(path);
 
-      await expect(remainingCard(page)).toHaveText(/^Fehlbetrag\s*-900,00\s€$/);
-      await expectNoSeriousA11yViolations(page, `${path} shortfall`, ".kpi-card--negative");
+      await expectRemaining(page, "Fehlbetrag", /^-900,00\s€$/);
+      await expectNoSeriousA11yViolations(page, `${path} shortfall`, ".ui-summary--shortfall");
     });
 
     test("one cent too little is a shortfall", async ({ page, request }) => {
@@ -50,20 +61,22 @@ for (const path of ["/dashboard", "/plan"]) {
       await signInWith(page, workspace);
       await page.goto(path);
 
-      await expect(remainingCard(page)).toHaveText(/^Fehlbetrag\s*-0,01\s€$/);
+      await expectRemaining(page, "Fehlbetrag", /^-0,01\s€$/);
     });
 
     test("a surplus is available, without a sign", async ({ page, request }) => {
       const workspace = await createWorkspace(request, "surplus");
       await createCommitment(workspace, "Gehalt", "income", "300000");
       await createCommitment(workspace, "Miete", "expense", "90000");
+      await createCommitment(workspace, "Notgroschen", "expense", "10000", "reserve");
       await signInWith(page, workspace);
       await page.goto(path);
 
-      await expect(remainingCard(page)).toHaveText(/^Verfügbar\s*2\.100,00\s€$/);
-      // Income and expenses look as before, whatever remains.
-      await expect(page.locator(".kpi-card").nth(0)).toHaveText(/^Einnahmen\s*3\.000,00\s€$/);
-      await expect(page.locator(".kpi-card").nth(1)).toHaveText(/^Ausgaben\s*900,00\s€$/);
+      await expectRemaining(page, "Verfügbar", /^2\.000,00\s€$/);
+      await expect(amounts(page).nth(0)).toHaveText(/^Einnahmen\s*3\.000,00\s€$/);
+      // Together the 1.000,00 € that one amount used to be (feature 010, FR-010).
+      await expect(amounts(page).nth(1)).toHaveText(/^Ausgaben\s*900,00\s€$/);
+      await expect(amounts(page).nth(2)).toHaveText(/^Rücklagen\s*100,00\s€$/);
     });
 
     test("exactly nothing left is not a shortfall", async ({ page, request }) => {
@@ -73,7 +86,7 @@ for (const path of ["/dashboard", "/plan"]) {
       await signInWith(page, workspace);
       await page.goto(path);
 
-      await expect(remainingCard(page)).toHaveText(/^Verfügbar\s*0,00\s€$/);
+      await expectRemaining(page, "Verfügbar", /^0,00\s€$/);
     });
   });
 }

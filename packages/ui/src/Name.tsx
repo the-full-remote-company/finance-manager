@@ -16,7 +16,8 @@ const BELOW_COMPUTER = "(width < 64rem)";
  *
  * Plain text as long as it fits, so that names are no stops for the keyboard.
  * Only a name that is cut off becomes a button, which shows it completely, over
- * several lines, and back. The look is `.name` in the app's `globals.css`.
+ * several lines, and back. The look is `.name` in
+ * `styles/components.css`.
  */
 export function Name({ text, className }: NameProps): ReactNode {
   const place = useRef<HTMLSpanElement>(null);

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RowEnd } from "./RowEnd.js";
 
 export interface CardProps {
   title?: ReactNode;
@@ -6,6 +7,8 @@ export interface CardProps {
   headingLevel?: 2 | 3;
   /** Stands at the end of the title's line, or below it if both do not fit. */
   total?: ReactNode;
+  /** A percentage before the total, on the same line. Only with a total. */
+  detail?: ReactNode;
   /** The content reaches the edges of the card, for rows with lines across it. */
   flush?: boolean;
   children: ReactNode;
@@ -16,6 +19,7 @@ export function Card({
   title,
   headingLevel = 2,
   total,
+  detail,
   flush = false,
   children,
 }: CardProps): ReactNode {
@@ -25,7 +29,11 @@ export function Card({
       {title === undefined ? null : (
         <div className="ui-card__header">
           <Heading>{title}</Heading>
-          {total === undefined ? null : <span className="ui-card__total">{total}</span>}
+          {total === undefined ? null : (
+            <span className="ui-card__total">
+              <RowEnd detail={detail} amount={total} />
+            </span>
+          )}
         </div>
       )}
       {flush ? children : <div className="ui-card__body">{children}</div>}

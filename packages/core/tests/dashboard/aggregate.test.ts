@@ -685,3 +685,149 @@ describe("aggregateMonth with a single amount and a rhythm that is not monthly (
     expect(totals(3, { ...options, presentation: "cash" })).toEqual([0n, 0n, 30000n]);
   });
 });
+
+describe("the order of aggregateMonth (feature 010, FR-012)", () => {
+  type Part = [
+    id: string,
+    name: string,
+    minor: bigint,
+    category: string,
+    kind?: "reserve" | "income",
+  ];
+
+  function month(parts: readonly Part[]) {
+    return aggregateMonth({
+      month: JAN_2026,
+      presentation: "cash",
+      currency: "EUR",
+      commitments: parts.map(([id, name, , category, kind]) =>
+        commitment({
+          id,
+          name,
+          direction: kind === "income" ? "income" : "expense",
+          kind: kind === "reserve" ? "reserve" : "expense",
+          categoryId: category,
+          categoryName: category.split("#")[0] ?? "",
+        }),
+      ),
+      amounts: parts.map(([commitmentId, , amountMinor]) => ({
+        commitmentId,
+        effectiveMonth: parseMonth("2025-01"),
+        amountMinor,
+        currency: "EUR",
+      })),
+      overrides: [],
+    });
+  }
+
+  /** The same parts forwards, backwards and starting in the middle. */
+  function inEveryOrder(parts: readonly Part[]) {
+    const middle = Math.floor(parts.length / 2);
+    return [parts, [...parts].reverse(), [...parts.slice(middle), ...parts.slice(0, middle)]].map(
+      month,
+    );
+  }
+
+  it("puts the largest category first, for expenses and for reserves", () => {
+    for (const result of inEveryOrder([
+      ["a", "Strom", 8000n, "Wohnen"],
+      ["b", "Fitness", 9000n, "Freizeit"],
+      ["c", "Miete", 90000n, "Wohnen"],
+      ["d", "Urlaub", 5000n, "Reisen", "reserve"],
+      ["e", "Notgroschen", 20000n, "Sparen", "reserve"],
+    ])) {
+      expect(result.expenseCategories.map((c) => c.name)).toEqual(["Wohnen", "Freizeit"]);
+      expect(result.reserveCategories.map((c) => c.name)).toEqual(["Sparen", "Reisen"]);
+    }
+  });
+
+  it("puts the largest line of a category and the largest income first", () => {
+    for (const result of inEveryOrder([
+      ["a", "Strom", 8000n, "Wohnen"],
+      ["b", "Miete", 90000n, "Wohnen"],
+      ["c", "Internet", 4000n, "Wohnen"],
+      ["d", "Depot", 100n, "Sparen", "reserve"],
+      ["e", "Notgroschen", 20000n, "Sparen", "reserve"],
+      ["f", "Nebentätigkeit", 40000n, "Gehalt", "income"],
+      ["g", "Festgehalt", 300000n, "Gehalt", "income"],
+    ])) {
+      expect(result.expenseCategories[0]?.lines.map((l) => l.name)).toEqual([
+        "Miete",
+        "Strom",
+        "Internet",
+      ]);
+      expect(result.reserveCategories[0]?.lines.map((l) => l.name)).toEqual([
+        "Notgroschen",
+        "Depot",
+      ]);
+      expect(result.income.lines.map((l) => l.name)).toEqual(["Festgehalt", "Nebentätigkeit"]);
+    }
+  });
+
+  it("orders equal amounts by their German name", () => {
+    const names = ["Äpfel", "Birnen", "Öl", "Zucker"];
+    for (const result of inEveryOrder([
+      ["a", "Zucker", 500n, "Zucker"],
+      ["b", "Äpfel", 500n, "Äpfel"],
+      ["c", "Öl", 500n, "Öl"],
+      ["d", "Birnen", 500n, "Birnen"],
+    ])) {
+      expect(result.expenseCategories.map((c) => c.name)).toEqual(names);
+    }
+    for (const kind of ["reserve", "income"] as const) {
+      for (const result of inEveryOrder([
+        ["a", "Zucker", 500n, "Alles", kind],
+        ["b", "Äpfel", 500n, "Alles", kind],
+        ["c", "Öl", 500n, "Alles", kind],
+        ["d", "Birnen", 500n, "Alles", kind],
+      ])) {
+        const lines =
+          kind === "income" ? result.income.lines : (result.reserveCategories[0]?.lines ?? []);
+        expect(lines.map((l) => l.name)).toEqual(names);
+      }
+    }
+  });
+
+  it("orders the same amount and name by id", () => {
+    for (const result of inEveryOrder([
+      ["c", "Miete", 500n, "Wohnen#2"],
+      ["a", "Miete", 500n, "Wohnen#1"],
+      ["b", "Miete", 500n, "Wohnen#1"],
+      ["d", "Miete", 500n, "Wohnen#2"],
+      ["f", "Gehalt", 500n, "Gehalt", "income"],
+      ["e", "Gehalt", 500n, "Gehalt", "income"],
+    ])) {
+      expect(result.expenseCategories.map((c) => c.categoryId)).toEqual(["Wohnen#1", "Wohnen#2"]);
+      expect(result.expenseCategories.flatMap((c) => c.lines.map((l) => l.commitmentId))).toEqual([
+        "a",
+        "b",
+        "c",
+        "d",
+      ]);
+      expect(result.income.lines.map((l) => l.commitmentId)).toEqual(["e", "f"]);
+    }
+  });
+
+  it("compares amounts beyond what a number holds exactly", () => {
+    for (const result of inEveryOrder([
+      ["a", "Alt", 9007199254740992n, "Wohnen"],
+      ["b", "Neu", 9007199254740993n, "Wohnen"],
+    ])) {
+      expect(result.expenseCategories[0]?.lines.map((l) => l.name)).toEqual(["Neu", "Alt"]);
+    }
+  });
+
+  it("changes no amount", () => {
+    const [first, ...others] = inEveryOrder([
+      ["a", "Miete", 90000n, "Wohnen"],
+      ["b", "Strom", 8000n, "Wohnen"],
+      ["c", "Notgroschen", 20000n, "Sparen", "reserve"],
+      ["d", "Gehalt", 300000n, "Gehalt", "income"],
+    ]);
+    expect(first?.expenseTotal.minor).toBe(98000n);
+    expect(first?.reservesTotal.minor).toBe(20000n);
+    expect(first?.income.total.minor).toBe(300000n);
+    expect(first?.remaining.minor).toBe(182000n);
+    for (const other of others) expect(other).toEqual(first);
+  });
+});

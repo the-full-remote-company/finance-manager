@@ -51,7 +51,7 @@ async function addSecondAmount(page: Page): Promise<void> {
 
 /** What the dashboard shows for this month and, one step back, for last month. */
 async function expectMonths(page: Page, current: string, previous: string): Promise<void> {
-  const total = page.locator(".cat-row").filter({ hasText: "Wohnen" }).locator(".amt");
+  const total = page.locator(".ui-list-row").filter({ hasText: "Wohnen" }).locator(".amt");
   await page.goto("/dashboard");
   await expect(total).toHaveText(`Ausgabe -${current}`);
   await page.getByRole("button", { name: "Vorheriger Monat" }).click();

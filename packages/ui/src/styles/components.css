@@ -57,6 +57,12 @@ h3 {
   padding: var(--space-6) var(--space-6) var(--space-4);
 }
 
+.ui-card__header > :is(h2, h3) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .ui-card__total {
   margin-left: auto;
 }
@@ -67,6 +73,224 @@ h3 {
 
 .ui-card__header + .ui-card__body {
   padding-top: 0;
+}
+
+/* The end of a row or of a card's title: percentage or mark, then the amount.
+   Amounts of the same card stand below each other. */
+.ui-row-end {
+  display: flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.ui-row-end__detail {
+  color: var(--app-text-muted);
+  font-size: var(--step-sm);
+  white-space: nowrap;
+}
+
+.ui-row-end__amount {
+  min-width: 7.5rem;
+  text-align: right;
+  font-size: var(--step-body);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* List row: a line above each one, so also below the title of the card */
+.ui-list-row {
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.ui-card > .ui-list-row {
+  padding-inline: var(--space-6);
+}
+
+.ui-card__body:has(> .ui-list-row:last-child) {
+  padding-bottom: var(--space-2);
+}
+
+.ui-list-row__line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.ui-list-row__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+/* Fills of a bar and of the samples beside its words. Forced colours remove the
+   fills and draw the transparent borders. */
+.ui-tone--strong,
+.ui-tone--light {
+  background: var(--color-accent);
+}
+
+.ui-tone--light {
+  opacity: var(--app-chart-fill-opacity);
+}
+
+.ui-tone--rest {
+  background: var(--app-bar-rest);
+}
+
+/* Bar: the parts share its width by their `flex-grow`, so they never exceed it. */
+.ui-share-bar {
+  display: flex;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.ui-share-bar--large {
+  height: 0.875rem;
+}
+
+.ui-share-bar--small {
+  height: 0.5rem;
+}
+
+.ui-share-bar__part {
+  flex: 0 1 0;
+  box-sizing: border-box;
+  min-width: 3px;
+  border: 1px solid transparent;
+  border-radius: 0.1875rem;
+}
+
+.ui-list-row > .ui-share-bar {
+  margin-block: var(--space-2) var(--space-1);
+}
+
+/* Summary. Its texts follow its own width, so that an amount of eight digits
+   stays on one line, also with enlarged text. */
+.ui-summary {
+  container-type: inline-size;
+}
+
+.ui-summary p {
+  margin: 0;
+}
+
+.ui-summary__label {
+  color: var(--app-text-muted);
+}
+
+.ui-summary__figure {
+  color: var(--color-gain);
+  font-family: var(--font-display);
+  font-size: min(2.75rem, 11.5cqi);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ui-summary--shortfall .ui-summary__figure {
+  color: var(--color-danger-fg);
+}
+
+.ui-summary > .ui-share-bar {
+  margin-top: var(--space-3);
+}
+
+/* Four amounts beside each other. One that needs more room takes the next line. */
+.ui-summary__amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  margin: var(--space-4) 0 0;
+}
+
+.ui-summary__amount {
+  flex: 1 1 calc((100% - 3 * var(--space-4)) / 4);
+  min-width: max-content;
+}
+
+.ui-summary__amount dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--app-text-muted);
+  font-size: min(0.875rem, 8cqi);
+}
+
+.ui-summary__amount dd {
+  margin: 0;
+  font-size: min(1.0625rem, 9cqi);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-summary__sample {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 1px solid transparent;
+  border-radius: 0.1875rem;
+}
+
+/* Month between two arrows */
+.ui-month-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ui-month-nav__arrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 1px solid var(--app-control-border-on-ground);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background var(--duration-fast);
+}
+
+.ui-month-nav__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ui-month-nav__arrow:hover:not(:disabled) {
+  background: var(--color-surface-sunken);
+}
+
+.ui-month-nav__label {
+  min-width: 11rem;
+  padding: 0 var(--space-2);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Choice of view */
+.ui-view-switch button {
+  min-height: var(--touch-min);
+}
+
+/* Beside other parts, the view is only as wide as its words need. */
+@media (width >= 48rem) {
+  .ui-view-switch button {
+    padding-inline: var(--space-3);
+  }
 }
 
 /* Title of the page and its actions. Below 64rem the top bar shows the title,
@@ -81,15 +305,64 @@ h3 {
   margin-bottom: var(--space-5);
 }
 
+.ui-page-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
 @media (width < 64rem) {
   .ui-page-header {
     justify-content: flex-end;
+  }
+
+  /* Month at one end, view at the other. */
+  .ui-page-header__actions:has(> .ui-month-nav) {
+    flex: 1;
+    justify-content: space-between;
   }
 
   /* With nothing but the hidden title, the row takes no space either. */
   .ui-page-header:has(> h1:only-child) {
     min-height: 0;
     margin-bottom: 0;
+  }
+
+  /* A name on one line. If it does not fit, it is a button that shows it
+     completely (`Name`). On a computer it is never a button. */
+  .name,
+  .name__button {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .name__button {
+    display: block;
+    width: 100%;
+    min-height: var(--touch-min);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    text-transform: inherit;
+  }
+
+  .name__button[aria-expanded="true"] {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .name__button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .ui-card__header .name {
+    display: block;
   }
 }
 
@@ -113,8 +386,50 @@ h3 {
     flex: 1;
   }
 
-  .ui-page-header__actions {
-    display: flex;
+  /* The month stays in view while the page scrolls, and it can only do so
+     within its parent. So here neither the header nor its actions are a box. */
+  .ui-page-header:has(.ui-month-nav),
+  .ui-page-header__actions:has(> .ui-month-nav) {
+    display: contents;
+  }
+
+  .ui-month-nav__label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ui-view-switch {
+    margin: var(--space-2) 0 var(--space-4);
+  }
+
+  /* The name keeps its length. What does not fit beside it moves to the next
+     line together, on the right (feature 007, research R6). */
+  .ui-list-row__line {
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+  }
+
+  .ui-list-row__name {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+
+  .ui-card > .ui-list-row {
+    padding-inline: var(--space-4);
+  }
+
+  .ui-row-end {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+
+  .ui-row-end__amount {
+    min-width: 0;
+  }
+
+  .ui-summary__amount {
+    flex-basis: calc((100% - var(--space-4)) / 2);
   }
 }
 
@@ -128,4 +443,23 @@ h3 {
   color: var(--color-info-fg);
   font-size: var(--step-sm);
   font-weight: 600;
+}
+
+/* Only with enlarged text (feature 007): at the usual size, no phone is this
+   narrow. The month gives room to its arrows, and the two views stand below
+   each other. */
+@media (width < 18rem) {
+  .ui-month-nav__label {
+    padding: 0;
+    font-size: var(--step-sm);
+  }
+
+  .ui-view-switch {
+    flex-wrap: wrap;
+  }
+
+  /* An amount of eight digits stays complete. */
+  .ui-row-end__amount .amt {
+    font-size: min(var(--step-body), 6.5vw);
+  }
 }

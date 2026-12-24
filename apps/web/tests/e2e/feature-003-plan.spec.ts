@@ -135,7 +135,7 @@ test.describe("Feature 003: monthly plan page", () => {
     await page.getByRole("button", { name: "Geglättet" }).click();
     await page.getByRole("button", { name: "Nächster Monat" }).click();
 
-    await expect(page.locator(".pl-row__smoothed")).toBeVisible();
+    await expect(page.locator(".ui-list-row").getByText("∼ geglättet")).toBeVisible();
     await expectNoSeriousA11yViolations(page, "/plan, smoothed");
   });
 });

@@ -43,14 +43,14 @@ test("a single amount is spread over its period in the overview and the monthly 
 
   await showNextMonthSmoothed(page, "/dashboard");
   await expect(
-    page.locator(".cat-row").filter({ hasText: "Wohnen" }).locator(".cat-row__amount"),
+    page.locator(".ui-list-row").filter({ hasText: "Wohnen" }).locator(".amt"),
   ).toContainText("200,00");
-  await expect(page.locator(".kpi-card__value").nth(1)).toContainText("200,00");
+  await expect(page.locator(".ui-summary__amount dd").nth(1)).toContainText("200,00");
   await expectNoSeriousA11yViolations(page, "/dashboard, smoothed with a single amount");
 
   await showNextMonthSmoothed(page, "/plan");
   await expect(
-    page.locator(".pl-row").filter({ hasText: "Versicherung" }).locator(".pl-row__amount"),
+    page.locator(".ui-list-row").filter({ hasText: "Versicherung" }).locator(".amt"),
   ).toContainText("200,00");
   await expectNoSeriousA11yViolations(page, "/plan, smoothed with a single amount");
 });
