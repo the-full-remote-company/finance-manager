@@ -54,3 +54,6 @@ pnpm-debug.log*
 
 # Before/after images of feature 007 (specs/007-phone-layout/screens)
 specs/007-phone-layout/screens/out/
+
+# Before/after images and amounts of feature 010 (specs/010-design-foundation/screens)
+specs/010-design-foundation/screens/out/

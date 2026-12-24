@@ -1,6 +1,6 @@
 "use client";
 
-import { Amount, Name } from "@finance/ui";
+import { Amount, Card, Name, Notice, PageHeader } from "@finance/ui";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { formatBalance, isShortfall } from "../../../lib/format-balance.js";
@@ -148,7 +148,7 @@ export default function PlanPage() {
   }) {
     const pct = formatPct(section.percentOfIncome);
     return (
-      <div className="card" style={{ marginBottom: "0.75rem" }}>
+      <Card flush>
         <div className="pl-section-header">
           <Name text={section.name} className="pl-section-header__title" />
           <span className="line-end md:contents">
@@ -165,14 +165,13 @@ export default function PlanPage() {
           </span>
         </div>
         <PlanLines lines={section.lines} direction={direction} />
-      </div>
+      </Card>
     );
   }
 
   return (
     <div>
-      {/* Only for screen readers: on a computer this page never showed a title. */}
-      <h1 className="sr-only">{t("title")}</h1>
+      <PageHeader title={t("title")} />
 
       {/* ── Month navigator + presentation toggle ── */}
       <div className="dash-header">
@@ -229,16 +228,8 @@ export default function PlanPage() {
       {presentation === "smoothed" ? (
         <p className="presentation-hint">{tDash("presentationSmoothedHint")}</p>
       ) : null}
-      {atFirst ? (
-        <p className="status-banner" role="status">
-          {tDash("horizonBoundaryFirst")}
-        </p>
-      ) : null}
-      {atLast ? (
-        <p className="status-banner" role="status">
-          {tDash("horizonBoundaryLast")}
-        </p>
-      ) : null}
+      <Notice text={atFirst ? tDash("horizonBoundaryFirst") : null} />
+      <Notice text={atLast ? tDash("horizonBoundaryLast") : null} />
 
       <MonthContent state={figures}>
         {(data) => (
@@ -273,7 +264,7 @@ export default function PlanPage() {
 
             {/* ── Income — all lines ── */}
             {data.income.lines.length > 0 ? (
-              <div className="card" style={{ marginBottom: "0.75rem" }}>
+              <Card flush>
                 <div className="pl-section-header">
                   <Name text={t("incomeSection")} className="pl-section-header__title" />
                   <span className="pl-section-header__total">
@@ -296,7 +287,7 @@ export default function PlanPage() {
                     </span>
                   </div>
                 ))}
-              </div>
+              </Card>
             ) : null}
 
             {/* ── Expense categories — fully expanded ── */}

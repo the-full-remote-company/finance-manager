@@ -395,7 +395,10 @@ export async function missingOnPhone(page: Page): Promise<string[]> {
  */
 export async function openMenu(page: Page): Promise<void> {
   const navigation = page.locator(".app-sidebar");
-  await expect(page.locator(".app-topbar")).toBeVisible();
+  // The page is there once one of the two ways to navigate is.
+  await expect(
+    page.locator(".app-topbar, .app-sidebar").filter({ visible: true }).first(),
+  ).toBeVisible();
   // Until the page has started, a click on the button is lost.
   await expect(async () => {
     if (!(await navigation.isVisible())) {

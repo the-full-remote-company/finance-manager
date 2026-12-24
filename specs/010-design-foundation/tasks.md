@@ -58,26 +58,26 @@ description: "Task list for 010-design-foundation"
 
 ### Setup
 
-- [ ] T001 Create branch `010-navigation` from `main` and `specs/010-design-foundation/verification.md` with the sections "Baseline", "Results", "Handover"
-- [ ] T002 Create `specs/010-design-foundation/screens/screens.config.ts` and `screens.spec.ts` after the pattern of `specs/007-phone-layout/screens/`: all 12 pages at 390, 768 and 1280 pixels, and a second output with every visible amount of each page as text, for one month with a surplus and one with a shortfall, in both views. The data has every rhythm, a reserve, a change of amount and a single-month amount. Ignore `screens/out` in `.gitignore`. Run it on `main` as `before`, and run it twice to show that the amounts do not differ by themselves
+- [x] T001 Create branch `010-navigation` from `main` and `specs/010-design-foundation/verification.md` with the sections "Baseline", "Results", "Handover"
+- [x] T002 Create `specs/010-design-foundation/screens/screens.config.ts` and `screens.spec.ts` after the pattern of `specs/007-phone-layout/screens/`: all 12 pages at 390, 768 and 1280 pixels, and a second output with every visible amount of each page as text, for one month with a surplus and one with a shortfall, in both views. The data has every rhythm, a reserve, a change of amount and a single-month amount. Ignore `screens/out` in `.gitignore`. Run it on `main` as `before`, and run it twice to show that the amounts do not differ by themselves
 
 ### Tests
 
-- [ ] T003 [US4] _(test first)_ Write `apps/web/tests/e2e/feature-010-navigation.spec.ts`: at 1280 pixels no top bar, a column with the name of the app, seven pages with icon and name, the user and "Abmelden", still in view after scrolling and at a height of 400 pixels; the open page marked by `aria-current` and bold text; "Zum Inhalt springen" takes no space without focus and appears with the first key press (FR-006, FR-009). At 390 and 768 pixels the menu button as before (FR-007). Accessibility scan at each width, also with forced colours and 200 % text
-- [ ] T004 [P] [US4] _(test first)_ Change the expected name in `apps/web/tests/unit/pages.test.ts` to "Übersicht" (FR-008) and expect an icon for each of the seven pages
-- [ ] T005 [P] [US5] Write `packages/ui/tests/icon.test.tsx`, `card.test.tsx`, `page-header.test.tsx` and `notice.test.tsx` for the rules in contracts/components.md
+- [x] T003 [US4] _(test first)_ Write `apps/web/tests/e2e/feature-010-navigation.spec.ts`: at 1280 pixels no top bar, a column with the name of the app, seven pages with icon and name, the user and "Abmelden", still in view after scrolling and at a height of 400 pixels; the open page marked by `aria-current` and bold text; "Zum Inhalt springen" takes no space without focus and appears with the first key press (FR-006, FR-009). At 390 and 768 pixels the menu button as before (FR-007). Accessibility scan at each width, also with forced colours and 200 % text
+- [x] T004 [P] [US4] _(test first)_ Change the expected name in `apps/web/tests/unit/pages.test.ts` to "Übersicht" (FR-008) and expect an icon for each of the seven pages
+- [x] T005 [P] [US5] Write `packages/ui/tests/icon.test.tsx`, `card.test.tsx`, `page-header.test.tsx` and `notice.test.tsx` for the rules in contracts/components.md
 
 ### Implementation
 
-- [ ] T006 [US5] Add the block of replacements to `apps/web/app/globals.css` with one `--app-*` name per need 1 to 6 of [design-system-needs.md](./design-system-needs.md) and its number as a comment, and rules for need 2 and 7 (R2). List all seven in `PROMOTE.md`. A test in `apps/web/tests/e2e/feature-010-navigation.spec.ts` measures the border of a field on the sign-in page: at least 3:1 (SC-003)
-- [ ] T007 [US5] Create `packages/ui/src/styles/components.css` and import it in `apps/web/app/globals.css` into the layer `app`, after `tailwindcss` (R1). It holds the ground, the cards, the use of the accent and the sizes of titles and text (FR-001 to FR-004, contracts/components.md "Look")
-- [ ] T008 [P] [US5] Create `packages/ui/src/Icon.tsx` with the 13 drawings `home`, `plan`, `list`, `transfer`, `account`, `category`, `data`, `menu`, `previous`, `next`, `calendar`, `down`, `plus`: 24 by 24, lines of 2 in `currentColor`, drawn as in the images (R7)
-- [ ] T009 [P] [US5] Create `packages/ui/src/Card.tsx`, `PageHeader.tsx` and `Notice.tsx` (FR-031), and export them with `Icon` in `packages/ui/src/index.ts`
-- [ ] T010 [US4] Add an icon to every entry in `apps/web/lib/pages.ts`, and set `nav.dashboard` to "Übersicht" in `apps/web/messages/de.json`
-- [ ] T011 [US4] Rework `apps/web/app/(app)/_components/app-shell.tsx`, `app-nav.tsx`, `app-topbar.tsx`, `account-actions.tsx` and their rules in `apps/web/app/globals.css` until T003 passes (R9). Only one place shows the user and signing out at a time. The rules for "Zum Inhalt springen" leave the width query
-- [ ] T012 [US5] Use `Notice` in `apps/web/app/(app)/_components/month-content.tsx`. The status region stays in the page before its text does. Use `PageHeader` on the overview, the plan and the commitment list, and `Card` for the existing cards of overview and plan. Remove the rules they replace from `apps/web/app/globals.css`
-- [ ] T013 [US4] Adapt `openMenu` in `apps/web/tests/support/layout.ts`: today it waits for the top bar, which a computer no longer shows. Then adapt `feature-003-shell.spec.ts` and `feature-007-navigation.spec.ts` in `apps/web/tests/e2e/`, only where they describe the computer or the name "Dashboard"
-- [ ] T014 Close the pull request as described under "Done"
+- [x] T006 [US5] Add the block of replacements to `apps/web/app/globals.css` with one `--app-*` name per need 1 to 6 of [design-system-needs.md](./design-system-needs.md) and its number as a comment, and rules for need 2 and 7 (R2). List all seven in `PROMOTE.md`. A test in `apps/web/tests/e2e/feature-010-navigation.spec.ts` measures the border of a field on the sign-in page: at least 3:1 (SC-003)
+- [x] T007 [US5] Create `packages/ui/src/styles/components.css` and import it in `apps/web/app/globals.css` into the layer `app`, after `tailwindcss` (R1). It holds the ground, the cards, the use of the accent and the sizes of titles and text (FR-001 to FR-004, contracts/components.md "Look")
+- [x] T008 [P] [US5] Create `packages/ui/src/Icon.tsx` with the 13 drawings `home`, `plan`, `list`, `transfer`, `account`, `category`, `data`, `menu`, `previous`, `next`, `calendar`, `down`, `plus`: 24 by 24, lines of 2 in `currentColor`, drawn as in the images (R7)
+- [x] T009 [P] [US5] Create `packages/ui/src/Card.tsx`, `PageHeader.tsx` and `Notice.tsx` (FR-031), and export them with `Icon` in `packages/ui/src/index.ts`
+- [x] T010 [US4] Add an icon to every entry in `apps/web/lib/pages.ts`, and set `nav.dashboard` to "Übersicht" in `apps/web/messages/de.json`
+- [x] T011 [US4] Rework `apps/web/app/(app)/_components/app-shell.tsx`, `app-nav.tsx`, `app-topbar.tsx`, `account-actions.tsx` and their rules in `apps/web/app/globals.css` until T003 passes (R9). Only one place shows the user and signing out at a time. The rules for "Zum Inhalt springen" leave the width query
+- [x] T012 [US5] Use `Notice` in `apps/web/app/(app)/_components/month-content.tsx`. The status region stays in the page before its text does. Use `PageHeader` on the overview, the plan and the commitment list, and `Card` for the existing cards of overview and plan. Remove the rules they replace from `apps/web/app/globals.css`
+- [x] T013 [US4] Adapt `openMenu` in `apps/web/tests/support/layout.ts`: today it waits for the top bar, which a computer no longer shows. Then adapt `feature-003-shell.spec.ts` and `feature-007-navigation.spec.ts` in `apps/web/tests/e2e/`, only where they describe the computer or the name "Dashboard"
+- [x] T014 Close the pull request as described under "Done"
 
 **Checkpoint**: Every page has the new navigation. The content of most pages looks as before.
 

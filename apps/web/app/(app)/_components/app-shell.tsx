@@ -12,7 +12,7 @@ const COMPUTER = "(width >= 64rem)";
 /**
  * App shell: top bar, navigation and content. Holds the one state they share,
  * whether the menu is open (feature 007, data-model.md). On a computer there is
- * no menu button, so it never is.
+ * no top bar and so no menu button, and the menu is never open.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -60,7 +60,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         menuOpen={menuOpen}
         menuId={menuId}
         menuButton={menuButton}
-        displayName={displayName}
         onMenuButton={() => {
           setOpenedAt(menuOpen ? null : pathname);
         }}

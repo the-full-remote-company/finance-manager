@@ -260,15 +260,15 @@ for (const { path, hasViews, empty, figures } of SCREENS) {
       answers.fail(monthAt(2));
       await page.goto(path);
       await expect(figures(page)).toContainText(THIS_MONTH);
-      const region = page.getByRole("status").filter({ has: page.locator(".status-banner") });
+      const region = page.getByRole("status").filter({ has: page.locator(".ui-notice") });
 
       await next(page).click();
       await expect(region).toHaveText(LOADING);
-      await expectNoSeriousA11yViolations(page, `${path} while loading`, ".status-banner");
+      await expectNoSeriousA11yViolations(page, `${path} while loading`, ".ui-notice");
 
       await next(page).click();
       await expect(region).toHaveText(UNAVAILABLE);
-      await expectNoSeriousA11yViolations(page, `${path} not loaded`, ".status-banner");
+      await expectNoSeriousA11yViolations(page, `${path} not loaded`, ".ui-notice");
     });
 
     if (hasViews) {

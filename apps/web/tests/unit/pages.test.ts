@@ -18,7 +18,7 @@ describe("the list of pages", () => {
   it("has the seven pages of the navigation, in order and in two groups", () => {
     const entries = NAV_PAGES.map(({ href, titleKey, group }) => [href, textOf(titleKey), group]);
     expect(entries).toEqual([
-      ["/dashboard", "Dashboard", "main"],
+      ["/dashboard", "Übersicht", "main"],
       ["/plan", "Monatsplan", "main"],
       ["/commitments", "Verpflichtungen", "main"],
       ["/transfers", "Überweisungen", "main"],
@@ -28,8 +28,20 @@ describe("the list of pages", () => {
     ]);
   });
 
+  it("has an icon of its own for each of them (feature 010, FR-005)", () => {
+    expect(NAV_PAGES.map(({ href, icon }) => [href, icon])).toEqual([
+      ["/dashboard", "home"],
+      ["/plan", "plan"],
+      ["/commitments", "list"],
+      ["/transfers", "transfer"],
+      ["/settings/accounts", "account"],
+      ["/settings/categories", "category"],
+      ["/settings/data", "data"],
+    ]);
+  });
+
   it.each([
-    ["/dashboard", "Dashboard", "/dashboard"],
+    ["/dashboard", "Übersicht", "/dashboard"],
     ["/plan", "Monatsplan", "/plan"],
     ["/commitments", "Verpflichtungen", "/commitments"],
     ["/transfers", "Überweisungen", "/transfers"],

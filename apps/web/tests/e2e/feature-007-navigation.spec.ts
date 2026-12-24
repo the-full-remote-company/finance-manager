@@ -19,7 +19,7 @@ const SIZES = [
 
 /** The seven pages in the order of the navigation. */
 const ENTRIES = [
-  { name: "Dashboard", path: "/dashboard" },
+  { name: "Übersicht", path: "/dashboard" },
   { name: "Monatsplan", path: "/plan" },
   { name: "Verpflichtungen", path: "/commitments" },
   { name: "Überweisungen", path: "/transfers" },
@@ -204,7 +204,7 @@ for (const viewport of SIZES) {
         "the focus is in the covered page",
       ).toBe(false);
 
-      await entry(page, "Dashboard").focus();
+      await entry(page, "Übersicht").focus();
       await page.keyboard.press("Escape");
       await expect(navigation(page)).toBeHidden();
       await expect(menuButton(page)).toBeFocused();
@@ -356,16 +356,16 @@ for (const viewport of SIZES) {
 test.describe("Feature 007: navigation on a computer", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("nothing has changed", async ({ page }) => {
+  test("there is no menu, and the navigation is always there", async ({ page }) => {
     for (const { path } of pagesWithTopBar()) {
       await open(page, path);
       await expect(menuButton(page), path).toHaveCount(0);
       await expect(title(page), path).toBeHidden();
       await expect(navigation(page), path).toBeVisible();
-      expect((await navigation(page).boundingBox())?.width, path).toBe(208);
+      expect((await navigation(page).boundingBox())?.width, path).toBe(232);
       await expect(page.getByRole("link", { name: "Finanzplaner" })).toBeVisible();
       await expect(signOut(page), "one way to sign out").toHaveCount(1);
-      await expect(page.locator(".app-topbar").getByText("E2E Test")).toBeVisible();
+      await expect(navigation(page).getByText("E2E Test")).toBeVisible();
       await expect(page.getByRole("link", { name: "Zum Inhalt springen" })).toBeVisible();
       await expect(content(page).getByRole("link", { name: "Verpflichtungen" })).toHaveCount(0);
       await expect(page.getByRole("heading", { level: 1 }), path).toHaveCount(1);

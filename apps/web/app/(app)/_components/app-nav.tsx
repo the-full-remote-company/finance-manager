@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@finance/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -9,7 +10,8 @@ import { AccountActions } from "./account-actions.js";
 
 /**
  * The navigation: a column at the side on a computer, and the panel that the
- * menu button opens below 1024 pixels (feature 007, research R3). Client
+ * menu button opens below 1024 pixels (feature 007, research R3). At every
+ * width, the user and signing out stand at its end and nowhere else. Client
  * Component because usePathname (active state) re-renders on navigation —
  * layouts do not.
  */
@@ -40,6 +42,7 @@ export function AppNav({
               aria-current={page.href === current ? "page" : undefined}
               onClick={onChoose}
             >
+              <Icon name={page.icon} />
               {t(page.titleKey)}
             </Link>
           </li>
@@ -50,13 +53,21 @@ export function AppNav({
 
   return (
     <nav id={id} ref={ref} className="app-sidebar" aria-label={t("nav.sidebarLabel")}>
+      {/* Below 1024 pixels the top bar names the open page instead. */}
+      <Link href="/dashboard" className="app-sidebar__brand max-lg:hidden">
+        <span className="app-sidebar__logo">
+          <Icon name="account" />
+        </span>
+        {t("nav.appName")}
+      </Link>
+
       {renderList("main")}
 
       <p className="app-sidebar__section-label">{t("nav.settingsGroup")}</p>
 
       {renderList("settings")}
 
-      <div className="app-sidebar__account lg:hidden">
+      <div className="app-sidebar__account">
         <AccountActions displayName={displayName} />
       </div>
     </nav>

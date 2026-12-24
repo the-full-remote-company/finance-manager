@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Look of the shared components (feature 010, research R1).
+
+   The app imports this file into its layer `app`, after Tailwind. Every class
+   of a component starts with `ui-`. Values that the design system lacks come
+   from the block of replacements in the app's `globals.css` (`--app-*`).
+   ========================================================================== */
+
+/* Ground and sizes of titles and text (FR-001, FR-003) */
+body {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--step-body);
+}
+
+h1 {
+  font-size: var(--step-title);
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+/* Icon: grows with the text and gives none of its size to a long word */
+.ui-icon {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Card. Forced colours remove the shadow and draw the transparent border. */
+.ui-card {
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--app-card-shadow);
+}
+
+.ui-card + .ui-card {
+  margin-top: var(--space-5);
+}
+
+.ui-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  padding: var(--space-6) var(--space-6) var(--space-4);
+}
+
+.ui-card__total {
+  margin-left: auto;
+}
+
+.ui-card__body {
+  padding: var(--space-6);
+}
+
+.ui-card__header + .ui-card__body {
+  padding-top: 0;
+}
+
+/* Title of the page and its actions. Below 64rem the top bar shows the title,
+   and the app keeps the `<h1>` for screen readers only. */
+.ui-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  min-height: var(--touch-min);
+  margin-bottom: var(--space-5);
+}
+
+@media (width < 64rem) {
+  .ui-page-header {
+    justify-content: flex-end;
+  }
+
+  /* With nothing but the hidden title, the row takes no space either. */
+  .ui-page-header:has(> h1:only-child) {
+    min-height: 0;
+    margin-bottom: 0;
+  }
+}
+
+@media (width < 48rem) {
+  /* Only pages without a top bar show it here. The longest title has to fit on
+     one line at 320 pixels (feature 007). */
+  h1 {
+    font-size: var(--step-lg);
+  }
+
+  .ui-card__header {
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+
+  .ui-card__body {
+    padding: var(--space-4);
+  }
+
+  .ui-page-header__actions,
+  .ui-page-header__actions > .btn {
+    flex: 1;
+  }
+
+  .ui-page-header__actions {
+    display: flex;
+  }
+}
+
+/* Notice: empty, loading, offline, error */
+.ui-notice {
+  margin-bottom: var(--space-4);
+  padding: 0.625rem var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-info-bg);
+  color: var(--color-info-fg);
+  font-size: var(--step-sm);
+  font-weight: 600;
+}

@@ -34,10 +34,34 @@ tracking file is worse than none, because the next contributor will trust it.
 | `Modal` | 5 | `settings/accounts` (rename, still-referenced), `settings/categories` (rename, still-referenced), `commitments/[id]` (edit amount) | 3 products — not due | Stays in this app (upstream decision of 2026-12-16): one of three products uses it. On a phone it takes the full width (feature 007, rule for `dialog` in `globals.css`). |
 | `AmountField` | 4 | `commitments/new` (amount, 1), `commitments/[id]` (amount from a date, single-month amount, edit dialog, 3) | 3 products — not due | Added in feature 005. Label, decimal keypad, message and cursor handling; the rule for reading the text is passed in from `packages/core` and stays here. Used by this product only. |
 | `Name` | 12 | `dashboard` (categories, 2), `plan` (lines and section titles, 4), `commitments` (section titles, 1), `transfers` (destination, line, source account, 3), `settings/accounts` (1), `settings/categories` (1) | 3 products — not due | Added in feature 007. A name on one line; below 1024 pixels, one that is cut off becomes a button that shows it completely. Look: `.name` and `.name__button` in `globals.css`. Used by this product only. |
+| `Icon` | 10 | app navigation (7 pages, name of the app), top bar (menu), `commitments` (new commitment) | 3 products — not due | Added in feature 010. 13 line drawings, always hidden from screen readers. Used by this product only. |
+| `Card` | 4 | `dashboard` (expenses, reserves, 2), `plan` (income, categories, 2) | 3 products — not due | Added in feature 010, replaces the classes `.card*`. Used by this product only. |
+| `PageHeader` | 4 | `dashboard` (1), `plan` (1), `commitments` (list, nothing set up yet, 2) | 3 products — not due | Added in feature 010, replaces `.cl-page-header`. Used by this product only. |
+| `Notice` | 5 | `dashboard` (first and last month, 2), `plan` (the same, 2), `month-content` (loading, offline, not loaded, 1) | 3 products — not due | Added in feature 010, replaces `.status-banner`. Used by this product only. |
+
+The look of the components added in feature 010 is in `packages/ui/src/styles/components.css`. Their
+classes start with `ui-`. The same file sets the ground of the page and the sizes of titles and text.
 
 `Uses` counts the places in this app that render a component, not its existence
 in `packages/ui/src`. For promotion they count as one product. Nothing here is due
 for promotion.
+
+## Replacements for missing values (feature 010)
+
+The design system lacks these values in 1.2.5. The needs, with their measured contrast, are in
+[design-system-needs.md](specs/010-design-foundation/design-system-needs.md). Each replacement is defined
+once, at the top of the layer `app` in `apps/web/app/globals.css`, and uses only existing values. Once a
+release provides the value, that one place changes.
+
+| Need | Replacement | Stands for |
+|---|---|---|
+| 1 | `--app-control-border`, `--app-control-border-on-ground` | A border for fields and buttons with at least 3:1, on white and on the page background |
+| 2 | Rule for `.field` and `.btn--secondary` | Both with the border of need 1. Check with every release |
+| 3 | `--app-text-muted` | Muted text with at least 4.5:1 |
+| 4 | `--app-card-shadow` | A soft shadow for cards |
+| 5 | `--app-chart-fill-opacity` | A second, lighter fill of the accent, only on areas without text. Used from the summary on |
+| 6 | `--app-bar-rest` | A neutral fill for the rest of a bar |
+| 7 | Rule for `.field textarea` | Vertical inner spacing. Check with every release |
 
 ## CSS utility classes (feature 003)
 
@@ -49,8 +73,8 @@ components). Recorded here for completeness.
 
 | Class namespace | Purpose | Promotion candidate |
 |---|---|---|
-| `.app-*` | App shell (top bar, sidebar, content area). Since feature 007 also the menu button, the name of the page (`.app-topbar__menu`, `.app-topbar__title`) and the user at the end of the menu (`.app-sidebar__account`), all below 1024 pixels | No — layout is product-specific |
-| `.skip-link` | "Zum Inhalt springen", below 1024 pixels only visible with the focus (feature 007) | No — layout helper |
+| `.app-*` | App shell: the navigation as a column with the name of the app, the pages, the user and signing out (`.app-sidebar*`), the content area, and below 1024 pixels the top bar with the menu button and the name of the page (`.app-topbar*`, features 007 and 010) | No — layout is product-specific |
+| `.skip-link` | "Zum Inhalt springen", only visible with the focus, at every width (features 007 and 010) | No — layout helper |
 | `.back-link` | Way back from a commitment to the list, below 1024 pixels (feature 007) | No — used on 2 pages of one product |
 | `.name*` | Look of the component `Name`, below 1024 pixels (feature 007) | With the component |
 | `.complete-name` | Complete long name above the form of an opened commitment, below 1024 pixels (feature 007) | No — used on 1 page |
@@ -63,7 +87,6 @@ components). Recorded here for completeness.
 | `.cat-row*` / `.progress-*` | Category rows with progress bar | No — finance-specific |
 | `.cl-*` | Grouped commitment list. On a phone the whole entry is one link (feature 007) | No — finance-specific |
 | `.pl-*` | Monthly plan line rows | No — finance-specific |
-| `.card` / `.card__header` / `.card__body` | Generic white card container | Not due. Used on 2 screens (dashboard, monthly plan) of one product; promotion counts products, so it waits for a third product that needs the same card. |
 | `.dash-header` | Top row of the dashboard and the monthly plan | No — layout helper |
 
 ## Consumed from `@tfrc/product@1.2.5`
@@ -95,13 +118,13 @@ design-system CSS, and every class above exists in the installed package.
 
 Feature 004 (pull request 4). The design system's muted text,
 `--color-text-muted`, is too light for text (2.47:1 to 3.02:1, see open topic 1
-below). These places use `--color-text-secondary` instead. No design-system
-value is redefined. When a release darkens `--color-text-muted` to at least
-4.5:1, these places can go back to it and the `.row__s` rule can be removed.
+below). These places use the replacement `--app-text-muted` instead (need 3
+above). No design-system value is redefined. When a release provides a muted
+text of at least 4.5:1, the replacement and the `.row__s` rule can be removed.
 
 | Place in `apps/web/app/globals.css` | What it shows |
 |---|---|
-| `.app-sidebar__section-label` | Section labels in the sidebar |
+| `.app-sidebar__section-label`, `.app-sidebar__user` | Section label and name of the user in the navigation |
 | `.kpi-card__label` | Labels of the summary cards (dashboard, monthly plan) |
 | `.cat-row__pct` | Share of a category on the dashboard |
 | `.presentation-hint` | Hint about smoothed amounts (dashboard, monthly plan) |
@@ -124,9 +147,6 @@ Measured contrast, computed from the colour values of release 1.2.5:
 | Grey (sunken) | 2.67:1 | 6.38:1 |
 | Green tint (success, gain) | 2.57 to 2.61:1 | 6.13 to 6.23:1 |
 | Red tint (danger, loss) | 2.47 to 2.49:1 | 5.88 to 5.93:1 |
-
-The user name in the top bar lost its `opacity: 0.8` in the same pull request
-(about 4.0:1 before, 5.24:1 after). That is no deviation from the design system.
 
 ## Open upstream topics
 
