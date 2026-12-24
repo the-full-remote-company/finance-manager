@@ -8,12 +8,17 @@ import type { MonthState } from "../../../lib/use-month-figures.js";
 /**
  * Shows the figures of the selected month, or says why there are none
  * (feature 006, contracts/month-display.md).
+ *
+ * A page can show them in two places, with something between them that does not
+ * depend on the month. The second one is `silent`, so that the reason is said once.
  */
 export function MonthContent<T>({
   state,
+  silent = false,
   children,
 }: {
   state: MonthState<T>;
+  silent?: boolean;
   children: (figures: T) => ReactNode;
 }) {
   const t = useTranslations("dashboard");
@@ -41,7 +46,7 @@ export function MonthContent<T>({
 
   return (
     <div ref={area}>
-      <Notice text={notice} />
+      {silent ? null : <Notice text={notice} />}
       {state.status === "ready" ? children(state.figures) : null}
     </div>
   );

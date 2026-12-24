@@ -9,6 +9,8 @@ export interface CardProps {
   total?: ReactNode;
   /** A percentage before the total, on the same line. Only with a total. */
   detail?: ReactNode;
+  /** What the content shows, in small text at the end of the title's line. */
+  note?: ReactNode;
   /** The content reaches the edges of the card, for rows with lines across it. */
   flush?: boolean;
   children: ReactNode;
@@ -20,6 +22,7 @@ export function Card({
   headingLevel = 2,
   total,
   detail,
+  note,
   flush = false,
   children,
 }: CardProps): ReactNode {
@@ -29,6 +32,7 @@ export function Card({
       {title === undefined ? null : (
         <div className="ui-card__header">
           <Heading>{title}</Heading>
+          {note === undefined ? null : <span className="ui-card__note">{note}</span>}
           {total === undefined ? null : (
             <span className="ui-card__total">
               <RowEnd detail={detail} amount={total} />

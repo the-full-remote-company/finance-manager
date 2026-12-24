@@ -345,6 +345,10 @@ async function visibleTexts(page: Page): Promise<string[]> {
       // exemptions of FR-007 and contracts/layout.md.
       if (parent.closest("script, style, option, textarea, h1, .cl-icon, th, .cl-edit-btn"))
         continue;
+      // Above the bars of the twelve months, a phone shows two amounts at most and
+      // the first letter of a month (feature 010, FR-029). The list below them has
+      // all of it, which feature-010-twelve-months checks.
+      if (parent.closest(".ui-outlook__amount, .ui-outlook__name")) continue;
       if (!parent.checkVisibility({ visibilityProperty: true })) continue;
 
       // The part of the text that nothing cuts off. Without any, it is missing.

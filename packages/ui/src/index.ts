@@ -16,3 +16,9 @@ export { Summary, type SummaryProps, type SummaryFigure } from "./Summary.js";
 export { MonthNav, type MonthNavProps } from "./MonthNav.js";
 export { ViewSwitch, type ViewSwitchProps } from "./ViewSwitch.js";
 export { ListRow, type ListRowProps } from "./ListRow.js";
+export {
+  OutlookChart,
+  type OutlookChartProps,
+  type OutlookChartMonth,
+  type OutlookChartTexts,
+} from "./OutlookChart.js";

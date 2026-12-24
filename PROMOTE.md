@@ -28,21 +28,22 @@ tracking file is worse than none, because the next contributor will trust it.
 
 | Component | Uses | Where | Promote at | Notes |
 |---|---|---|---|---|
-| `Table` | 2 | `settings/accounts`, `settings/categories` | 3 products — not due | Stays in this app (upstream decision of 2026-12-16): one of three products uses it. Since feature 007 with explicit roles, because its rows are stacked on a phone. Look: `.data-table` in `globals.css`. |
+| `Table` | 3 | `settings/accounts`, `settings/categories`, `OutlookChart` (list of the twelve months) | 3 products — not due | Stays in this app (upstream decision of 2026-12-16): one of three products uses it. Since feature 007 with explicit roles, because its rows are stacked on a phone. Look: `.data-table` in `globals.css`. |
 | `DatePicker` | 7 | `commitments/new` (start date, contract end date, notice deadline, 3), `commitments/[id]` (same 3 fields + amount-history effective-from, 4) | — | Covered by the design system's `.field` (upstream decision of 2026-12-16). Not a candidate. |
 | `Select` | 13 | `settings/categories` (direction, 1), `commitments/new` (direction, kind, category, source account, transfer account, rhythm, 6), `commitments/[id]` (the same 6) | — | Covered by the design system's `.field` (upstream decision of 2026-12-16). Not a candidate. |
 | `Modal` | 5 | `settings/accounts` (rename, still-referenced), `settings/categories` (rename, still-referenced), `commitments/[id]` (edit amount) | 3 products — not due | Stays in this app (upstream decision of 2026-12-16): one of three products uses it. On a phone it takes the full width (feature 007, rule for `dialog` in `globals.css`). |
 | `AmountField` | 4 | `commitments/new` (amount, 1), `commitments/[id]` (amount from a date, single-month amount, edit dialog, 3) | 3 products — not due | Added in feature 005. Label, decimal keypad, message and cursor handling; the rule for reading the text is passed in from `packages/core` and stays here. Used by this product only. |
 | `Name` | 8 | `ListRow` (1), `plan` (card titles, 1), `commitments` (section titles, 1), `transfers` (destination, line, source account, 3), `settings/accounts` (1), `settings/categories` (1) | 3 products — not due | Added in feature 007. A name on one line; below 1024 pixels, one that is cut off becomes a button that shows it completely. Used by this product only. |
-| `Icon` | 12 | app navigation (7 pages, name of the app), top bar (menu), `commitments` (new commitment), `MonthNav` (2) | 3 products — not due | Added in feature 010. 13 line drawings, always hidden from screen readers. Used by this product only. |
-| `Card` | 5 | summary of a month (1), `dashboard` (expenses, reserves, 2), `plan` (income, categories, 2) | 3 products — not due | Added in feature 010, replaces the classes `.card*`. Used by this product only. |
+| `Icon` | 13 | app navigation (7 pages, name of the app), top bar (menu), `commitments` (new commitment), `MonthNav` (2), `OutlookChart` (1) | 3 products — not due | Added in feature 010. 13 line drawings, always hidden from screen readers. Used by this product only. |
+| `Card` | 6 | summary of a month (1), `dashboard` (twelve months, expenses, reserves, 3), `plan` (income, categories, 2) | 3 products — not due | Added in feature 010, replaces the classes `.card*`. Used by this product only. |
 | `PageHeader` | 3 | month header of `dashboard` and `plan` (1), `commitments` (list, nothing set up yet, 2) | 3 products — not due | Added in feature 010, replaces `.cl-page-header`. Used by this product only. |
-| `Notice` | 3 | month header of `dashboard` and `plan` (first and last month, 2), `month-content` (loading, offline, not loaded, 1) | 3 products — not due | Added in feature 010, replaces `.status-banner`. Used by this product only. |
+| `Notice` | 4 | month header of `dashboard` and `plan` (first and last month, 2), `month-content` (loading, offline, not loaded, 1), `outlook-card` (the same, and empty, 1) | 3 products — not due | Added in feature 010, replaces `.status-banner`. Used by this product only. |
 | `Summary` | 1 | summary of a month, on `dashboard` and `plan` (1) | 3 products — not due | Added in feature 010, replaces `.kpi-*`. What is left, a bar of the income, four amounts. Used by this product only. |
 | `ShareBar` | 2 | `Summary` (1), `dashboard` (categories, 1) | 3 products — not due | Added in feature 010, replaces `.progress-*`. Hidden from screen readers, because the amounts stand beside it. Used by this product only. |
 | `MonthNav` | 1 | month header of `dashboard` and `plan` (1) | 3 products — not due | Added in feature 010, replaces `.month-nav*`. `transfers` follows. Used by this product only. |
 | `ViewSwitch` | 1 | month header of `dashboard` and `plan` (1) | 3 products — not due | Added in feature 010, on the design system's `.seg`. Used by this product only. |
 | `ListRow` | 4 | `dashboard` (categories, reserves, 2), `plan` (income, lines of a category, 2) | 3 products — not due | Added in feature 010, replaces `.cat-row*`, `.pl-*` and `.line-end`. `commitments` and `transfers` follow. Used by this product only. |
+| `OutlookChart` | 1 | `dashboard` (twelve months, 1) | 3 products — not due | Added in feature 010. Twelve bars, a line for the income, a sentence and a list, without a library. Used by this product only. |
 
 The look of the components added in feature 010, and of `Name`, is in `packages/ui/src/styles/components.css`. Their
 classes start with `ui-`, except `.name*`. The same file sets the ground of the page and the sizes of titles and text.
@@ -86,6 +87,7 @@ components). Recorded here for completeness.
 | `.transfer-row` | A transfer: on a phone name and amount, source account, share (feature 007) | No — finance-specific |
 | `.amount-row*` | Amount history and single-month amounts of a commitment: on a phone the actions below date and amount (feature 007) | No — finance-specific |
 | `.transfers-month` | Month of the transfers page. On a phone, it stays below the top bar while scrolling, like `MonthNav` (features 007 and 010) | No — replaced by `MonthNav` with the transfers page |
+| `.outlook-card*` | Distance around the card with the twelve months, and its height while it loads (feature 010) | No — used on 1 page |
 | `.presentation-hint`, `.retrieved-pill` | Hint about smoothed amounts and load time, on overview and monthly plan (features 003 and 010) | No — layout helper |
 | `.cl-*` | Grouped commitment list. On a phone the whole entry is one link (feature 007) | No — finance-specific |
 
@@ -133,6 +135,7 @@ text of at least 4.5:1, the replacement and the `.row__s` rule can be removed.
 | `.cl-rhythm` | Rhythm of a commitment |
 | `.row__s` (design system, rule in `@layer app`) | Row subtitle |
 | `.ui-summary__label`, `.ui-summary__amount dt` (`components.css`) | Names of the amounts in the summary |
+| `.ui-card__note`, `.ui-outlook__legend`, `.ui-outlook__amount`, `.ui-outlook__names`, `.ui-outlook__stripes` (`components.css`) | Texts of the chart of the twelve months |
 | `.ui-row-end__detail` (`components.css`) | Share of a category, "geglättet" beside an amount |
 
 Measured contrast, computed from the colour values of release 1.2.5:

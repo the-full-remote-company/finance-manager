@@ -128,20 +128,20 @@ description: "Task list for 010-design-foundation"
 
 ### Tests
 
-- [ ] T028 [US3] Create branch `010-twelve-months` from `main` and run `specs/010-design-foundation/screens` as `before`
-- [ ] T029 [US3] _(test first)_ Write `packages/core/tests/dashboard/outlook.test.ts` with the cases of contracts/outlook.md, "Tests", first row. Every month is compared with `aggregateMonth`, not with numbers copied from the new code
-- [ ] T030 [US3] _(test first)_ Write `packages/api/tests/dashboard-outlook.test.ts`: rules 1 to 4 of contracts/outlook.md, for 12 months and 2 views, with the cases of its table "Tests", second row
-- [ ] T031 [P] [US3] Write `packages/ui/tests/outlook-chart.test.tsx`: twelve columns, highlighted month, income that changes, shortfall with stripes and their explanation in words, one very expensive month, sentence of FR-027 with one, several and only equal amounts, list with all amounts, whole euros rounded for display only
-- [ ] T032 [US3] _(test first)_ Write `apps/web/tests/e2e/feature-010-twelve-months.spec.ts`: 12 of 12 amounts equal the summary in both views (SC-005); the list by keyboard; the five states of data-model.md; a failed request leaves the summary usable; readable offline after one visit; new amounts after a commitment was changed (FR-030); on a phone only the amounts of FR-029; checks of quickstart step 3
+- [x] T028 [US3] Create branch `010-twelve-months` from `main` and run `specs/010-design-foundation/screens` as `before`
+- [x] T029 [US3] _(test first)_ Write `packages/core/tests/dashboard/outlook.test.ts` with the cases of contracts/outlook.md, "Tests", first row. Every month is compared with `aggregateMonth`, not with numbers copied from the new code
+- [x] T030 [US3] _(test first)_ Write `packages/api/tests/dashboard-outlook.test.ts`: rules 1 to 4 of contracts/outlook.md, for 12 months and 2 views, with the cases of its table "Tests", second row
+- [x] T031 [P] [US3] Write `packages/ui/tests/outlook-chart.test.tsx`: twelve columns, highlighted month, income that changes, shortfall with stripes and their explanation in words, one very expensive month, sentence of FR-027 with one, several and only equal amounts, list with all amounts, whole euros rounded for display only
+- [x] T032 [US3] _(test first)_ Write `apps/web/tests/e2e/feature-010-twelve-months.spec.ts`: 12 of 12 amounts equal the summary in both views (SC-005); the list by keyboard; the five states of data-model.md; a failed request leaves the summary usable; readable offline after one visit; new amounts after a commitment was changed (FR-030); on a phone only the amounts of FR-029; checks of quickstart step 3
 
 ### Implementation
 
-- [ ] T033 [US3] Create `packages/core/src/dashboard/outlook.ts` and export it in `packages/core/src/dashboard/index.ts` until T029 passes (FR-026). It returns `months[].income`, `months[].combinedTotal`, `months[].remaining` and `highestMonth` as defined in [data-model.md](./data-model.md)
-- [ ] T034 [US3] Add `outlook` to `packages/api/src/routers/dashboard.ts` until T030 passes. Loading and mapping of the rows is shared with `month`. At most three database queries. Then run `pnpm --filter @finance/api openapi:generate`
-- [ ] T035 [P] [US3] Create `packages/ui/src/OutlookChart.tsx` with its styles (FR-024, FR-025, FR-028, FR-029, R5). The lighter fill never contains text (R2)
-- [ ] T036 [US3] Create `apps/web/lib/use-outlook.ts` with the states of data-model.md, using `fileMonth` and `stateOf` from `apps/web/lib/use-month-figures.ts`
-- [ ] T037 [US3] Create `apps/web/app/(app)/_components/outlook-card.tsx`, add its texts to `apps/web/messages/de.json`, and place it below the summary (FR-013) in `apps/web/app/(app)/dashboard/page.tsx`. It loads by itself and never delays the summary
-- [ ] T038 [US3] Run the tests for speed in `apps/web/tests/e2e/us3-dashboard.spec.ts` (feature 001, SC-006), compare the amounts of all pages with `before`, and close the pull request as described under "Done"
+- [x] T033 [US3] Create `packages/core/src/dashboard/outlook.ts` and export it in `packages/core/src/dashboard/index.ts` until T029 passes (FR-026). It returns `months[].income`, `months[].combinedTotal`, `months[].remaining` and `highestMonth` as defined in [data-model.md](./data-model.md)
+- [x] T034 [US3] Add `outlook` to `packages/api/src/routers/dashboard.ts` until T030 passes. Loading and mapping of the rows is shared with `month`. At most three database queries. Then run `pnpm --filter @finance/api openapi:generate`
+- [x] T035 [P] [US3] Create `packages/ui/src/OutlookChart.tsx` with its styles (FR-024, FR-025, FR-028, FR-029, R5). The lighter fill never contains text (R2)
+- [x] T036 [US3] Create `apps/web/lib/use-outlook.ts` with the states of data-model.md, using `fileMonth` and `stateOf` from `apps/web/lib/use-month-figures.ts`
+- [x] T037 [US3] Create `apps/web/app/(app)/_components/outlook-card.tsx`, add its texts to `apps/web/messages/de.json`, and place it below the summary (FR-013) in `apps/web/app/(app)/dashboard/page.tsx`. It loads by itself and never delays the summary
+- [x] T038 [US3] Run the tests for speed in `apps/web/tests/e2e/us3-dashboard.spec.ts` (feature 001, SC-006), compare the amounts of all pages with `before`, and close the pull request as described under "Done"
 
 **Checkpoint**: The overview is complete.
 
