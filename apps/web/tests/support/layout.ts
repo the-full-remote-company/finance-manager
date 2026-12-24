@@ -19,9 +19,8 @@ const COMPUTER_WIDTH = 1280;
  * A new place for names belongs on this list.
  */
 const NAMES = [
-  ".cat-row__name",
-  ".pl-row__name",
-  ".pl-section-header__title",
+  ".ui-list-row__name",
+  ".ui-card__header .name",
   ".cl-name > span:first-child",
   ".cl-section__title",
   "[data-testid='transfers-list'] h2",
@@ -34,8 +33,8 @@ const NAMES = [
 const ACCOUNTS = ".cl-sub";
 
 /** Titles and amounts stay on one line like names, but may never be shortened. */
-const TITLES = "h1, h2, h3, .app-topbar__title, .month-nav__label";
-const AMOUNTS = ".amt, .kpi-card__value";
+const TITLES = "h1, h2, h3, .app-topbar__title, .ui-month-nav__label";
+const AMOUNTS = ".amt, .ui-summary__figure, .ui-summary__amount dd";
 
 /** A problem, as "check: element: what is wrong". */
 type Problem = string;

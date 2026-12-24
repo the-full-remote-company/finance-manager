@@ -33,14 +33,19 @@ tracking file is worse than none, because the next contributor will trust it.
 | `Select` | 13 | `settings/categories` (direction, 1), `commitments/new` (direction, kind, category, source account, transfer account, rhythm, 6), `commitments/[id]` (the same 6) | — | Covered by the design system's `.field` (upstream decision of 2026-12-16). Not a candidate. |
 | `Modal` | 5 | `settings/accounts` (rename, still-referenced), `settings/categories` (rename, still-referenced), `commitments/[id]` (edit amount) | 3 products — not due | Stays in this app (upstream decision of 2026-12-16): one of three products uses it. On a phone it takes the full width (feature 007, rule for `dialog` in `globals.css`). |
 | `AmountField` | 4 | `commitments/new` (amount, 1), `commitments/[id]` (amount from a date, single-month amount, edit dialog, 3) | 3 products — not due | Added in feature 005. Label, decimal keypad, message and cursor handling; the rule for reading the text is passed in from `packages/core` and stays here. Used by this product only. |
-| `Name` | 12 | `dashboard` (categories, 2), `plan` (lines and section titles, 4), `commitments` (section titles, 1), `transfers` (destination, line, source account, 3), `settings/accounts` (1), `settings/categories` (1) | 3 products — not due | Added in feature 007. A name on one line; below 1024 pixels, one that is cut off becomes a button that shows it completely. Look: `.name` and `.name__button` in `globals.css`. Used by this product only. |
-| `Icon` | 10 | app navigation (7 pages, name of the app), top bar (menu), `commitments` (new commitment) | 3 products — not due | Added in feature 010. 13 line drawings, always hidden from screen readers. Used by this product only. |
-| `Card` | 4 | `dashboard` (expenses, reserves, 2), `plan` (income, categories, 2) | 3 products — not due | Added in feature 010, replaces the classes `.card*`. Used by this product only. |
-| `PageHeader` | 4 | `dashboard` (1), `plan` (1), `commitments` (list, nothing set up yet, 2) | 3 products — not due | Added in feature 010, replaces `.cl-page-header`. Used by this product only. |
-| `Notice` | 5 | `dashboard` (first and last month, 2), `plan` (the same, 2), `month-content` (loading, offline, not loaded, 1) | 3 products — not due | Added in feature 010, replaces `.status-banner`. Used by this product only. |
+| `Name` | 8 | `ListRow` (1), `plan` (card titles, 1), `commitments` (section titles, 1), `transfers` (destination, line, source account, 3), `settings/accounts` (1), `settings/categories` (1) | 3 products — not due | Added in feature 007. A name on one line; below 1024 pixels, one that is cut off becomes a button that shows it completely. Used by this product only. |
+| `Icon` | 12 | app navigation (7 pages, name of the app), top bar (menu), `commitments` (new commitment), `MonthNav` (2) | 3 products — not due | Added in feature 010. 13 line drawings, always hidden from screen readers. Used by this product only. |
+| `Card` | 5 | summary of a month (1), `dashboard` (expenses, reserves, 2), `plan` (income, categories, 2) | 3 products — not due | Added in feature 010, replaces the classes `.card*`. Used by this product only. |
+| `PageHeader` | 3 | month header of `dashboard` and `plan` (1), `commitments` (list, nothing set up yet, 2) | 3 products — not due | Added in feature 010, replaces `.cl-page-header`. Used by this product only. |
+| `Notice` | 3 | month header of `dashboard` and `plan` (first and last month, 2), `month-content` (loading, offline, not loaded, 1) | 3 products — not due | Added in feature 010, replaces `.status-banner`. Used by this product only. |
+| `Summary` | 1 | summary of a month, on `dashboard` and `plan` (1) | 3 products — not due | Added in feature 010, replaces `.kpi-*`. What is left, a bar of the income, four amounts. Used by this product only. |
+| `ShareBar` | 2 | `Summary` (1), `dashboard` (categories, 1) | 3 products — not due | Added in feature 010, replaces `.progress-*`. Hidden from screen readers, because the amounts stand beside it. Used by this product only. |
+| `MonthNav` | 1 | month header of `dashboard` and `plan` (1) | 3 products — not due | Added in feature 010, replaces `.month-nav*`. `transfers` follows. Used by this product only. |
+| `ViewSwitch` | 1 | month header of `dashboard` and `plan` (1) | 3 products — not due | Added in feature 010, on the design system's `.seg`. Used by this product only. |
+| `ListRow` | 4 | `dashboard` (categories, reserves, 2), `plan` (income, lines of a category, 2) | 3 products — not due | Added in feature 010, replaces `.cat-row*`, `.pl-*` and `.line-end`. `commitments` and `transfers` follow. Used by this product only. |
 
-The look of the components added in feature 010 is in `packages/ui/src/styles/components.css`. Their
-classes start with `ui-`. The same file sets the ground of the page and the sizes of titles and text.
+The look of the components added in feature 010, and of `Name`, is in `packages/ui/src/styles/components.css`. Their
+classes start with `ui-`, except `.name*`. The same file sets the ground of the page and the sizes of titles and text.
 
 `Uses` counts the places in this app that render a component, not its existence
 in `packages/ui/src`. For promotion they count as one product. Nothing here is due
@@ -59,7 +64,7 @@ release provides the value, that one place changes.
 | 2 | Rule for `.field` and `.btn--secondary` | Both with the border of need 1. Check with every release |
 | 3 | `--app-text-muted` | Muted text with at least 4.5:1 |
 | 4 | `--app-card-shadow` | A soft shadow for cards |
-| 5 | `--app-chart-fill-opacity` | A second, lighter fill of the accent, only on areas without text. Used from the summary on |
+| 5 | `--app-chart-fill-opacity` | A second, lighter fill of the accent, only on areas without text. |
 | 6 | `--app-bar-rest` | A neutral fill for the rest of a bar |
 | 7 | Rule for `.field textarea` | Vertical inner spacing. Check with every release |
 
@@ -76,18 +81,13 @@ components). Recorded here for completeness.
 | `.app-*` | App shell: the navigation as a column with the name of the app, the pages, the user and signing out (`.app-sidebar*`), the content area, and below 1024 pixels the top bar with the menu button and the name of the page (`.app-topbar*`, features 007 and 010) | No — layout is product-specific |
 | `.skip-link` | "Zum Inhalt springen", only visible with the focus, at every width (features 007 and 010) | No — layout helper |
 | `.back-link` | Way back from a commitment to the list, below 1024 pixels (feature 007) | No — used on 2 pages of one product |
-| `.name*` | Look of the component `Name`, below 1024 pixels (feature 007) | With the component |
 | `.complete-name` | Complete long name above the form of an opened commitment, below 1024 pixels (feature 007) | No — used on 1 page |
-| `.line-end` | Percentage or mark and amount of a row, which move to the next line together on a phone (feature 007) | No — layout helper |
 | `.data-table*` | Look of the component `Table`. Below 1024 pixels distances and the width of names, on a phone stacked rows (feature 007) | With the component |
 | `.transfer-row` | A transfer: on a phone name and amount, source account, share (feature 007) | No — finance-specific |
 | `.amount-row*` | Amount history and single-month amounts of a commitment: on a phone the actions below date and amount (feature 007) | No — finance-specific |
-| `.month-nav*`, `.transfers-month` | Month ‹ › navigator. On a phone, both stay below the top bar while scrolling (feature 007) | No — specific to this planning product |
-| `.kpi-*` | Three-column KPI summary cards | Possibly — generic "stat card" pattern exists in many products. Flag at next design-system review. |
-| `.cat-row*` / `.progress-*` | Category rows with progress bar | No — finance-specific |
+| `.transfers-month` | Month of the transfers page. On a phone, it stays below the top bar while scrolling, like `MonthNav` (features 007 and 010) | No — replaced by `MonthNav` with the transfers page |
+| `.presentation-hint`, `.retrieved-pill` | Hint about smoothed amounts and load time, on overview and monthly plan (features 003 and 010) | No — layout helper |
 | `.cl-*` | Grouped commitment list. On a phone the whole entry is one link (feature 007) | No — finance-specific |
-| `.pl-*` | Monthly plan line rows | No — finance-specific |
-| `.dash-header` | Top row of the dashboard and the monthly plan | No — layout helper |
 
 ## Consumed from `@tfrc/product@1.2.5`
 
@@ -122,21 +122,18 @@ below). These places use the replacement `--app-text-muted` instead (need 3
 above). No design-system value is redefined. When a release provides a muted
 text of at least 4.5:1, the replacement and the `.row__s` rule can be removed.
 
-| Place in `apps/web/app/globals.css` | What it shows |
+| Place in `apps/web/app/globals.css`, if no other file is named | What it shows |
 |---|---|
 | `.app-sidebar__section-label`, `.app-sidebar__user` | Section label and name of the user in the navigation |
-| `.kpi-card__label` | Labels of the summary cards (dashboard, monthly plan) |
-| `.cat-row__pct` | Share of a category on the dashboard |
 | `.presentation-hint` | Hint about smoothed amounts (dashboard, monthly plan) |
 | `.retrieved-pill` | "Stand: …" load time (dashboard, monthly plan) |
 | `.cl-section__title` | Section titles of the commitment list |
 | `.cl-icon--expense` | Icon of an expense in the commitment list |
 | `.cl-sub` | Subtitle of a commitment |
 | `.cl-rhythm` | Rhythm of a commitment |
-| `.pl-section-header__title` | Section titles of the monthly plan |
-| `.pl-section-header__pct` | Share of a section in the monthly plan |
-| `.pl-row__smoothed` | "Smoothed" badge in the monthly plan |
 | `.row__s` (design system, rule in `@layer app`) | Row subtitle |
+| `.ui-summary__label`, `.ui-summary__amount dt` (`components.css`) | Names of the amounts in the summary |
+| `.ui-row-end__detail` (`components.css`) | Share of a category, "geglättet" beside an amount |
 
 Measured contrast, computed from the colour values of release 1.2.5:
 

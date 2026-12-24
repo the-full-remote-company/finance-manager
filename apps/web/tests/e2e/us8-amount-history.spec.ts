@@ -56,7 +56,7 @@ function newAmountField(page: Page): Locator {
 
 /** The dashboard row holding the month's total for one expense category. */
 function categoryRow(page: Page, category: string): Locator {
-  return page.locator(".cat-row").filter({ hasText: category });
+  return page.locator(".ui-list-row").filter({ hasText: category });
 }
 
 async function setup(page: Page, label: string): Promise<void> {

@@ -1,58 +1,20 @@
 "use client";
 
-import { Amount, Card, Name, Notice, PageHeader } from "@finance/ui";
+import { Amount, Card, ListRow, Name } from "@finance/ui";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
-import { formatBalance, isShortfall } from "../../../lib/format-balance.js";
+import { useCallback } from "react";
+import { toMoney, type DashboardMonth, type MoneyOut } from "../../../lib/dashboard-month.js";
 import { trpc } from "../../../lib/trpc/browser.js";
-import { monthBeside, useMonthFigures, type Horizon } from "../../../lib/use-month-figures.js";
+import { useMonthFigures } from "../../../lib/use-month-figures.js";
+import { usePlanningMonth, usePlanningView } from "../../../lib/use-planning-month.js";
 import { useRequireSession } from "../../../lib/use-require-session.js";
 import { MonthContent } from "../_components/month-content.js";
+import { MonthHeader } from "../_components/month-header.js";
+import { MonthSummary } from "../_components/month-summary.js";
 
-type Presentation = "cash" | "smoothed";
-type MoneyOut = { minor: string; currency: string };
+type Percent = DashboardMonth["expenseCategories"][number]["percentOfIncome"];
 
-interface PlanLine {
-  commitmentId: string;
-  name: string;
-  amount: MoneyOut;
-  isDue: boolean;
-}
-
-interface CategorySection {
-  categoryId: string;
-  name: string;
-  total: MoneyOut;
-  percentOfIncome: { numerator: string; denominator: string } | null;
-  lines: PlanLine[];
-}
-
-interface PlanMonth {
-  month: string;
-  presentation: Presentation;
-  currency: string;
-  income: {
-    total: MoneyOut;
-    lines: { commitmentId: string; name: string; categoryId: string; amount: MoneyOut }[];
-  };
-  expenseCategories: CategorySection[];
-  expenseTotal: MoneyOut;
-  reservesTotal: MoneyOut;
-  reserveCategories: CategorySection[];
-  combinedTotal: MoneyOut;
-  remaining: MoneyOut;
-  retrievedAt: string;
-}
-
-const PRESENTATION_KEY = "finance.dashboard.presentation";
-
-function formatMonthLong(month: string): string {
-  return new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric" }).format(
-    new Date(`${month}-01`),
-  );
-}
-
-function formatPct(p: { numerator: string; denominator: string } | null): string | null {
+function formatPct(p: Percent): string | null {
   if (!p) return null;
   const n = Number(p.numerator),
     d = Number(p.denominator);
@@ -74,230 +36,82 @@ export default function PlanPage() {
   const t = useTranslations("plan");
   const tDash = useTranslations("dashboard");
 
-  const [horizon, setHorizon] = useState<Horizon | null>(null);
-  const [month, setMonth] = useState<string | null>(null);
-  const [presentation, setPresentation] = useState<Presentation>("cash");
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem(PRESENTATION_KEY);
-    if (stored === "cash" || stored === "smoothed") setPresentation(stored);
-  }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    void trpc.dashboard.horizon.query().then((h) => {
-      setHorizon(h);
-      setMonth((cur) => cur ?? h.currentMonth);
-    });
-  }, [ready]);
+  const planning = usePlanningMonth(ready);
+  const [view, chooseView] = usePlanningView();
+  const { month, horizon } = planning;
 
   const load = useCallback(
-    (target: string): Promise<PlanMonth> =>
-      trpc.dashboard.month.query({ month: target, presentation }),
-    [presentation],
+    (target: string): Promise<DashboardMonth> =>
+      trpc.dashboard.month.query({ month: target, presentation: view }),
+    [view],
   );
-  const figures = useMonthFigures({ month, view: presentation, horizon, load });
-
-  function choosePresentation(p: Presentation) {
-    setPresentation(p);
-    window.localStorage.setItem(PRESENTATION_KEY, p);
-  }
-
-  function goToMonth(delta: number) {
-    if (!month || !horizon) return;
-    setMonth(monthBeside(month, delta, horizon) ?? month);
-  }
+  const figures = useMonthFigures({ month, view, horizon, load });
 
   if (!ready || !horizon || !month) return null;
 
-  const atFirst = month <= horizon.firstMonth;
-  const atLast = month >= horizon.lastMonth;
-
-  function PlanLines({ lines, direction }: { lines: PlanLine[]; direction: "income" | "expense" }) {
-    return (
-      <>
-        {lines.map((line) => (
-          <div className="pl-row" key={line.commitmentId}>
-            <Name text={line.name} className="pl-row__name" />
-            <span className="line-end md:contents">
-              {presentation === "smoothed" && !line.isDue ? (
-                <span className="pl-row__smoothed">{t("smoothedBadge")}</span>
-              ) : null}
-              <span className="pl-row__amount">
-                <Amount
-                  value={{ minor: BigInt(line.amount.minor), currency: line.amount.currency }}
-                  direction={direction}
-                  directionLabel={
-                    direction === "income" ? tDash("directionIncome") : tDash("directionExpense")
-                  }
-                />
-              </span>
-            </span>
-          </div>
-        ))}
-      </>
-    );
-  }
-
-  function CategoryCard({
-    section,
-    direction,
-  }: {
-    section: CategorySection;
-    direction: "income" | "expense";
-  }) {
-    const pct = formatPct(section.percentOfIncome);
-    return (
-      <Card flush>
-        <div className="pl-section-header">
-          <Name text={section.name} className="pl-section-header__title" />
-          <span className="line-end md:contents">
-            {pct ? <span className="pl-section-header__pct">{pct}</span> : null}
-            <span className="pl-section-header__total">
-              <Amount
-                value={{ minor: BigInt(section.total.minor), currency: section.total.currency }}
-                direction={direction}
-                directionLabel={
-                  direction === "income" ? tDash("directionIncome") : tDash("directionExpense")
-                }
-              />
-            </span>
-          </span>
-        </div>
-        <PlanLines lines={section.lines} direction={direction} />
-      </Card>
-    );
-  }
+  const amount = (value: MoneyOut, direction: "income" | "expense") => (
+    <Amount
+      value={toMoney(value)}
+      direction={direction}
+      directionLabel={direction === "income" ? tDash("directionIncome") : tDash("directionExpense")}
+    />
+  );
+  const cardTitle = (name: string) => <Name text={name} className="" />;
 
   return (
     <div>
-      <PageHeader title={t("title")} />
-
-      {/* ── Month navigator + presentation toggle ── */}
-      <div className="dash-header">
-        <nav className="month-nav" aria-label={tDash("monthNavLabel")} data-testid="month-nav">
-          <button
-            type="button"
-            className="month-nav__btn"
-            disabled={atFirst}
-            onClick={() => {
-              goToMonth(-1);
-            }}
-            aria-label={tDash("monthPrev")}
-          >
-            ‹
-          </button>
-          <span className="month-nav__label" data-testid="month-label">
-            {formatMonthLong(month)}
-          </span>
-          <button
-            type="button"
-            className="month-nav__btn"
-            disabled={atLast}
-            onClick={() => {
-              goToMonth(1);
-            }}
-            aria-label={tDash("monthNext")}
-          >
-            ›
-          </button>
-        </nav>
-
-        <div className="seg" role="group" aria-label={tDash("presentationLabel")}>
-          <button
-            type="button"
-            aria-pressed={presentation === "cash"}
-            onClick={() => {
-              choosePresentation("cash");
-            }}
-          >
-            {tDash("presentationCash")}
-          </button>
-          <button
-            type="button"
-            aria-pressed={presentation === "smoothed"}
-            onClick={() => {
-              choosePresentation("smoothed");
-            }}
-          >
-            {tDash("presentationSmoothed")}
-          </button>
-        </div>
-      </div>
-
-      {presentation === "smoothed" ? (
-        <p className="presentation-hint">{tDash("presentationSmoothedHint")}</p>
-      ) : null}
-      <Notice text={atFirst ? tDash("horizonBoundaryFirst") : null} />
-      <Notice text={atLast ? tDash("horizonBoundaryLast") : null} />
+      <MonthHeader
+        title={t("title")}
+        month={month}
+        planning={planning}
+        view={view}
+        onChooseView={chooseView}
+      />
 
       <MonthContent state={figures}>
         {(data) => (
           <>
-            {/* ── KPI summary ── */}
-            <div className="kpi-row">
-              <div className="kpi-card">
-                <div className="kpi-card__label">{tDash("incomeTitle")}</div>
-                <div className="kpi-card__value">
-                  {formatBalance(data.income.total.minor, data.currency)}
-                </div>
-              </div>
-              <div className="kpi-card">
-                <div className="kpi-card__label">{tDash("expensesTitle")}</div>
-                <div className="kpi-card__value">
-                  {formatBalance(data.combinedTotal.minor, data.currency)}
-                </div>
-              </div>
-              <div
-                className={`kpi-card ${isShortfall(data.remaining.minor) ? "kpi-card--negative" : "kpi-card--positive"}`}
-              >
-                <div className="kpi-card__label">
-                  {isShortfall(data.remaining.minor)
-                    ? tDash("remainingNegative")
-                    : tDash("remainingCardTitle")}
-                </div>
-                <div className="kpi-card__value">
-                  {formatBalance(data.remaining.minor, data.currency)}
-                </div>
-              </div>
-            </div>
+            <MonthSummary figures={data} />
 
             {/* ── Income — all lines ── */}
             {data.income.lines.length > 0 ? (
-              <Card flush>
-                <div className="pl-section-header">
-                  <Name text={t("incomeSection")} className="pl-section-header__title" />
-                  <span className="pl-section-header__total">
-                    <Amount
-                      value={{ minor: BigInt(data.income.total.minor), currency: data.currency }}
-                      direction="income"
-                      directionLabel={tDash("directionIncome")}
-                    />
-                  </span>
-                </div>
+              <Card
+                flush
+                title={cardTitle(t("incomeSection"))}
+                total={amount(data.income.total, "income")}
+              >
                 {data.income.lines.map((line) => (
-                  <div className="pl-row" key={line.commitmentId}>
-                    <Name text={line.name} className="pl-row__name" />
-                    <span className="pl-row__amount">
-                      <Amount
-                        value={{ minor: BigInt(line.amount.minor), currency: line.amount.currency }}
-                        direction="income"
-                        directionLabel={tDash("directionIncome")}
-                      />
-                    </span>
-                  </div>
+                  <ListRow
+                    key={line.commitmentId}
+                    name={line.name}
+                    amount={amount(line.amount, "income")}
+                  />
                 ))}
               </Card>
             ) : null}
 
-            {/* ── Expense categories — fully expanded ── */}
-            {data.expenseCategories.map((sec) => (
-              <CategoryCard key={sec.categoryId} section={sec} direction="expense" />
-            ))}
-
-            {/* ── Reserves ── */}
-            {data.reserveCategories.map((sec) => (
-              <CategoryCard key={sec.categoryId} section={sec} direction="expense" />
+            {/* ── Expenses, then reserves: one card per category, every line ── */}
+            {[
+              ...data.expenseCategories.map((category) => ({ category, group: "expense" })),
+              ...data.reserveCategories.map((category) => ({ category, group: "reserve" })),
+            ].map(({ category, group }) => (
+              <Card
+                // A category can hold both, and then has a card for each.
+                key={`${group}-${category.categoryId}`}
+                flush
+                title={cardTitle(category.name)}
+                detail={formatPct(category.percentOfIncome)}
+                total={amount(category.total, "expense")}
+              >
+                {category.lines.map((line) => (
+                  <ListRow
+                    key={line.commitmentId}
+                    name={line.name}
+                    detail={view === "smoothed" && !line.isDue ? t("smoothedBadge") : null}
+                    amount={amount(line.amount, "expense")}
+                  />
+                ))}
+              </Card>
             ))}
 
             {/* ── Retrieved-at ── */}

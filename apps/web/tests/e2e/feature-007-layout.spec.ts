@@ -27,7 +27,12 @@ const PAGES: LayoutPage[] = [
   { name: "dashboard", path: "/dashboard", ready: "[data-testid='retrieved-at']" },
   { name: "monthly plan", path: "/plan", ready: "[data-testid='retrieved-at']" },
   // Only here, a mark stands between name and amount.
-  { name: "monthly plan, smoothed", path: "/plan", ready: ".pl-row__smoothed", view: "smoothed" },
+  {
+    name: "monthly plan, smoothed",
+    path: "/plan",
+    ready: ".ui-list-row .ui-row-end__detail",
+    view: "smoothed",
+  },
   { name: "commitments", path: "/commitments", ready: ".cl-row" },
   { name: "new commitment", path: "/commitments/new", ready: "#commitment-category option" },
   {

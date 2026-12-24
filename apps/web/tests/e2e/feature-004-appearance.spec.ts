@@ -73,7 +73,7 @@ test.describe("Feature 004: typefaces and hidden labels", () => {
     await signInWith(page, workspace);
     await page.goto("/dashboard");
 
-    const total = page.locator(".cat-row--total .cat-row__amount");
+    const total = page.locator(".ui-card__total");
     const label = total.locator(".amt > span", { hasText: "Ausgabe" });
     await expect(label).toHaveText("Ausgabe");
 

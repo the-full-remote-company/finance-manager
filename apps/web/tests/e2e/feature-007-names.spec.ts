@@ -53,7 +53,7 @@ async function openPlan(page: Page): Promise<void> {
 }
 
 const inPlan = (page: Page, name: string) =>
-  page.locator(".pl-row__name").filter({ hasText: name });
+  page.locator(".ui-list-row__name").filter({ hasText: name });
 const buttonFor = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 /** All of the text can be seen: nothing cuts it off, on whichever line. */
@@ -162,8 +162,8 @@ test("Feature 007: on a computer a name is never a button", async ({ page }) => 
 test("Feature 007: names of categories and sections open too", async ({ page }) => {
   await setWidth(page, 320);
   for (const [path, place] of [
-    ["/dashboard", ".cat-row__name"],
-    ["/plan", ".pl-section-header__title"],
+    ["/dashboard", ".ui-list-row__name"],
+    ["/plan", ".ui-card__header .name"],
     ["/commitments", ".cl-section__title"],
   ] as const) {
     await page.goto(path);

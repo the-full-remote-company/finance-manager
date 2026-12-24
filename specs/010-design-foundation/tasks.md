@@ -95,22 +95,22 @@ description: "Task list for 010-design-foundation"
 
 ### Tests
 
-- [ ] T015 [US1] Create branch `010-overview-plan` from `main` and run `specs/010-design-foundation/screens` as `before`
-- [ ] T016 [US1] _(test first)_ Add to `packages/core/tests/dashboard/aggregate.test.ts`: categories, their lines and the income by amount, then by German name ("Äpfel" before "Birnen"), then by id, whatever the order of the input; no amount changes (FR-012)
-- [ ] T017 [P] [US1] Write `packages/ui/tests/summary.test.tsx`, `share-bar.test.tsx`, `month-nav.test.tsx`, `view-switch.test.tsx` and `list-row.test.tsx`. For the bar: surplus, exactly zero, shortfall, income of zero, nothing at all, a very small share, the largest possible amount. It never exceeds 100 % (R6)
-- [ ] T018 [P] [US1] _(test first)_ Write `apps/web/tests/unit/format-month.test.ts`: "2026-12" gives "Dezember 2026", also with the time zone `America/New_York` (R10)
-- [ ] T019 [US1] _(test first)_ Write `apps/web/tests/e2e/feature-010-overview.spec.ts` for both pages: available amount is the largest text; income, expenses, reserves and rest with their amounts; "Ausgaben" is the same amount in the summary and in the card below (FR-010); shortfall in words and with a minus (FR-011); the same order after reloading; checks of quickstart step 3
+- [x] T015 [US1] Create branch `010-overview-plan` from `main` and run `specs/010-design-foundation/screens` as `before`
+- [x] T016 [US1] _(test first)_ Add to `packages/core/tests/dashboard/aggregate.test.ts`: categories, their lines and the income by amount, then by German name ("Äpfel" before "Birnen"), then by id, whatever the order of the input; no amount changes (FR-012)
+- [x] T017 [P] [US1] Write `packages/ui/tests/summary.test.tsx`, `share-bar.test.tsx`, `month-nav.test.tsx`, `view-switch.test.tsx` and `list-row.test.tsx`. For the bar: surplus, exactly zero, shortfall, income of zero, nothing at all, a very small share, the largest possible amount. It never exceeds 100 % (R6)
+- [x] T018 [P] [US1] _(test first)_ Write `apps/web/tests/unit/format-month.test.ts`: "2026-12" gives "Dezember 2026", also with the time zone `America/New_York` (R10)
+- [x] T019 [US1] _(test first)_ Write `apps/web/tests/e2e/feature-010-overview.spec.ts` for both pages: available amount is the largest text; income, expenses, reserves and rest with their amounts; "Ausgaben" is the same amount in the summary and in the card below (FR-010); shortfall in words and with a minus (FR-011); the same order after reloading; checks of quickstart step 3
 
 ### Implementation
 
-- [ ] T020 [US1] Sort in `packages/core/src/dashboard/aggregate.ts` until T016 passes (R8)
-- [ ] T021 [P] [US1] Create `Summary.tsx`, `ShareBar.tsx`, `MonthNav.tsx`, `ViewSwitch.tsx` and `ListRow.tsx` in `packages/ui/src/`, with styles in `packages/ui/src/styles/components.css`. The structure for phones is that of feature 007 (`specs/007-phone-layout/contracts/layout.md`)
-- [ ] T022 [P] [US1] Create `apps/web/lib/format-month.ts` until T018 passes, and `apps/web/lib/use-planning-month.ts` for horizon, month and stored view. The key `finance.dashboard.presentation` stays
-- [ ] T023 [US1] Build `apps/web/app/(app)/dashboard/page.tsx` from the components
-- [ ] T024 [US1] Build `apps/web/app/(app)/plan/page.tsx` from the components. Its title is now visible on a computer. A summary label is no heading: `us5-reserves.spec.ts` expects no heading "Rücklagen" when there are none
-- [ ] T025 [US1] Remove the styles that nothing uses any more from `apps/web/app/globals.css`, and move those of `Name` to `packages/ui/src/styles/components.css`
-- [ ] T026 [US1] Adapt `support/layout.ts`, `e2e/feature-004-appearance`, `feature-005-amount-entry`, `feature-005-edit-amount`, `feature-006-direction`, `feature-006-selected-month`, `feature-007-layout`, `feature-007-months`, `feature-007-names`, `feature-003-plan` and `us8-amount-history` in `apps/web/tests/`, where they look for the old classes. "Ausgaben 900,00 €" in `feature-006-direction` becomes two amounts that add up to it
-- [ ] T027 [US1] Compare the amounts with `before` (SC-004). The only difference allowed: expenses with reserves appear as two amounts. Then close the pull request as described under "Done". The owner reviews `aggregate.ts` in person
+- [x] T020 [US1] Sort in `packages/core/src/dashboard/aggregate.ts` until T016 passes (R8)
+- [x] T021 [P] [US1] Create `Summary.tsx`, `ShareBar.tsx`, `MonthNav.tsx`, `ViewSwitch.tsx` and `ListRow.tsx` in `packages/ui/src/`, with styles in `packages/ui/src/styles/components.css`. The structure for phones is that of feature 007 (`specs/007-phone-layout/contracts/layout.md`)
+- [x] T022 [P] [US1] Create `apps/web/lib/format-month.ts` until T018 passes, and `apps/web/lib/use-planning-month.ts` for horizon, month and stored view. The key `finance.dashboard.presentation` stays
+- [x] T023 [US1] Build `apps/web/app/(app)/dashboard/page.tsx` from the components
+- [x] T024 [US1] Build `apps/web/app/(app)/plan/page.tsx` from the components. Its title is now visible on a computer. A summary label is no heading: `us5-reserves.spec.ts` expects no heading "Rücklagen" when there are none
+- [x] T025 [US1] Remove the styles that nothing uses any more from `apps/web/app/globals.css`, and move those of `Name` to `packages/ui/src/styles/components.css`
+- [x] T026 [US1] Adapt `support/layout.ts`, `e2e/feature-004-appearance`, `feature-005-amount-entry`, `feature-005-edit-amount`, `feature-006-direction`, `feature-006-selected-month`, `feature-007-layout`, `feature-007-months`, `feature-007-names`, `feature-003-plan` and `us8-amount-history` in `apps/web/tests/`, where they look for the old classes. "Ausgaben 900,00 €" in `feature-006-direction` becomes two amounts that add up to it
+- [x] T027 [US1] Compare the amounts with `before` (SC-004). The only difference allowed: expenses with reserves appear as two amounts. Then close the pull request as described under "Done". The owner reviews `aggregate.ts` in person
 
 **Checkpoint**: The main pages have the new look.
 

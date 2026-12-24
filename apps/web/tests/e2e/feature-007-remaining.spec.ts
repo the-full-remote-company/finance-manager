@@ -588,7 +588,7 @@ const ALL_PAGES = [
 const ALLOWED_WHEN_ENLARGED = [
   /^complete name:/,
   /^width: p\.app-topbar__title /,
-  /^one line: span\.month-nav__label /,
+  /^one line: span\.ui-month-nav__label /,
   /^one line: h2(#overrides-heading)? "/,
   /^width: the content of input/,
   /^width: ".*" does not fit into the list /,

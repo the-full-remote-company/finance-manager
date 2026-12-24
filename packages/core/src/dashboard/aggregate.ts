@@ -18,6 +18,10 @@
  * presentation, since it has no period to spread across. For a `monthly`
  * commitment the two presentations are mathematically identical (period 1),
  * which is why this distinction was invisible throughout User Story 3.
+ *
+ * Order (feature 010, FR-012): categories, their lines and the income come by
+ * amount, largest first, then by German name, then by id. The order of the
+ * input never shows, so the same data always gives the same page.
  */
 import { amountInForce } from "../commitment/schedule.js";
 import { addMoney, money, subtractMoney, sumMoney, type Money } from "../money/money.js";
@@ -105,6 +109,35 @@ export interface DashboardMonth {
   readonly remaining: Money;
 }
 
+const GERMAN = new Intl.Collator("de");
+
+/** By amount, largest first, then by German name, then by id (FR-012 of feature 010). */
+function byAmountNameId<T>(
+  key: (item: T) => { readonly amount: Money; readonly name: string; readonly id: string },
+): (a: T, b: T) => number {
+  return (left, right) => {
+    const a = key(left);
+    const b = key(right);
+    if (a.amount.minor !== b.amount.minor) return a.amount.minor > b.amount.minor ? -1 : 1;
+    const byName = GERMAN.compare(a.name, b.name);
+    if (byName !== 0) return byName;
+    if (a.id === b.id) return 0;
+    return a.id < b.id ? -1 : 1;
+  };
+}
+
+const lineOrder = byAmountNameId((line: IncomeLine | ExpenseLine) => ({
+  amount: line.amount,
+  name: line.name,
+  id: line.commitmentId,
+}));
+
+const categoryOrder = byAmountNameId((category: CategoryTotal) => ({
+  amount: category.total,
+  name: category.name,
+  id: category.categoryId,
+}));
+
 /** The amount in force for one commitment at `month`: an override wins, else the latest amount at or before it. */
 function resolveAmount(
   commitmentId: string,
@@ -162,10 +195,10 @@ function groupByCategory(
       name: bucket.name,
       total,
       percentOfIncome: percentOfIncome(total.minor, incomeTotalMinor),
-      lines: bucket.lines,
+      lines: bucket.lines.sort(lineOrder),
     });
   }
-  return result;
+  return result.sort(categoryOrder);
 }
 
 /**
@@ -253,7 +286,7 @@ export function aggregateMonth(input: AggregateInput): DashboardMonth {
       incomeLines.map((line) => line.amount),
       currency,
     ),
-    lines: incomeLines,
+    lines: incomeLines.sort(lineOrder),
   };
 
   const expenseCategories = groupByCategory(commitments, expenseResolved, income.total.minor);

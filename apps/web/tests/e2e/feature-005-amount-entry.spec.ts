@@ -220,14 +220,14 @@ test.describe("Feature 005: entering an amount", () => {
     await expect(listedAmount(page, "Miete")).toHaveText("Ausgabe -3.000,00 €");
 
     await page.goto("/dashboard");
-    await expect(page.locator(".cat-row").filter({ hasText: "Wohnen" }).locator(".amt")).toHaveText(
-      "Ausgabe -3.000,00 €",
-    );
+    await expect(
+      page.locator(".ui-list-row").filter({ hasText: "Wohnen" }).locator(".amt"),
+    ).toHaveText("Ausgabe -3.000,00 €");
 
     await page.goto("/plan");
-    await expect(page.locator(".pl-row").filter({ hasText: "Miete" }).locator(".amt")).toHaveText(
-      "Ausgabe -3.000,00 €",
-    );
+    await expect(
+      page.locator(".ui-list-row").filter({ hasText: "Miete" }).locator(".amt"),
+    ).toHaveText("Ausgabe -3.000,00 €");
   });
 
   test("the cursor stays where the person is typing", async ({ page }) => {
