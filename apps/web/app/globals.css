@@ -264,173 +264,126 @@
   }
 
   /* =========================================================================
-   Commitment list — grouped by category, Finanzfluss-inspired
+   Commitments and transfers — what stands around the shared components
    ========================================================================= */
 
-  /* One card per category group */
-  .cl-section {
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    margin-bottom: var(--space-3);
-  }
-
-  .cl-section__header {
+  .setup-links {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-2) var(--space-5);
-    background: var(--color-surface-sunken);
-    border-bottom: 1px solid var(--color-border-subtle);
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
   }
 
-  .cl-section__title {
-    font-size: var(--step-sm);
-    font-weight: 700;
-    color: var(--app-text-muted);
-  }
-
-  .cl-section__total {
-    font-size: var(--step-sm);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Row grid: icon | name block | rhythm | amount | action */
-  .cl-row {
-    display: grid;
-    grid-template-columns: 2.25rem 1fr 5.5rem 8.5rem 5.5rem;
-    align-items: center;
-    gap: 0.875rem;
-    padding: var(--space-3) var(--space-5);
-    border-bottom: 1px solid var(--color-border-subtle);
-    transition: background var(--duration-fast);
-  }
-
-  .cl-row:last-child {
-    border-bottom: none;
-  }
-
-  .cl-row:hover {
-    background: var(--color-surface-sunken);
-  }
-
-  /* Category initial icon */
-  .cl-icon {
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-display);
-    font-size: 0.875rem;
-    font-weight: 800;
-    flex-shrink: 0;
-    user-select: none;
-  }
-
-  .cl-icon--income {
-    background: var(--color-gain-tint);
-    color: var(--color-gain);
-  }
-
-  .cl-icon--expense {
-    background: var(--color-surface-sunken);
-    color: var(--app-text-muted);
-  }
-
-  /* Name + subtitle */
-  .cl-name-block {
-    min-width: 0;
-  }
-
-  .cl-name {
-    font-size: var(--step-body);
-    font-weight: 600;
-    color: var(--color-text-primary);
+  .commitment-accounts {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .commitment-deadline {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
-  }
-
-  .cl-sub {
-    font-size: var(--step-sm);
-    color: var(--app-text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    margin-top: 0.1rem;
-  }
-
-  /* Notice deadline and description: complete, so they wrap, also within a very
-   long word, and keep the line breaks that were typed. */
-  .cl-detail {
-    font-size: var(--step-sm);
-    color: var(--app-text-muted);
-    overflow-wrap: anywhere;
-    white-space: pre-line;
+    gap: 0 var(--space-2);
     margin-top: var(--space-1);
   }
 
-  /* Rhythm */
-  .cl-rhythm {
-    font-size: var(--step-sm);
-    font-weight: 600;
-    color: var(--app-text-muted);
-    text-align: right;
-    white-space: nowrap;
+  /* Red like what is urgent, and in words. */
+  .commitment-deadline > .pill {
+    background: var(--color-danger-bg);
+    color: var(--color-danger-fg);
   }
 
-  /* Amount */
-  .cl-amount {
-    text-align: right;
+  /* Complete, so it wraps, also within a very long word, and keeps the line
+   breaks that were typed. */
+  .commitment-description {
+    margin-top: var(--space-1);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
   }
 
-  /* Edit action */
-  .cl-action {
+  /* The source account, and beside it the share */
+  .transfer-details {
     display: flex;
-    justify-content: flex-end;
-  }
-
-  .cl-edit-btn {
-    display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    height: var(--touch-min);
-    padding: 0 0.625rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--color-text-secondary);
-    font-family: inherit;
-    font-size: var(--step-sm);
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition:
-      background var(--duration-fast),
-      color var(--duration-fast);
+    gap: var(--space-1) var(--space-2);
   }
 
-  .cl-edit-btn:hover {
-    background: var(--color-surface-raised);
-    color: var(--color-accent);
-    border-color: var(--color-accent);
+  .transfer-details__source {
+    display: flex;
+    gap: var(--space-1);
+    min-width: 0;
+    max-width: 100%;
   }
 
-  /* =========================================================================
-   Design system row subtitle — darker than the design system because of
-   contrast (feature 004, PROMOTE.md). No design-system value is redefined.
-   ========================================================================= */
+  .transfer-details__source > .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 
-  .row__s {
-    color: var(--app-text-muted);
-    font-size: var(--step-sm);
+  /* An opened commitment: its amounts below the form, on a computer beside it */
+  .commitment-edit,
+  .commitment-edit__amounts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .form-submit {
+    margin-top: var(--space-5);
+  }
+
+  .form-error {
+    margin-top: var(--space-4);
+  }
+
+  .ui-card .form-error {
+    margin: 0 0 var(--space-4);
+  }
+
+  .amount-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-right: calc(-1 * var(--space-3));
+  }
+
+  .amount-actions > .btn {
+    padding-inline: var(--space-3);
+  }
+
+  /* Date or month, and beside it the amount if "September 2026" and an amount
+   fit. The button takes a line of its own. */
+  .amount-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .amount-form > .field {
+    flex: 1 1 10.5rem;
+    min-width: 0;
+  }
+
+  .amount-form > .field:has(.num) {
+    flex-basis: 7rem;
+  }
+
+  /* As wide as the line, so that no field moves beside the button. */
+  .amount-form__actions {
+    flex-basis: 100%;
+  }
+
+  @media (width >= 64rem) {
+    .commitment-edit {
+      grid-template-columns: minmax(0, 1.7fr) minmax(17.5rem, 1fr);
+    }
   }
 
   /* =========================================================================
@@ -556,6 +509,7 @@
       align-items: center;
       gap: var(--space-2);
       min-height: var(--touch-min);
+      margin-bottom: var(--space-2);
       padding-right: var(--space-3);
       color: var(--color-accent);
       font-size: var(--step-body);
@@ -563,62 +517,10 @@
       text-decoration: none;
     }
 
-    /* Commitment entry: the mark beside the deadline, so it takes no room from
-     the name (FR-005, FR-019). The parts of the name lie in the same grid. */
-    .cl-name-block {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      column-gap: var(--space-2);
-      align-items: center;
-    }
-
-    .cl-name {
-      display: contents;
-      overflow: visible;
-    }
-
-    .cl-name > span:first-child {
-      grid-row: 1;
-      grid-column: 1 / -1;
-      min-width: 0;
-    }
-
-    .cl-name .pill {
-      grid-row: 3;
-      grid-column: 2;
-      justify-self: start;
-      margin-top: var(--space-1);
-      white-space: nowrap;
-    }
-
     /* Each account on one line: the source, below it the destination. Two names
      of 30 letters do not fit beside each other. */
-    .cl-sub {
-      grid-row: 2;
-      grid-column: 1 / -1;
-      min-width: 0;
+    .commitment-accounts {
       white-space: pre;
-    }
-
-    .cl-detail {
-      grid-row: 4;
-      grid-column: 1 / -1;
-    }
-
-    .cl-deadline {
-      grid-row: 3;
-      grid-column: 1;
-    }
-
-    /* Transfer: the source account on one line, beside its label */
-    .transfer-row .row__s {
-      display: flex;
-      align-items: baseline;
-      gap: var(--space-1);
-    }
-
-    .transfer-row .row__s > .name {
-      min-width: 0;
     }
 
     /* Accounts and categories: columns and rows keep a distance, and so does
@@ -666,172 +568,25 @@
     }
 
     /* Month: across the full width, one arrow at each end */
-    .ui-month-nav,
-    .transfers-month {
-      display: flex;
-      align-items: center;
+    .ui-month-nav {
       margin: 0 calc(-1 * var(--space-4));
       padding: var(--space-1) var(--space-4);
       background: var(--color-surface);
     }
 
-    .transfers-month > span {
-      flex: 1;
-      min-width: 0;
-      text-align: center;
+    /* Without a choice of view below it, the month keeps the distance itself. */
+    .ui-month-nav:last-child {
+      margin-bottom: var(--space-3);
     }
 
-    /* Section titles of the commitment list: the name keeps its length. What does
-     not fit beside it moves to the next line, on the right (research R6). */
-    .cl-section__header {
-      flex-wrap: wrap;
-      gap: 0 var(--space-3);
-      padding-inline: var(--space-4);
+    /* The share of a transfer below its account */
+    .transfer-details {
+      flex-direction: column;
+      align-items: flex-start;
     }
 
-    .cl-section__title {
-      flex: 0 1 auto;
-      max-width: 100%;
-    }
-
-    .cl-section__total {
-      min-width: 0;
-      margin-left: auto;
-    }
-
-    /* Commitment entry: name / rhythm and amount / accounts / deadline and mark
-     / description, all in one grid (research R7) */
-    .cl-row {
-      position: relative;
-      grid-template-columns: auto 1fr;
-      gap: 0 var(--space-2);
-      padding: var(--space-3) var(--space-8) var(--space-3) var(--space-4);
-    }
-
-    .cl-name-block,
-    .cl-action {
-      display: contents;
-    }
-
-    .cl-icon {
-      display: none;
-    }
-
-    .cl-rhythm,
-    .cl-amount {
-      grid-row: 2;
-      grid-column: 1 / -1;
-    }
-
-    .cl-rhythm {
-      justify-self: start;
-    }
-
-    .cl-amount {
-      justify-self: end;
-    }
-
-    .cl-sub {
-      grid-row: 3;
-    }
-
-    .cl-name .pill,
-    .cl-deadline {
-      grid-row: 4;
-    }
-
-    .cl-detail:not(.cl-deadline) {
-      grid-row: 5;
-    }
-
-    /* The link lies over the whole entry, so a tap anywhere opens it (research R8). */
-    .cl-edit-btn {
-      position: absolute;
-      inset: 0;
-      justify-content: flex-end;
-      height: auto;
-      padding: 0 var(--space-3);
-      border: 0;
-      border-radius: 0;
-      font-size: var(--step-lg);
-    }
-
-    .cl-edit-btn:hover {
-      background: transparent;
-    }
-
-    /* For screen readers: "Miete Bearbeiten". One target per entry, named after
-     the commitment and not after all its text (FR-020). */
-    .cl-edit-btn::before {
-      content: attr(data-name) " ";
-    }
-
-    .cl-edit-btn::before,
-    .cl-edit-btn__text {
-      position: absolute;
-      left: 0;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    .cl-edit-btn:focus-visible {
-      outline-offset: -2px;
-    }
-
-    /* Transfer: name and amount / source account / share. If name and amount do
-     not fit beside each other, the amount takes the next line, on the right. */
-    .transfer-row {
-      flex-wrap: wrap;
-      gap: 0 var(--space-3);
-    }
-
-    .transfer-row .row__main {
-      display: contents;
-    }
-
-    .transfer-row .row__t {
-      flex: 0 1 auto;
-      max-width: 100%;
-    }
-
-    .transfer-row > .amt {
-      order: 1;
-      margin-left: auto;
-    }
-
-    .transfer-row .row__s {
-      order: 2;
-      flex-basis: 100%;
-      min-width: 0;
-    }
-
-    .transfer-row .pill {
-      order: 3;
-      margin-top: var(--space-1);
-    }
-
-    /* Amounts of a commitment: date and amount, below them the actions */
-    .amount-row {
-      flex-wrap: wrap;
-      gap: 0 var(--space-3);
-    }
-
-    .amount-row .row__main {
-      flex: 1 0 auto;
-    }
-
-    .amount-row > .amt {
-      margin-left: auto;
-    }
-
-    .amount-row__actions {
-      display: flex;
-      flex-wrap: wrap;
-      flex-basis: 100%;
-      gap: var(--space-2);
+    .form-submit {
+      width: 100%;
     }
 
     /* Accounts and categories: name / note or direction / actions. The titles
@@ -888,13 +643,23 @@
       padding-inline: var(--space-2);
     }
 
-    /* Commitment entry: the amount below the rhythm, on the right as before */
-    .cl-rhythm {
-      align-self: start;
+    /* A complete date fits into its field, and the longest word into its button. */
+    .field :is(input, select, textarea),
+    .btn {
+      padding-inline: var(--space-1);
     }
 
-    .cl-amount {
-      margin-top: calc(1.5 * var(--step-sm));
+    .btn {
+      flex-wrap: wrap;
+    }
+
+    .amount-actions {
+      margin-right: 0;
+    }
+
+    .back-link {
+      gap: 0;
+      padding-right: 0;
     }
 
     :is(h1, h2, h3) {
@@ -906,13 +671,12 @@
   /* The month stays below the top bar, unless the screen is so low that both
    would cover too much of the page, as at 400 % zoom (FR-012). */
   @media (width < 48rem) and (height >= 30rem) {
-    .ui-month-nav,
-    .transfers-month {
+    .ui-month-nav {
       position: sticky;
       top: 3.5rem;
     }
 
-    :root:has(.ui-month-nav, .transfers-month) {
+    :root:has(.ui-month-nav) {
       scroll-padding-top: calc(3.5rem + var(--touch-min) + 2 * var(--space-1) + var(--space-3));
     }
   }

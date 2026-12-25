@@ -84,12 +84,12 @@ test("Feature 007: a new commitment waits for its accounts and categories", asyn
   expect((await answer).status()).toBe(200);
   await page.waitForURL("**/commitments");
   // The text only: at a phone's width the list shows names from pull request 2 on.
-  const section = page.locator(".cl-section").filter({
-    has: page.locator(".cl-section__title", { hasText: "Wohnen" }),
+  const section = page.locator(".ui-card").filter({
+    has: page.locator(".ui-card__header", { hasText: "Wohnen" }),
   });
-  await expect(section.locator(".cl-row")).toHaveCount(1);
-  await expect(section.locator(".cl-row")).toContainText("Miete");
-  await expect(section.locator(".cl-row")).toContainText("Girokonto");
+  await expect(section.locator(".ui-list-row")).toHaveCount(1);
+  await expect(section.locator(".ui-list-row")).toContainText("Miete");
+  await expect(section.locator(".ui-list-row")).toContainText("Girokonto");
   expect(sent).toHaveLength(1);
 });
 

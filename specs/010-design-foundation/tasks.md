@@ -159,19 +159,19 @@ description: "Task list for 010-design-foundation"
 
 ### Tests
 
-- [ ] T039 [US2] Create branch `010-commitments-transfers` from `main` and run `specs/010-design-foundation/screens` as `before`
-- [ ] T040 [P] [US2] Write `packages/ui/tests/field-group.test.tsx`: group with a name, heading level, fields in the order given
-- [ ] T041 [US2] _(test first)_ Write `apps/web/tests/e2e/feature-010-commitments.spec.ts`: no letter icon (FR-005); the three groups on the new and the opened commitment, with the fields of R11 in the same order for eye and keyboard; amount history and single-month amounts beside the form at 1280 pixels and below it at 768 and 390 (FR-015); removing actions differ by more than colour (FR-017); transfers with "Dezember 2026" and the arrows of the other pages (FR-014); checks of quickstart step 3
+- [x] T039 [US2] Create branch `010-commitments-transfers` from `main` and run `specs/010-design-foundation/screens` as `before`
+- [x] T040 [P] [US2] Write `packages/ui/tests/field-group.test.tsx`: group with a name, heading level, fields in the order given
+- [x] T041 [US2] _(test first)_ Write `apps/web/tests/e2e/feature-010-commitments.spec.ts`: no letter icon (FR-005); the three groups on the new and the opened commitment, with the fields of R11 in the same order for eye and keyboard; amount history and single-month amounts beside the form at 1280 pixels and below it at 768 and 390 (FR-015); removing actions differ by more than colour (FR-017); transfers with "Dezember 2026" and the arrows of the other pages (FR-014); checks of quickstart step 3
 
 ### Implementation
 
-- [ ] T042 [US2] Create `packages/ui/src/FieldGroup.tsx` with its styles and export it. Adapt the look of `Select`, `DatePicker` and `AmountField` only through styles
-- [ ] T043 [P] [US2] Build `apps/web/app/(app)/commitments/page.tsx` from `PageHeader`, `Card` and `ListRow`. On a phone the whole entry stays one link with the name of the commitment (feature 007, FR-020). The order of the list stays
-- [ ] T044 [US2] Group the fields in `apps/web/app/(app)/commitments/new/page.tsx`. Waiting for accounts and categories (feature 007, FR-032) stays as it is
-- [ ] T045 [US2] Do the same in `apps/web/app/(app)/commitments/[id]/page.tsx`, and place the two panels beside the form from 1024 pixels on. Each keeps its own form. Months of single amounts in words
-- [ ] T046 [P] [US2] Build `apps/web/app/(app)/transfers/page.tsx` from `PageHeader`, `MonthNav`, `Card` and `ListRow`, with `use-planning-month.ts` without the view
-- [ ] T047 [US2] Adapt `support/amount-entry.ts`, `support/layout.ts`, `e2e/feature-005-amount-entry`, `feature-005-edit-amount`, `feature-006-commitment-list`, `feature-007-commitments`, `feature-007-layout`, `feature-007-months`, `feature-007-names`, `feature-007-new-commitment`, `feature-007-remaining` and `us2-capture` in `apps/web/tests/`, where they look for the old classes, the letter icon or the old month
-- [ ] T048 [US2] Remove styles that nothing uses any more from `apps/web/app/globals.css`, compare the amounts with `before`, and close the pull request as described under "Done"
+- [x] T042 [US2] Create `packages/ui/src/FieldGroup.tsx` with its styles and export it. Adapt the look of `Select`, `DatePicker` and `AmountField` only through styles
+- [x] T043 [P] [US2] Build `apps/web/app/(app)/commitments/page.tsx` from `PageHeader`, `Card` and `ListRow`. On a phone the whole entry stays one link with the name of the commitment (feature 007, FR-020). The order of the list stays
+- [x] T044 [US2] Group the fields in `apps/web/app/(app)/commitments/new/page.tsx`. Waiting for accounts and categories (feature 007, FR-032) stays as it is
+- [x] T045 [US2] Do the same in `apps/web/app/(app)/commitments/[id]/page.tsx`, and place the two panels beside the form from 1024 pixels on. Each keeps its own form. Months of single amounts in words
+- [x] T046 [P] [US2] Build `apps/web/app/(app)/transfers/page.tsx` from `PageHeader`, `MonthNav`, `Card` and `ListRow`, with `use-planning-month.ts` without the view
+- [x] T047 [US2] Adapt `support/amount-entry.ts`, `support/layout.ts`, `e2e/feature-005-amount-entry`, `feature-005-edit-amount`, `feature-006-commitment-list`, `feature-007-commitments`, `feature-007-layout`, `feature-007-months`, `feature-007-names`, `feature-007-new-commitment`, `feature-007-remaining` and `us2-capture` in `apps/web/tests/`, where they look for the old classes, the letter icon or the old month
+- [x] T048 [US2] Remove styles that nothing uses any more from `apps/web/app/globals.css`, compare the amounts with `before`, and close the pull request as described under "Done"
 
 **Checkpoint**: Only settings and sign in still look as before.
 

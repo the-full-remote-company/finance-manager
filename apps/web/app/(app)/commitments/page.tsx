@@ -1,6 +1,6 @@
 "use client";
 
-import { Amount, Icon, Name, PageHeader } from "@finance/ui";
+import { Amount, Card, Icon, ListRow, Name, PageHeader } from "@finance/ui";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -77,15 +77,17 @@ export default function CommitmentsPage() {
     return (
       <div>
         <PageHeader title={t("title")} />
-        <p>{t("needsSetupFirst")}</p>
-        <p>
-          <Link href="/settings/accounts" className="btn btn--secondary">
-            {t("goToAccounts")}
-          </Link>{" "}
-          <Link href="/settings/categories" className="btn btn--secondary">
-            {t("goToCategories")}
-          </Link>
-        </p>
+        <Card>
+          <p>{t("needsSetupFirst")}</p>
+          <div className="setup-links">
+            <Link href="/settings/accounts" className="btn btn--secondary">
+              {t("goToAccounts")}
+            </Link>
+            <Link href="/settings/categories" className="btn btn--secondary">
+              {t("goToCategories")}
+            </Link>
+          </div>
+        </Card>
       </div>
     );
   }
@@ -105,96 +107,67 @@ export default function CommitmentsPage() {
     byCategory.get(c.categoryName)?.push(c);
   }
 
+  const amount = (value: CommitmentRow["currentAmount"], direction: CommitmentRow["direction"]) => (
+    <Amount
+      value={{ minor: BigInt(value.minor), currency: value.currency }}
+      direction={direction}
+      directionLabel={direction === "income" ? t("directionIncome") : t("directionExpense")}
+    />
+  );
+
   function renderRow(row: CommitmentRow) {
     // The line break shows only below 1024 pixels, where each account has a line
-    // of its own. A computer shows it as a space (globals.css, .cl-sub).
-    const sub = row.transferAccountName
+    // of its own. A computer shows it as a space (globals.css).
+    const accounts = row.transferAccountName
       ? `${row.sourceAccountName}\n→ ${row.transferAccountName}`
       : row.sourceAccountName;
 
     return (
-      <div className="cl-row" key={row.id}>
-        {/* Icon */}
-        <div className={`cl-icon cl-icon--${row.direction}`}>
-          {row.categoryName.charAt(0).toUpperCase()}
-        </div>
-
-        {/* Name + subtitle */}
-        <div className="cl-name-block">
-          <div className="cl-name">
-            <span
-              style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
-              title={row.name}
-            >
-              {row.name}
-            </span>
-            {row.noticeDeadline && isDeadlineApproaching(row.noticeDeadline) ? (
-              <span className="pill" style={{ flexShrink: 0 }}>
-                {t("deadlineApproaching")}
-              </span>
-            ) : null}
-          </div>
-          <div className="cl-sub" title={sub.replace("\n", " ")}>
-            {sub}
-          </div>
-          {/* Feature 001, story 7: readable here, without opening the commitment. */}
-          {row.noticeDeadline ? (
-            <div className="cl-detail cl-deadline">
-              {t("noticeDeadlineLabel")}: {formatDate(row.noticeDeadline)}
+      <ListRow
+        key={row.id}
+        name={row.name}
+        detail={RHYTHM_SHORT[row.rhythm] ?? row.rhythm}
+        amount={amount(row.currentAmount, row.direction)}
+        link={{
+          label: t("editAction"),
+          render: (props) => <Link href={`/commitments/${row.id}`} {...props} />,
+        }}
+        details={
+          <>
+            <div className="commitment-accounts" title={accounts.replace("\n", " ")}>
+              {accounts}
             </div>
-          ) : null}
-          {row.description ? <div className="cl-detail">{row.description}</div> : null}
-        </div>
-
-        {/* Rhythm */}
-        <div className="cl-rhythm">{RHYTHM_SHORT[row.rhythm] ?? row.rhythm}</div>
-
-        {/* Amount */}
-        <div className="cl-amount">
-          <Amount
-            value={{
-              minor: BigInt(row.currentAmount.minor),
-              currency: row.currentAmount.currency,
-            }}
-            direction={row.direction}
-            directionLabel={
-              row.direction === "income" ? t("directionIncome") : t("directionExpense")
-            }
-          />
-        </div>
-
-        {/* Edit: a button on a computer and a tablet. On a phone it covers the whole
-            entry and shows "›". There, globals.css puts the name of the commitment
-            before "Bearbeiten" for screen readers (FR-020). */}
-        <div className="cl-action">
-          <Link href={`/commitments/${row.id}`} className="cl-edit-btn" data-name={row.name}>
-            <span className="cl-edit-btn__text">{t("editAction")}</span>
-            <span className="md:hidden" aria-hidden="true">
-              ›
-            </span>
-          </Link>
-        </div>
-      </div>
+            {/* Feature 001, story 7: readable here, without opening the commitment. */}
+            {row.noticeDeadline ? (
+              <div className="commitment-deadline">
+                <span>
+                  {t("noticeDeadlineLabel")}: {formatDate(row.noticeDeadline)}
+                </span>
+                {isDeadlineApproaching(row.noticeDeadline) ? (
+                  <span className="pill">{t("deadlineApproaching")}</span>
+                ) : null}
+              </div>
+            ) : null}
+            {row.description ? (
+              <div className="commitment-description">{row.description}</div>
+            ) : null}
+          </>
+        }
+      />
     );
   }
 
   function renderSection(title: string, rows: CommitmentRow[], direction: "income" | "expense") {
     if (rows.length === 0) return null;
-    const total = groupTotal(rows);
     return (
-      <div className="cl-section" key={title}>
-        <div className="cl-section__header">
-          <Name text={title} className="cl-section__title" />
-          <span className="cl-section__total">
-            <Amount
-              value={{ minor: BigInt(total.minor), currency: total.currency }}
-              direction={direction}
-              directionLabel={direction === "income" ? t("directionIncome") : t("directionExpense")}
-            />
-          </span>
-        </div>
+      <Card
+        key={title}
+        flush
+        title={<Name text={title} className="" />}
+        total={amount(groupTotal(rows), direction)}
+      >
         {rows.map(renderRow)}
-      </div>
+      </Card>
     );
   }
 
@@ -211,7 +184,9 @@ export default function CommitmentsPage() {
       />
 
       {commitments.length === 0 ? (
-        <p>{t("empty")}</p>
+        <Card>
+          <p>{t("empty")}</p>
+        </Card>
       ) : (
         <>
           {/* Income section */}

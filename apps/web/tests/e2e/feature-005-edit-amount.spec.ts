@@ -180,7 +180,7 @@ test.describe("Feature 005: edit a stored amount", () => {
     await context.setOffline(false);
     const later = await context.newPage();
     await later.goto("/commitments");
-    await expect(later.locator(".cl-amount .amt")).toHaveText("Ausgabe -80,00 €");
+    await expect(later.locator(".ui-list-row .amt")).toHaveText("Ausgabe -80,00 €");
   });
 
   test("has no serious or critical accessibility violation", async ({ page }) => {
@@ -205,8 +205,8 @@ test("Feature 005: the buttons of the amount history are not cut off", async ({ 
   await setUpWorkspace(page, "edit-visible");
   await openExistingCommitment(page);
 
-  const list = await history(page).locator(".list").boundingBox();
-  const buttons = history(page).locator(".row").getByRole("button");
+  const list = await history(page).locator(".ui-card").boundingBox();
+  const buttons = history(page).locator(".ui-list-row").getByRole("button");
   await expect(buttons).toHaveCount(2);
   for (const button of await buttons.all()) {
     const box = await button.boundingBox();

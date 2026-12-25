@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { expectNoSeriousA11yViolations } from "../support/a11y.js";
 import { formatDate } from "../../lib/format-date.js";
+import { formatMonthLong } from "../../lib/format-month.js";
 import { firstOfMonth } from "../support/amount-entry.js";
 import { layoutProblems, setWidth } from "../support/layout.js";
 import {
@@ -225,8 +226,8 @@ async function overlaps(page: Page): Promise<string[]> {
 const transfer = (page: Page, name: string): Locator =>
   page
     .getByTestId("transfers-list")
-    .locator(".row")
-    .filter({ has: page.locator(".row__t").getByText(name, { exact: true }) });
+    .locator(".ui-list-row")
+    .filter({ has: page.locator(".ui-list-row__name").getByText(name, { exact: true }) });
 
 for (const width of [320, 390]) {
   test(`Feature 007: transfers at ${String(width)} pixels show name, account, share, amount and total`, async ({
@@ -242,8 +243,8 @@ for (const width of [320, 390]) {
       { name: "Notgroschen", account: "Girokonto", share: "50", amount: "125,00", beside: true },
     ]) {
       const row = transfer(page, name);
-      const title = await textOf(row.locator(".row__t"));
-      const source = row.locator(".row__s");
+      const title = await textOf(row.locator(".ui-list-row__name"));
+      const source = row.locator(".transfer-details__source");
       await expect(source).toHaveText(`Von: ${account}`);
       const from = await textOf(source);
       const figure = row.locator(".amt");
@@ -278,7 +279,7 @@ for (const width of [320, 390]) {
       }
     }
 
-    const totals = page.getByTestId("transfers-list").locator("section > p");
+    const totals = page.getByTestId("transfers-list").locator(".ui-card__total");
     expect(await totals.count()).toBe(4);
     for (const total of await totals.all()) {
       expect((await textOf(total)).complete, "every destination shows its total").toBe(true);
@@ -425,7 +426,7 @@ async function expectDialogFits(page: Page, dialog: Locator): Promise<void> {
 test("Feature 007: the dialog for an amount fits, also with its longest message", async ({
   page,
 }) => {
-  await open(page, `/commitments/${rentId}`, ".list .row");
+  await open(page, `/commitments/${rentId}`, ".ui-list-row");
   await page
     .getByRole("button", { name: /^Betrag ab .* bearbeiten$/ })
     .first()
@@ -484,9 +485,11 @@ for (const kind of ["short", "large"] as const) {
     page,
   }) => {
     const id = kind === "short" ? rentId : household.commitmentId;
-    await open(page, `/commitments/${id}`, ".list .row");
-    const history = page.getByRole("region", { name: "Betragshistorie" }).locator(".row");
-    const months = page.getByRole("region", { name: "Monatsüberschreibungen" }).locator(".row");
+    await open(page, `/commitments/${id}`, ".ui-list-row");
+    const history = page.getByRole("region", { name: "Betragshistorie" }).locator(".ui-list-row");
+    const months = page
+      .getByRole("region", { name: "Monatsüberschreibungen" })
+      .locator(".ui-list-row");
     await expect(history).toHaveCount(2);
     await expect(months).toHaveCount(1);
 
@@ -495,11 +498,11 @@ for (const kind of ["short", "large"] as const) {
       for (const [row, when] of [
         [history.first(), formatDate(firstOfMonth(-2))],
         [history.last(), formatDate(firstOfMonth(1))],
-        [months.first(), firstOfMonth(1).slice(0, 7)],
+        [months.first(), formatMonthLong(firstOfMonth(1).slice(0, 7))],
       ] as const) {
         const where = `${when} at ${String(width)} pixels`;
-        await expect(row.locator(".row__t")).toHaveText(when);
-        const date = await textOf(row.locator(".row__t"));
+        await expect(row.locator(".ui-list-row__name")).toHaveText(when);
+        const date = await textOf(row.locator(".ui-list-row__name"));
         const amount = await textOf(row.locator(".amt"));
         expect(date.complete, `the date ${where}`).toBe(true);
         expect(amount.complete, `the amount of ${where}`).toBe(true);
@@ -518,8 +521,8 @@ for (const kind of ["short", "large"] as const) {
 
 test("Feature 007: an amount can be removed on a phone", async ({ page }) => {
   const commitmentId = await createRent(household, "zum Entfernen");
-  await open(page, `/commitments/${commitmentId}`, ".list .row");
-  const history = page.getByRole("region", { name: "Betragshistorie" }).locator(".row");
+  await open(page, `/commitments/${commitmentId}`, ".ui-list-row");
+  const history = page.getByRole("region", { name: "Betragshistorie" }).locator(".ui-list-row");
   await expect(history).toHaveCount(2);
   await history.last().getByRole("button", { name: "Entfernen" }).tap();
   await expect(history).toHaveCount(1);
@@ -532,7 +535,7 @@ for (const [title, path, ready] of [
   ["accounts", "/settings/accounts", "table"],
   ["categories", "/settings/categories", "table"],
   ["the stored data", "/settings/data", "h1"],
-  ["an opened commitment", () => `/commitments/${rentId}`, ".list .row"],
+  ["an opened commitment", () => `/commitments/${rentId}`, ".ui-list-row"],
 ] as const) {
   test(`Feature 007: deleting ${title} keeps its distance from everything else`, async ({
     page,
@@ -570,9 +573,9 @@ test("Feature 007: on a computer, names in transfers and settings are plain text
 const ALL_PAGES = [
   ["/dashboard", "[data-testid='retrieved-at']"],
   ["/plan", "[data-testid='retrieved-at']"],
-  ["/commitments", ".cl-row"],
+  ["/commitments", ".ui-list-row"],
   ["/commitments/new", "#commitment-category option"],
-  ["/commitments/[id]", ".list .row"],
+  ["/commitments/[id]", ".ui-list-row"],
   ["/transfers", "[data-testid='transfers-list']"],
   ["/settings/accounts", "table"],
   ["/settings/categories", "table"],

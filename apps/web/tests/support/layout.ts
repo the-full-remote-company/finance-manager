@@ -21,16 +21,12 @@ const COMPUTER_WIDTH = 1280;
 const NAMES = [
   ".ui-list-row__name",
   ".ui-card__header .name",
-  ".cl-name > span:first-child",
-  ".cl-section__title",
-  "[data-testid='transfers-list'] h2",
-  "[data-testid='transfers-list'] .row__t",
-  "[data-testid='transfers-list'] .row__s > span",
+  ".transfer-details__source > .name",
   "td:first-child",
 ].join(", ");
 
 /** Names of accounts in the commitment list, one on each line of the text. */
-const ACCOUNTS = ".cl-sub";
+const ACCOUNTS = ".commitment-accounts";
 
 /** Titles and amounts stay on one line like names, but may never be shortened. */
 const TITLES = "h1, h2, h3, .app-topbar__title, .ui-month-nav__label";
@@ -215,7 +211,7 @@ function inspect(selectors: { names: string; accounts: string; titles: string; a
       );
     }
     // An entry of the commitment list opens the commitment, which shows the name.
-    if (element.closest(".cl-row")) continue;
+    if (element.closest(".ui-list-row--linked")) continue;
     // Behind the open menu nothing can be pressed, and must not be (FR-014).
     if (element.closest("[inert]")) continue;
     const button =
@@ -341,10 +337,9 @@ async function visibleTexts(page: Page): Promise<string[]> {
       const parent = node.parentElement;
       const text = (node.textContent ?? "").replace(/\s+/g, " ").trim();
       if (!parent || text === "") continue;
-      // The title is in the top bar below 1024 pixels, the other three are the
+      // The title is in the top bar below 1024 pixels, the other two are the
       // exemptions of FR-007 and contracts/layout.md.
-      if (parent.closest("script, style, option, textarea, h1, .cl-icon, th, .cl-edit-btn"))
-        continue;
+      if (parent.closest("script, style, option, textarea, h1, th, .ui-list-row__link")) continue;
       // Above the bars of the twelve months, a phone shows two amounts at most and
       // the first letter of a month (feature 010, FR-029). The list below them has
       // all of it, which feature-010-twelve-months checks.

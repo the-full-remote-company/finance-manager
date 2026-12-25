@@ -34,14 +34,14 @@ async function openList(
   });
   await signInWith(page, workspace);
   await page.goto("/commitments");
-  const row = page.locator(".cl-row").filter({ hasText: "Strom" });
+  const row = page.locator(".ui-list-row").filter({ hasText: "Strom" });
   await expect(row).toBeVisible();
   return row;
 }
 
 /** The text itself, not its box: nothing of it is cut off or reaches outside. */
 async function expectInsideList(page: Page, element: Locator): Promise<void> {
-  const list = await page.locator(".cl-section").boundingBox();
+  const list = await page.locator(".ui-card").boundingBox();
   const text = await element.evaluate((node) => {
     const range = document.createRange();
     range.selectNodeContents(node);
@@ -70,9 +70,9 @@ for (const [label, description] of [
     await expectInsideList(page, shown);
 
     // What stands beside it keeps its place.
-    await expectInsideList(page, row.locator(".cl-amount .amt"));
+    await expectInsideList(page, row.locator(".amt"));
     await expectInsideList(page, row.getByRole("link", { name: "Bearbeiten" }));
-    await expectNoSeriousA11yViolations(page, "the description", ".cl-detail");
+    await expectNoSeriousA11yViolations(page, "the description", ".ui-list-row__details");
   });
 }
 
@@ -82,17 +82,17 @@ test("Feature 006: a deadline far away is shown, without a warning", async ({ pa
 
   await expect(row.getByText(`Kündigungsfrist: 15.3.${String(year)}`)).toBeVisible();
   await expect(row.getByText("Frist endet bald")).toHaveCount(0);
-  await expectNoSeriousA11yViolations(page, "the deadline", ".cl-detail");
+  await expectNoSeriousA11yViolations(page, "the deadline", ".ui-list-row__details");
 
   // Under the mouse pointer the row gets darker.
   await row.hover();
-  await expectNoSeriousA11yViolations(page, "the deadline while hovered", ".cl-detail");
+  await expectNoSeriousA11yViolations(page, "the deadline while hovered", ".ui-list-row__details");
 });
 
 test("Feature 006: a row without deadline and description stays as it was", async ({ page }) => {
   const row = await openList(page, "plain", {});
 
-  await expect(row.locator(".cl-name-block")).toHaveText("StromGirokonto");
+  await expect(row.locator(".ui-list-row__main")).toHaveText("StromGirokonto");
 });
 
 // Replaces "the new lines do not stretch the row", a height limit that held
@@ -109,7 +109,7 @@ for (const width of [375, 412, 768]) {
     });
     await page.setViewportSize({ width, height: 800 });
 
-    const shown = row.locator(".cl-detail").last();
+    const shown = row.locator(".commitment-description");
     await expect(shown).toHaveText(description);
     await expect(shown).toBeVisible();
     const deadline = row.getByText(`Kündigungsfrist: 15.3.${String(year)}`);
@@ -118,7 +118,7 @@ for (const width of [375, 412, 768]) {
       shown,
       deadline,
       row.getByText("Strom", { exact: true }),
-      row.locator(".cl-amount .amt"),
+      row.locator(".amt"),
       row.getByRole("link", { name: "Bearbeiten" }),
     ]) {
       await expectInsideList(page, element);

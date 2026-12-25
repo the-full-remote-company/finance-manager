@@ -33,13 +33,8 @@ const CONSUMED_CLASSES = [
   "btn--primary",
   "btn--secondary",
   "field",
-  "list",
   "num",
   "pill",
-  "row",
-  "row__main",
-  "row__s",
-  "row__t",
   "seg",
 ];
 

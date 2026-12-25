@@ -51,7 +51,7 @@ export async function saveNewCommitment(page: Page): Promise<void> {
 
 /** The stored amount of a commitment, as the list shows it. */
 export function listedAmount(page: Page, name: string): Locator {
-  return page.locator(".cl-row").filter({ hasText: name }).locator(".cl-amount .amt");
+  return page.locator(".ui-list-row").filter({ hasText: name }).locator(".amt");
 }
 
 /** Creates a commitment of 80,00 € starting last month and opens its page. */
@@ -62,7 +62,7 @@ export async function openExistingCommitment(page: Page, name = "Strom"): Promis
   await page.waitForURL("**/commitments");
   await page.getByRole("link", { name: "Bearbeiten" }).click();
   await page.waitForURL(/\/commitments\/[0-9a-f-]{36}$/);
-  await expect(history(page).locator(".row")).toHaveCount(1);
+  await expect(history(page).locator(".ui-list-row")).toHaveCount(1);
 }
 
 /** The amount history, with the form that adds an amount from a date. */
@@ -80,7 +80,7 @@ export function amountIn(region: Locator): Locator {
 }
 
 export function storedAmounts(region: Locator): Locator {
-  return region.locator(".row .amt");
+  return region.locator(".ui-list-row .amt");
 }
 
 /**

@@ -356,7 +356,7 @@ test("Feature 010: no old amounts after a commitment was changed", async ({ page
   await single.locator("#override-month").selectOption(monthAt(3));
   await single.getByRole("textbox", { name: "Betrag", exact: true }).fill("1234,56");
   await single.getByRole("button", { name: "Überschreiben" }).click();
-  await expect(single.locator(".row .amt")).toHaveCount(1);
+  await expect(single.locator(".ui-list-row .amt")).toHaveCount(1);
 
   await page.goto("/dashboard");
   await expect(card(page).locator(".ui-outlook__sentence")).toHaveText(

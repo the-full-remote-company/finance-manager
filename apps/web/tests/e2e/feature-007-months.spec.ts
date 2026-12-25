@@ -297,7 +297,7 @@ for (const screen of WITH_MONTH) {
       // asked what lies on top.
       const clip = { x: 0, y: row.y, width: row.width, height: row.height };
       const withMonth = await page.screenshot({ clip });
-      await page.locator(".ui-month-nav, .transfers-month").evaluate((node: HTMLElement) => {
+      await page.locator(".ui-month-nav").evaluate((node: HTMLElement) => {
         node.style.visibility = "hidden";
       });
       const without = await page.screenshot({ clip });
