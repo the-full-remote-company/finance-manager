@@ -11,6 +11,7 @@ import { useRequireSession } from "../../../lib/use-require-session.js";
 import { MonthContent } from "../_components/month-content.js";
 import { MonthHeader } from "../_components/month-header.js";
 import { MonthSummary } from "../_components/month-summary.js";
+import { OutlookCard } from "../_components/outlook-card.js";
 
 type Percent = DashboardMonth["expenseCategories"][number]["percentOfIncome"];
 
@@ -63,11 +64,13 @@ export default function DashboardPage() {
         onChooseView={chooseView}
       />
 
-      <MonthContent state={figures}>
+      <MonthContent state={figures}>{(data) => <MonthSummary figures={data} />}</MonthContent>
+
+      <OutlookCard month={month} view={view} />
+
+      <MonthContent state={figures} silent>
         {(data) => (
           <>
-            <MonthSummary figures={data} />
-
             <Card
               title={t("expensesByCategoryTitle")}
               total={data.expenseCategories.length === 0 ? undefined : total(data.expenseTotal)}

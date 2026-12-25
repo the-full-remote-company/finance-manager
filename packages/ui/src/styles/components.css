@@ -67,6 +67,11 @@ h3 {
   margin-left: auto;
 }
 
+.ui-card__note {
+  color: var(--app-text-muted);
+  font-size: var(--step-sm);
+}
+
 .ui-card__body {
   padding: var(--space-6);
 }
@@ -238,6 +243,259 @@ h3 {
   height: 0.625rem;
   border: 1px solid transparent;
   border-radius: 0.1875rem;
+}
+
+/* The next twelve months. Bars and line have heights in percent of the plot, and
+   an amount stands above its bar. The space above the plot is for the amount of
+   the highest one. Exact amounts follow the width of the card, as in the summary. */
+.ui-outlook {
+  container-type: inline-size;
+}
+
+.ui-outlook p {
+  margin: 0;
+}
+
+.ui-outlook .ui-outlook__legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  color: var(--app-text-muted);
+  font-size: var(--step-sm);
+}
+
+.ui-outlook__line-sample {
+  flex-shrink: 0;
+  width: 1.5rem;
+  border-top: 2px dashed var(--color-text-secondary);
+}
+
+.ui-outlook__plot {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  height: 11rem;
+  margin-top: 1.75rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.ui-outlook__column {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ui-outlook__bar {
+  position: absolute;
+  inset: auto 19% 0;
+  box-sizing: border-box;
+  min-height: 3px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 0.25rem 0.25rem 0 0;
+}
+
+/* A shortfall: stripes, which the line below the chart explains in words. */
+.ui-outlook__bar--shortfall {
+  border-color: var(--color-accent);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-accent) 0 0.1875rem,
+    var(--color-surface-raised) 0.1875rem 0.375rem
+  );
+}
+
+/* One piece per month, so the line follows an income that changes. A month has a
+   whole number of dashes, so the pieces join without a mark. The ground between
+   the dashes keeps the line visible in front of a bar. */
+.ui-outlook__income {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  margin-bottom: -1px;
+  background: linear-gradient(
+      90deg,
+      var(--color-text-secondary) 65%,
+      var(--color-surface-raised) 65%
+    )
+    0 0 / calc(100% / 8) 100%;
+}
+
+/* In the middle above its bar, but never beyond the ends of the plot. */
+.ui-outlook__amount {
+  position: absolute;
+  left: calc(var(--ui-outlook-center) * 100cqi);
+  margin-bottom: 0.1875rem;
+  padding-inline: 1px;
+  visibility: hidden;
+  translate: clamp(
+    var(--ui-outlook-center) * -100cqi,
+    -50%,
+    (1 - var(--ui-outlook-center)) * 100cqi - 100%
+  );
+  background: var(--color-surface-raised);
+  color: var(--app-text-muted);
+  font-size: var(--step-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.ui-outlook--chosen,
+.ui-outlook--highest {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.ui-outlook__plot--two .ui-outlook--chosen,
+.ui-outlook__amount.ui-outlook--highest {
+  visibility: visible;
+}
+
+.ui-outlook__names {
+  display: flex;
+  padding-top: var(--space-2);
+  color: var(--app-text-muted);
+  font-size: var(--step-sm);
+}
+
+.ui-outlook__name {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.ui-outlook .ui-outlook__sentence {
+  margin-top: var(--space-4);
+  font-size: min(1em, 10.5cqi);
+}
+
+.ui-outlook .ui-outlook__stripes {
+  margin-top: var(--space-1);
+  color: var(--app-text-muted);
+}
+
+.ui-outlook__list {
+  margin-top: var(--space-2);
+}
+
+.ui-outlook__list > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-min);
+  color: var(--color-accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ui-outlook__list > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ui-outlook__list[open] > summary > .ui-icon {
+  rotate: 180deg;
+}
+
+.ui-outlook__list .data-table {
+  width: 100%;
+}
+
+.ui-outlook__list .data-table tr {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.ui-outlook__list .data-table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.ui-outlook__exact {
+  font-size: min(1em, 10.5cqi);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ui-outlook__shortfall {
+  font-weight: 600;
+}
+
+@media (width >= 48rem) {
+  .ui-outlook__plot--all .ui-outlook__amount {
+    visibility: visible;
+  }
+
+  .ui-outlook__initial,
+  .ui-outlook__cell-label {
+    display: none;
+  }
+
+  .ui-outlook__list .data-table :is(th, td) {
+    padding: var(--space-2) 0;
+  }
+
+  .ui-outlook__list .data-table td:first-child {
+    white-space: nowrap;
+  }
+
+  .ui-outlook__list .data-table :is(th, td):not(:first-child) {
+    padding-left: var(--space-3);
+  }
+}
+
+@media (width < 48rem) {
+  .ui-outlook__plot {
+    height: 9rem;
+  }
+
+  .ui-outlook__income {
+    background-size: calc(100% / 3) 100%;
+  }
+
+  .ui-outlook__plot--all .ui-outlook--chosen {
+    visibility: visible;
+  }
+
+  .ui-outlook__short {
+    display: none;
+  }
+
+  /* The month, and below it each amount with its name. */
+  .ui-outlook__list .data-table td {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+  }
+
+  .ui-outlook__list .data-table td:first-child {
+    font-weight: 600;
+  }
+
+  .ui-outlook__exact {
+    font-size: min(1em, 10.5cqi);
+    margin-left: auto;
+  }
+}
+
+/* Fills disappear here and the borders show the bars, but nothing would be left
+   of the line and the stripes. So a border draws the line, and the stripes have
+   the colours of the system. */
+@media (forced-colors: active) {
+  .ui-outlook__income {
+    height: 0;
+    border-top: 2px dashed;
+  }
+
+  .ui-outlook__bar--shortfall {
+    forced-color-adjust: none;
+    border-color: canvastext;
+    background: repeating-linear-gradient(
+      135deg,
+      canvastext 0 0.1875rem,
+      canvas 0.1875rem 0.375rem
+    );
+  }
 }
 
 /* Month between two arrows */

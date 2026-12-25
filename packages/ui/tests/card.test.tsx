@@ -26,8 +26,19 @@ describe("Card", () => {
     expect(html.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")).toBe("|Wohnen|-900,00 €|Miete|");
   });
 
+  it("says beside the title what the content shows", () => {
+    const html = renderToStaticMarkup(
+      <Card title="Wohnen" note="in Euro">
+        Miete
+      </Card>,
+    );
+    expect(html).toMatch(/<h2[^>]*>Wohnen<\/h2><span class="ui-card__note">in Euro<\/span>/);
+  });
+
   it("has no empty place for a total or a title that is not given", () => {
-    expect(renderToStaticMarkup(<Card title="Wohnen">x</Card>)).not.toContain("ui-card__total");
+    expect(renderToStaticMarkup(<Card title="Wohnen">x</Card>)).not.toMatch(
+      /ui-card__(total|note)/,
+    );
     const html = renderToStaticMarkup(<Card>x</Card>);
     expect(html).not.toMatch(/<h\d|ui-card__header/);
     expect(html).toContain("x");

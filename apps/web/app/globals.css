@@ -238,6 +238,16 @@
     line-height: 1.5;
   }
 
+  /* The card with the next twelve months, between two parts that depend on the
+     month (feature 010). While it loads, it is as high as with its chart. */
+  .outlook-card {
+    margin-block: var(--space-5);
+  }
+
+  .outlook-card__loading {
+    min-height: 21.5rem;
+  }
+
   /* Retrieved-at indicator */
   .retrieved-pill {
     display: inline-flex;
@@ -649,6 +659,10 @@
   @media (width < 48rem) {
     .app-content {
       padding: var(--space-4);
+    }
+
+    .outlook-card__loading {
+      min-height: 19.5rem;
     }
 
     /* Month: across the full width, one arrow at each end */

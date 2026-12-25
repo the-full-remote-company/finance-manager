@@ -59,6 +59,14 @@ function categoryRow(page: Page, category: string): Locator {
   return page.locator(".ui-list-row").filter({ hasText: category });
 }
 
+/**
+ * The cards whose amounts belong to the chosen month. The twelve months always
+ * start with the current one, so they show its amounts too (feature 010, FR-024).
+ */
+function monthCards(page: Page): Locator {
+  return page.locator(".app-content .ui-card:not(.outlook-card > .ui-card)");
+}
+
 async function setup(page: Page, label: string): Promise<void> {
   await registerAndConfirm(page, {
     prefix: "amounts",
@@ -116,7 +124,8 @@ test.describe("US8: amounts that change over time (Story 8)", () => {
     await page.getByRole("button", { name: "Vorheriger Monat" }).click();
     await expect(page.getByTestId("month-label")).toHaveText(monthLabel(prev));
     await expect(categoryRow(page, "Wohnen")).toContainText("900,00");
-    await expect(page.getByText("945,00")).toHaveCount(0);
+    await expect(monthCards(page)).toHaveCount(2);
+    await expect(monthCards(page).filter({ hasText: "945,00" })).toHaveCount(0);
   });
 
   test("story 8 scenario 5: changing a current amount leaves earlier months unchanged", async ({
@@ -150,7 +159,8 @@ test.describe("US8: amounts that change over time (Story 8)", () => {
     // Previous month: still 80,00 € (unchanged)
     await page.getByRole("button", { name: "Vorheriger Monat" }).click();
     await expect(categoryRow(page, "Wohnen")).toContainText("80,00");
-    await expect(page.getByText("85,00")).toHaveCount(0);
+    await expect(monthCards(page)).toHaveCount(2);
+    await expect(monthCards(page).filter({ hasText: "85,00" })).toHaveCount(0);
   });
 
   test("override editor: set a one-month override and verify it on the dashboard", async ({

@@ -18,6 +18,13 @@ Recorded results, one part per phase. The database `finance` was not used.
 | End-to-end, phone and computer | 630 pass, 4 skipped, 0 fail |
 | Images and amounts (`screens/`), taken twice | The amounts of both runs are equal |
 
+`main` at `105a1c4`, 2026-12-25, before the first change of phase 3.
+
+| Tests | Result |
+|---|---|
+| End-to-end, phone and computer | 660 pass, 4 skipped, 0 fail |
+| Images and amounts (`screens/`), taken once | Same script and data as before |
+
 ## Results
 
 ### Phase 1: navigation and basic parts, 2026-12-23
@@ -148,14 +155,69 @@ it says so a little more.
 **Percentages below half a percent** differ between the pages, as before this feature: the overview writes
 "0 %", the plan writes nothing. Not changed here.
 
+### Phase 3: the next twelve months, 2026-12-25
+
+**Seen to fail first** (T029, T030, T032). The first two ran against a function and a query that existed
+but returned no months, the third against `main`:
+
+| Test | Reason |
+|---|---|
+| `outlook.test.ts`, 13 of 13 fail | No months, and a wrong most expensive month |
+| `dashboard-outlook.test.ts`, 7 of 8 fail | The same, and no query sent to the database. "Needs a session" already passed, because the empty query was protected from the start |
+| `feature-010-twelve-months`, 14 of 14 fail | The card does not exist |
+
+**Amounts** (SC-004, SC-005)
+
+- All amounts of all pages are the same as on `main`, for a month with a surplus and one with a shortfall, in both views, at 390, 768 and 1280 pixels. One amount is new on the overview: the sentence about the most expensive month.
+- 12 of 12 months equal the summary of their month in both views: in the API to the cent, and on the page, where the test goes through all twelve months.
+
+**Existing tests that were changed**
+
+| Test | Change |
+|---|---|
+| `us8-amount-history`, two tests | "The amount of this month appears nowhere" while an earlier month is chosen now means the cards of the chosen month. The twelve months always start with the current one (FR-024), so they show its amount |
+| `support/layout.ts`, `missingOnPhone` | Leaves out the amounts above the bars and the short names of the months, because a phone shows fewer of them (FR-029). In return, `feature-010-twelve-months` checks that the list on a phone has all twelve months and all 36 amounts |
+| `card.test.tsx`, `format-month.test.ts` | New cases only |
+
+**Found by an existing test and repaired**: while a month was loading, the page jumped
+(`feature-006-selected-month`). The chart measured its amounts before the cards below it had reserved
+their height. It now measures after the whole page is laid out.
+
+**Checks**
+
+| Check | Result |
+|---|---|
+| Unit tests | 461 pass |
+| Integration and isolation tests | 280 and 61 pass |
+| End-to-end, phone and computer | 688 pass, 4 skipped, 0 fail |
+| Speed of the overview on a phone (feature 001, SC-006) | First overview in under 2 seconds and change of month in under 1 second, both pass |
+| Types, code, boundaries, styles, format | No finding. Boundaries in a copy without build output |
+| `verify:design`, `verify:design-system`, image pins | No finding |
+| OpenAPI | Generated again, `GET /dashboard/outlook` added |
+| Production build | Builds and starts |
+
+**Keyboard pass**, by script in Chromium:
+
+- 1280 pixels: after the navigation, month and view comes "Als Liste zeigen". The Enter key opens the table, and the focus stays. The chart is no stop.
+- 390 pixels: "Zum Inhalt springen", "Menü", the four of month and view, "Als Liste zeigen".
+- Every stop has a visible focus frame.
+
+**Screen reader: open, for the owner.** An agent cannot do it. With VoiceOver on a Mac (Cmd+F5):
+
+1. Open the overview and read on from the summary. Expected: the heading "Die nächsten zwölf Monate", then one image that names the first and the last month and the most expensive one. Not twelve bars.
+2. Go on. Expected: the sentence about the most expensive month, with a shortfall the one about the striped bars, then "Als Liste zeigen", announced as collapsed.
+3. Open it with the Space key. Expected: a table with 12 rows and the columns "Monat", "Einnahmen", "Ausgaben und Rücklagen", "Verfügbar". A month with a shortfall says "Fehlbetrag" before its amount.
+4. On the phone: open the list. Expected: the same, and no name of an amount is read twice.
+
+### Decisions in phase 3
+
+- **"Einnahmen" stands above the chart** with a piece of its line, not directly below the line as in the image. There it would cover bars and amounts as soon as the income is not above all of them. An income that changes is named as a range, "Einnahmen 2.100 bis 2.700".
+- **Amounts that do not fit beside each other** on a tablet or computer, from about nine digits on: only those of the highlighted and the most expensive month are shown, as on a phone. The list has all of them.
+- **The last column of the list is called "Verfügbar"**, as in the summary.
+- **`Card` has a small note** beside its title.
+- **Forced colours**: the stripes and the line are drawn in the colours of the system, because fills disappear there.
+
 ## Handover
-
-For phase 3:
-
-- **Place of the twelve months**: in `dashboard/page.tsx` directly below `<MonthSummary>`, but outside `MonthContent`, or it would disappear while a month is loading. `MonthContent` shows summary and categories together today, so it has to be divided for that.
-- **Parts**: `ShareBar` divides one whole and is no column chart. The classes `ui-tone--strong` and `ui-tone--light` are the two fills, also for the chart. The lighter one must not contain text.
-- **View and month**: `usePlanningMonth` and `usePlanningView` in `apps/web/lib/use-planning-month.ts`. `formatMonthLong` in `apps/web/lib/format-month.ts` writes a month.
-- **`screens/`** finds amounts by their text, so the whole euros of the chart (without "€") do not count, but the sentence and the open list do.
 
 For phase 4:
 
@@ -163,5 +225,8 @@ For phase 4:
 - **`MonthNav`** replaces `.transfers-month`. Its rules for phones stand in `globals.css`, because they depend on the top bar. The name of the navigation is a property: transfers has its own.
 - **`MonthHeader`** in `_components` is for pages with a view. Transfers needs month and title only.
 - **Month inside `PageHeader`**: on a phone neither the header nor its actions are a box there, so that the month stays in view while scrolling.
+
+- **`Table`** is also the list of the twelve months, with distances and lines of its own (`.ui-outlook__list` in `components.css`). When phase 5 gives `Table` its new look, those rules may become unnecessary.
+- **`Card`** can have a `note` beside its title.
 
 Still old on purpose: `.cl-*`, `.transfers-month`, `.data-table*` and everything on the pages of phases 4 and 5.

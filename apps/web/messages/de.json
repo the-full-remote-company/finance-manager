@@ -153,7 +153,19 @@
     "remainingCardTitle": "Verfügbar",
     "expensesByCategoryTitle": "Ausgaben nach Kategorie",
     "reservesCardTitle": "Rücklagen",
-    "totalRow": "Gesamt"
+    "totalRow": "Gesamt",
+    "outlookTitle": "Die nächsten zwölf Monate",
+    "outlookNote": "Ausgaben und Rücklagen in Euro",
+    "outlookMonth": "Monat",
+    "outlookCombinedTotal": "Ausgaben und Rücklagen",
+    "outlookRange": "{from} bis {to}",
+    "outlookHighest": "Teuerster Monat: {month} mit {amount}",
+    "outlookDescription": "Diagramm der Ausgaben und Rücklagen, {from} bis {to}. Alle Beträge stehen in der Liste darunter.",
+    "outlookStripes": "Gestreifte Balken: In diesen Monaten gibt es einen Fehlbetrag.",
+    "outlookShowList": "Als Liste zeigen",
+    "outlookEmpty": "In den nächsten zwölf Monaten sind keine Beträge geplant.",
+    "outlookOffline": "Für die nächsten zwölf Monate liegen keine Offline-Daten vor.",
+    "outlookUnavailable": "Die nächsten zwölf Monate konnten nicht geladen werden."
   },
   "commitments": {
     "list": {
