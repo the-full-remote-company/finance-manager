@@ -657,6 +657,10 @@
       margin-right: 0;
     }
 
+    .amount-actions > .btn {
+      padding-inline: var(--space-1);
+    }
+
     .back-link {
       gap: 0;
       padding-right: 0;
