@@ -32,6 +32,13 @@ Recorded results, one part per phase. The database `finance` was not used.
 | End-to-end, phone and computer | 687 pass, 4 skipped, 1 fail: the unstable test in `docs/known-e2e-failures.md` |
 | Images and amounts (`screens/`), taken once | Same script and data as before |
 
+`main` at `457dbe5`, 2026-12-26, before the first change of phase 5.
+
+| Tests | Result |
+|---|---|
+| End-to-end, phone and computer | 731 pass, 4 skipped, 1 fail: the unstable test in `docs/known-e2e-failures.md` |
+| Images and amounts (`screens/`), taken once | Same script and data as before |
+
 ## Results
 
 ### Phase 1: navigation and basic parts, 2026-12-23
@@ -300,15 +307,101 @@ its own, it passes every time, on `main` and with this change.
 after a change. It was the same before this feature, and FR-012 names only categories and commitments. Not
 changed here.
 
+### Phase 5: settings and sign in, 2026-12-26
+
+**Seen to fail first** (T050, T051), against `main`: 34 of 40 fail.
+
+| Test | Reason |
+|---|---|
+| `feature-010-settings`, 28 of 28 fail | No cards, no named group of fields, no name of the app before signing in. "Löschen" has the colour of "Umbenennen". Dialogs have square corners |
+| `feature-010-all-pages`, 6 of 12 fail | No cards on the six pages of this phase. The other six pages already met the floor |
+
+**Amounts** (SC-004): all 192 amounts per width are the same as on `main`, for a month with a surplus and
+one with a shortfall, in both views, at 390, 768 and 1280 pixels.
+
+**Existing tests that were changed**
+
+| Test | Change |
+|---|---|
+| `feature-010-commitments`, `feature-010-overview` | The checks for small texts and weak borders moved word for word to `support/look.ts`, because a third test needs them. There they also leave out scripts and styles |
+| `field-group.test.tsx`, `modal.test.tsx` | New cases only |
+
+`support/layout.ts`, `feature-007-layout` and `feature-007-remaining`, named in T055, needed no change:
+accounts and categories are still a table, and the tests look for its rows and cells.
+
+**Checks**
+
+| Check | Result |
+|---|---|
+| Unit tests | 467 pass |
+| Integration and isolation tests | 280 and 61 pass |
+| End-to-end, phone and computer | 811 pass, 4 skipped, 1 fail, see below |
+| Types, code, boundaries, styles, format | No finding. Boundaries in a copy without build output |
+| `verify:design`, `verify:design-system`, image pins, OpenAPI | No finding, OpenAPI unchanged |
+| Production build | Builds and starts |
+
+The complete run had 807 passes and 5 failures. Two tests failed on both the phone and the computer and
+found real faults, which are repaired: on a phone, "Löschen" touched a name that can be opened, and with
+text of 200 % the amounts in the list of the twelve months were cut off. Afterwards the specs for layout,
+settings, overview, twelve months and offline ran again, 238 tests, and all pass. The complete run was not
+repeated after this repair of two style rules. The fifth failure is the unstable test in
+`docs/known-e2e-failures.md`, `us3-offline`, "a save attempt offline ...", which also failed on `main` and
+passed in the second run.
+
+**Keyboard pass**, by script in Chromium, at 1280 and 390 pixels:
+
+- Accounts and categories: after the navigation, "Umbenennen" and "Löschen" for each entry, then the fields and the button for a new entry. On a phone, a shortened name is a stop of its own, as before.
+- Dialogs: the first field has the focus, then the buttons, and "Schließen" last, although it stands beside the title. Escape closes the dialog, and the focus is back on the button that opened it.
+- Data management: "Daten herunterladen", both fields, "Konto unwiderruflich löschen".
+- Sign in, register, confirm: "Zum Inhalt springen", the fields from top to bottom, the button, the link to the other page.
+- Every stop has a visible focus frame.
+
+**Screen reader: open, for the owner.** An agent cannot do it. With VoiceOver on a Mac (Cmd+F5):
+
+1. Sign out and read the sign-in page from the top. Expected: "Finanzplaner" without a word about its sign, then the heading "Anmelden", both fields with their names, the button, the link.
+2. Enter a wrong password. Expected: the message is read, and the focus is on "Passwort".
+3. Open "Konten" and go through the list. Expected: a table with the columns "Name", "Notiz" and "Aktionen", although their titles are not visible.
+4. Press "Löschen" for an account that is in use. Expected: the dialog "Konto wird verwendet" and its text are read. After Escape the focus is on "Löschen" again.
+5. Open "Datenverwaltung". Expected: "Konto löschen" is announced as a group when its first field is reached.
+
+### Decisions in phase 5
+
+- **The link to the other page** ("Noch kein Konto? Registrieren.") stands below the card, as in the image. So each page puts its content into the card, and `(auth)/layout.tsx` provides the name of the app and the width.
+- **The titles of the columns** of accounts and categories are only for screen readers at every width, as in the image. Before, only a phone hid them.
+- **"Konto unwiderruflich löschen"** is no longer a filled button in the accent colour (FR-002, FR-017), but a bordered one with red text, and as wide as its words.
+- **"×" in dialogs** stands beside the title. In the page it stays the last part, so that the first field still gets the focus.
+- **Texts that no page uses** are removed from `de.json`, among them a complete second block for accounts and categories, which the later one replaced. No visible text changes.
+- **`.data-table`** is now styled in `components.css`, and the list of the twelve months uses it without rules of its own for lines and distances.
+
+### Finding outside the spec
+
+**The entries of the commitment list have no fixed order within a category**, like those of the transfers
+(phase 4). The same data showed "Kfz-Versicherung" before and after "Privathaftpflicht". It is the same on
+`main`. Not changed here.
+
+## Final comparison, 2026-12-26
+
+| Criterion | Result |
+|---|---|
+| SC-001, all 12 pages match the images | **Open, for the owner**, on a computer and on the own phone. Images of all pages were taken at 390, 768 and 1280 pixels |
+| SC-002, texts below 13 pixels | 0 on 12 pages at 320, 390, 768 and 1280 pixels, apart from `.pill` (`feature-010-all-pages`) |
+| SC-003, borders and accessibility | 0 borders of fields and buttons below 3:1, 0 serious or critical findings, at the same widths |
+| SC-004, amounts | Every amount as on `main` in each phase, except that the combined expenses appear as two parts (phase 2) |
+| SC-005, twelve months | 12 of 12 equal their summary in both views (`feature-010-twelve-months`) |
+| SC-006, sideways scrolling | None on 12 pages from 320 pixels on |
+| SC-007, parts and replacements | Each part of FR-031 exists once. Found and joined: the name of the app with its sign (navigation and sign in), the lines and distances of tables. Each replacement is defined once, in `globals.css`. Every row of `PROMOTE.md` was compared with the code |
+| SC-008, checks | All pass, apart from the unstable test in `docs/known-e2e-failures.md`. No new exception |
+
+**Still open before the feature counts as implemented**: the owner's comparison (SC-001), the
+screen-reader passes of phases 1 to 5, for none of which a result was reported, and the status of
+`spec.md` (T058).
+
 ## Handover
 
-For phase 5:
+The feature has no further phase. For whoever builds the next page:
 
-- **`FieldGroup`** is for the forms of accounts, categories and sign in, if they need a named group. `.amount-form` in `globals.css` shows how fields stand beside each other in a small card.
-- **`.ui-removes`** in `components.css` marks buttons that delete or remove something (FR-017). Accounts, categories and data management still need it.
-- **`ListRow`** can have `details` below the name and a `link`, which on a phone covers the row.
-- **`Card` without a title** holds what a page says when it is empty.
-- **`Table`** is also the list of the twelve months, with distances and lines of its own (`.ui-outlook__list` in `components.css`). When it gets its new look, those rules may become unnecessary.
-- **`Modal`** is unchanged, so the dialog "Betrag bearbeiten" still looks as before.
-
-Still old on purpose: `.data-table*`, dialogs, and everything on the pages of phase 5.
+- Start from `PageHeader`, `Card`, `FieldGroup` and `ListRow`. `PROMOTE.md` lists all parts and where they are used.
+- `FieldGroup` can have an introduction (`intro`), and a message and buttons inside its card (`actions`).
+- `.ui-stack` puts parts below each other, `.ui-modal__actions` holds the buttons of a dialog, `.ui-removes` marks a button that deletes.
+- A new page belongs into the list in `feature-010-all-pages.spec.ts`, which checks the floor for every page.
+- The findings outside the spec, named in phases 1, 2, 4 and 5, are not repaired. Each needs its own specification.

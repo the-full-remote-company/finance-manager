@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 import { NAV_PAGES, pageAt, type NavPage } from "../../../lib/pages.js";
+import { AppName } from "../../_components/app-name.js";
 import { AccountActions } from "./account-actions.js";
 
 /**
@@ -55,10 +56,7 @@ export function AppNav({
     <nav id={id} ref={ref} className="app-sidebar" aria-label={t("nav.sidebarLabel")}>
       {/* Below 1024 pixels the top bar names the open page instead. */}
       <Link href="/dashboard" className="app-sidebar__brand max-lg:hidden">
-        <span className="app-sidebar__logo">
-          <Icon name="account" />
-        </span>
-        {t("nav.appName")}
+        <AppName />
       </Link>
 
       {renderList("main")}

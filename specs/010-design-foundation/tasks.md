@@ -189,17 +189,17 @@ description: "Task list for 010-design-foundation"
 
 ### Tests
 
-- [ ] T049 [US2] Create branch `010-settings-sign-in` from `main` and run `specs/010-design-foundation/screens` as `before`
-- [ ] T050 [US2] _(test first)_ Write `apps/web/tests/e2e/feature-010-settings.spec.ts`: accounts, categories, data management and their dialogs, sign in, register and confirm; name of the app and a card of limited width (FR-016); deleting differs by more than colour (FR-017); checks of quickstart step 3
-- [ ] T051 [US5] _(test first)_ Write `apps/web/tests/e2e/feature-010-all-pages.spec.ts` for all 12 pages at 320, 390, 768 and 1280 pixels: no sideways scrolling, no text below 13 pixels except `.pill`, borders of all fields and secondary buttons at least 3:1, targets at least 44 pixels, accessibility scan (SC-002, SC-003, SC-006)
+- [x] T049 [US2] Create branch `010-settings-sign-in` from `main` and run `specs/010-design-foundation/screens` as `before`
+- [x] T050 [US2] _(test first)_ Write `apps/web/tests/e2e/feature-010-settings.spec.ts`: accounts, categories, data management and their dialogs, sign in, register and confirm; name of the app and a card of limited width (FR-016); deleting differs by more than colour (FR-017); checks of quickstart step 3
+- [x] T051 [US5] _(test first)_ Write `apps/web/tests/e2e/feature-010-all-pages.spec.ts` for all 12 pages at 320, 390, 768 and 1280 pixels: no sideways scrolling, no text below 13 pixels except `.pill`, borders of all fields and secondary buttons at least 3:1, targets at least 44 pixels, accessibility scan (SC-002, SC-003, SC-006)
 
 ### Implementation
 
-- [ ] T052 [P] [US2] Build `settings/accounts/page.tsx` and `settings/categories/page.tsx` in `apps/web/app/(app)/` from `PageHeader` and `Card`. Give `Table` and `Modal` in `packages/ui/src/` the new look without changing their properties
-- [ ] T053 [P] [US2] Build `apps/web/app/(app)/settings/data/page.tsx` from two cards
-- [ ] T054 [P] [US2] Create `apps/web/app/(auth)/layout.tsx` with the name of the app and the card. What the three pages do, their messages and where the focus goes stay unchanged
-- [ ] T055 [US2] Adapt `support/layout.ts`, `e2e/feature-007-layout` and `feature-007-remaining` in `apps/web/tests/`, where they look for the old classes
-- [ ] T056 [US5] Search all pages for parts that exist in more than one way and for replacements defined twice (SC-007). Remove unused styles from `apps/web/app/globals.css` and unused texts from `apps/web/messages/de.json`. Check every row of `PROMOTE.md`, also the table "Darker than the design system"
+- [x] T052 [P] [US2] Build `settings/accounts/page.tsx` and `settings/categories/page.tsx` in `apps/web/app/(app)/` from `PageHeader` and `Card`. Give `Table` and `Modal` in `packages/ui/src/` the new look without changing their properties
+- [x] T053 [P] [US2] Build `apps/web/app/(app)/settings/data/page.tsx` from two cards
+- [x] T054 [P] [US2] Create `apps/web/app/(auth)/layout.tsx` with the name of the app and the card. What the three pages do, their messages and where the focus goes stay unchanged
+- [x] T055 [US2] Adapt `support/layout.ts`, `e2e/feature-007-layout` and `feature-007-remaining` in `apps/web/tests/`, where they look for the old classes
+- [x] T056 [US5] Search all pages for parts that exist in more than one way and for replacements defined twice (SC-007). Remove unused styles from `apps/web/app/globals.css` and unused texts from `apps/web/messages/de.json`. Check every row of `PROMOTE.md`, also the table "Darker than the design system"
 
 ### Final comparison
 

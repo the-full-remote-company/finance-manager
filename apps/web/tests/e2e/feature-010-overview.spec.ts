@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectNoSeriousA11yViolations } from "../support/a11y.js";
 import { firstOfMonth } from "../support/amount-entry.js";
 import { layoutProblems, setWidth } from "../support/layout.js";
+import { tooSmall } from "../support/look.js";
 import {
   createLayoutWorkspace,
   createWorkspace,
@@ -281,21 +282,6 @@ async function largerThanFigure(page: Page, only = "*"): Promise<string[]> {
     }
     return found;
   }, only);
-}
-
-/** No text below 13 pixels, apart from the marks of the design system (FR-004). */
-async function tooSmall(page: Page): Promise<string[]> {
-  return page.locator(".app-content").evaluate((root) => {
-    const found: string[] = [];
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const parent = node.parentElement;
-      if (!parent || (node.textContent ?? "").trim() === "" || parent.closest(".pill")) continue;
-      const size = parseFloat(getComputedStyle(parent).fontSize);
-      if (size < 12.99) found.push(`${(node.textContent ?? "").slice(0, 40)}: ${String(size)}`);
-    }
-    return found;
-  });
 }
 
 for (const path of ["/dashboard", "/plan"]) {

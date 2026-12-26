@@ -86,12 +86,14 @@ function EditAmountForm({ amount, onClose, onSaved }: EditAmountFormProps): Reac
       <p>{t("editSince", { date: amount.since })}</p>
       <AmountField {...field.fieldProps} id={fieldId} label={t("amountLabel")} required />
       {error !== null && <p role="alert">{error}</p>}
-      <button type="submit" className="btn btn--primary" disabled={saving}>
-        {tCommon("save")}
-      </button>
-      <button type="button" className="btn btn--ghost" onClick={onClose}>
-        {tCommon("cancel")}
-      </button>
+      <div className="ui-modal__actions">
+        <button type="submit" className="btn btn--primary" disabled={saving}>
+          {tCommon("save")}
+        </button>
+        <button type="button" className="btn btn--ghost" onClick={onClose}>
+          {tCommon("cancel")}
+        </button>
+      </div>
     </form>
   );
 }

@@ -1,6 +1,15 @@
 "use client";
 
-import { Modal, Name, Select, Table, type TableColumn } from "@finance/ui";
+import {
+  Card,
+  FieldGroup,
+  Modal,
+  Name,
+  PageHeader,
+  Select,
+  Table,
+  type TableColumn,
+} from "@finance/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import { toAppClientError, trpc } from "../../../../lib/trpc/browser.js";
@@ -97,7 +106,7 @@ export default function CategoriesSettingsPage() {
       header: t("columnName"),
       render: (row) => (
         <div title={row.name}>
-          <Name text={row.name} className="data-table__name block lg:max-w-56 lg:truncate" />
+          <Name text={row.name} className="settings-list__name" />
         </div>
       ),
     },
@@ -110,7 +119,7 @@ export default function CategoriesSettingsPage() {
       key: "actions",
       header: t("columnActions"),
       render: (row) => (
-        <div className="data-table__actions">
+        <div className="settings-list__actions">
           <button
             type="button"
             className="btn btn--ghost"
@@ -120,8 +129,12 @@ export default function CategoriesSettingsPage() {
             }}
           >
             {t("renameSubmit")}
-          </button>{" "}
-          <button type="button" className="btn btn--ghost" onClick={() => void handleDelete(row)}>
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost ui-removes"
+            onClick={() => void handleDelete(row)}
+          >
             {t("deleteAction")}
           </button>
         </div>
@@ -132,50 +145,68 @@ export default function CategoriesSettingsPage() {
   if (!ready) return null;
 
   return (
-    <section>
-      <h1>{t("title")}</h1>
+    <>
+      <PageHeader title={t("title")} />
 
-      {loaded && (
-        <Table
-          columns={columns}
-          rows={categories}
-          getRowKey={(row) => row.id}
-          caption={t("title")}
-          emptyMessage={t("empty")}
-        />
-      )}
+      <div className="settings-cards">
+        {loaded && (
+          <Card flush={categories.length > 0}>
+            <div className="settings-list">
+              <Table
+                columns={columns}
+                rows={categories}
+                getRowKey={(row) => row.id}
+                caption={t("title")}
+                emptyMessage={t("empty")}
+              />
+            </div>
+          </Card>
+        )}
 
-      <form onSubmit={(event) => void handleCreate(event)} noValidate>
-        <div className="field">
-          <label htmlFor={nameId}>{t("nameLabel")}</label>
-          <input
-            id={nameId}
-            ref={nameRef}
-            type="text"
-            required
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-          />
-        </div>
-        <Select
-          id="category-direction"
-          label={t("directionLabel")}
-          value={direction}
-          onChange={(value) => {
-            setDirection(value === "income" ? "income" : "expense");
-          }}
-          options={[
-            { value: "expense", label: t("directionExpense") },
-            { value: "income", label: t("directionIncome") },
-          ]}
-        />
-        {createError !== null && <p role="alert">{createError}</p>}
-        <button type="submit" className="btn btn--primary" disabled={submitting}>
-          {t("createSubmit")}
-        </button>
-      </form>
+        <form onSubmit={(event) => void handleCreate(event)} noValidate>
+          <FieldGroup
+            title={t("createSubmit")}
+            actions={
+              <>
+                {createError !== null && (
+                  <p role="alert" className="form-error">
+                    {createError}
+                  </p>
+                )}
+                <button type="submit" className="btn btn--primary" disabled={submitting}>
+                  {t("createSubmit")}
+                </button>
+              </>
+            }
+          >
+            <div className="field">
+              <label htmlFor={nameId}>{t("nameLabel")}</label>
+              <input
+                id={nameId}
+                ref={nameRef}
+                type="text"
+                required
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value);
+                }}
+              />
+            </div>
+            <Select
+              id="category-direction"
+              label={t("directionLabel")}
+              value={direction}
+              onChange={(value) => {
+                setDirection(value === "income" ? "income" : "expense");
+              }}
+              options={[
+                { value: "expense", label: t("directionExpense") },
+                { value: "income", label: t("directionIncome") },
+              ]}
+            />
+          </FieldGroup>
+        </form>
+      </div>
 
       <Modal
         open={renameTarget !== null}
@@ -197,9 +228,11 @@ export default function CategoriesSettingsPage() {
             }}
           />
         </div>
-        <button type="button" className="btn btn--primary" onClick={() => void submitRename()}>
-          {tCommon("save")}
-        </button>
+        <div className="ui-modal__actions">
+          <button type="button" className="btn btn--primary" onClick={() => void submitRename()}>
+            {tCommon("save")}
+          </button>
+        </div>
       </Modal>
 
       <Modal
@@ -214,29 +247,31 @@ export default function CategoriesSettingsPage() {
         {stillReferenced !== null && (
           <p>{t("stillReferencedBody", { count: stillReferenced.count })}</p>
         )}
-        <button
-          type="button"
-          className="btn btn--primary"
-          onClick={() => {
-            if (stillReferenced) {
-              setRenameTarget(stillReferenced.category);
-              setRenameValue(stillReferenced.category.name);
-            }
-            setStillReferenced(null);
-          }}
-        >
-          {t("renameSubmit")}
-        </button>
-        <button
-          type="button"
-          className="btn btn--ghost"
-          onClick={() => {
-            setStillReferenced(null);
-          }}
-        >
-          {tCommon("cancel")}
-        </button>
+        <div className="ui-modal__actions">
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => {
+              if (stillReferenced) {
+                setRenameTarget(stillReferenced.category);
+                setRenameValue(stillReferenced.category.name);
+              }
+              setStillReferenced(null);
+            }}
+          >
+            {t("renameSubmit")}
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => {
+              setStillReferenced(null);
+            }}
+          >
+            {tCommon("cancel")}
+          </button>
+        </div>
       </Modal>
-    </section>
+    </>
   );
 }

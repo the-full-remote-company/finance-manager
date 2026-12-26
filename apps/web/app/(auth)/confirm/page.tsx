@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@finance/ui";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -96,71 +97,73 @@ function ConfirmForm() {
 
   if (refused) {
     return (
-      <div>
-        <h1>{t("title")}</h1>
-        <p role="alert">{tErrors("tokenInvalid")}</p>
+      <>
+        <Card>
+          <div className="ui-stack">
+            <h1>{t("title")}</h1>
+            <p role="alert">{tErrors("tokenInvalid")}</p>
 
-        {resendSent ? (
-          <p role="status">{t("resendSent")}</p>
-        ) : (
-          <form onSubmit={(event) => void handleResend(event)} noValidate>
-            <div className="field">
-              <label htmlFor={emailId}>{t("resendEmailLabel")}</label>
-              <input
-                id={emailId}
-                type="email"
-                autoComplete="email"
-                required
-                value={resendEmail}
-                aria-invalid={resendError === null ? undefined : true}
-                aria-describedby={resendError === null ? undefined : `${emailId}-error`}
-                onChange={(event) => {
-                  setResendEmail(event.target.value);
-                }}
-              />
-              {resendError === null ? null : (
-                <p id={`${emailId}-error`} role="alert">
-                  {resendError}
-                </p>
-              )}
-            </div>
-            <button type="submit" className="btn btn--primary btn--block" disabled={resending}>
-              {resending ? t("resendingButton") : t("resendButton")}
-            </button>
-          </form>
-        )}
-
-        <p>
-          <Link href="/sign-in" className="btn btn--ghost btn--block">
-            {t("switchToSignIn")}
-          </Link>
-        </p>
-      </div>
+            {resendSent ? (
+              <p role="status">{t("resendSent")}</p>
+            ) : (
+              <form className="ui-stack" onSubmit={(event) => void handleResend(event)} noValidate>
+                <div className="field">
+                  <label htmlFor={emailId}>{t("resendEmailLabel")}</label>
+                  <input
+                    id={emailId}
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={resendEmail}
+                    aria-invalid={resendError === null ? undefined : true}
+                    aria-describedby={resendError === null ? undefined : `${emailId}-error`}
+                    onChange={(event) => {
+                      setResendEmail(event.target.value);
+                    }}
+                  />
+                  {resendError === null ? null : (
+                    <p id={`${emailId}-error`} role="alert">
+                      {resendError}
+                    </p>
+                  )}
+                </div>
+                <button type="submit" className="btn btn--primary btn--block" disabled={resending}>
+                  {resending ? t("resendingButton") : t("resendButton")}
+                </button>
+              </form>
+            )}
+          </div>
+        </Card>
+        <Link href="/sign-in" className="btn btn--ghost btn--block auth__other">
+          {t("switchToSignIn")}
+        </Link>
+      </>
     );
   }
 
   return (
-    <div>
-      <h1>{t("title")}</h1>
-      <p>{t("instructions")}</p>
+    <>
+      <Card>
+        <div className="ui-stack">
+          <h1>{t("title")}</h1>
+          <p>{t("instructions")}</p>
 
-      {genericError ? <p role="alert">{tErrors("generic")}</p> : null}
+          {genericError ? <p role="alert">{tErrors("generic")}</p> : null}
 
-      <button
-        type="button"
-        className="btn btn--primary btn--block"
-        onClick={() => void handleConfirm()}
-        disabled={confirming}
-      >
-        {confirming ? t("confirming") : t("confirmButton")}
-      </button>
-
-      <p>
-        <Link href="/sign-in" className="btn btn--ghost btn--block">
-          {t("switchToSignIn")}
-        </Link>
-      </p>
-    </div>
+          <button
+            type="button"
+            className="btn btn--primary btn--block"
+            onClick={() => void handleConfirm()}
+            disabled={confirming}
+          >
+            {confirming ? t("confirming") : t("confirmButton")}
+          </button>
+        </div>
+      </Card>
+      <Link href="/sign-in" className="btn btn--ghost btn--block auth__other">
+        {t("switchToSignIn")}
+      </Link>
+    </>
   );
 }
 

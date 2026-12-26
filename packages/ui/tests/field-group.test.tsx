@@ -48,4 +48,23 @@ describe("FieldGroup", () => {
     const texts = html.split(/<[^>]+>/).filter((text) => text !== "");
     expect(texts).toEqual(["Zahlung", "Konto", "Rhythmus"]);
   });
+
+  it("puts an introduction above the fields, and a message and buttons below them", () => {
+    const html = renderToStaticMarkup(
+      <FieldGroup
+        title="Konto löschen"
+        intro="Unwiderruflich."
+        actions={<button type="submit">Löschen</button>}
+      >
+        {select("reason", "Grund")}
+      </FieldGroup>,
+    );
+    const texts = html.split(/<[^>]+>/).filter((text) => text !== "");
+    expect(texts).toEqual(["Konto löschen", "Unwiderruflich.", "Grund", "Löschen"]);
+  });
+
+  it("has no empty place for them if there are none", () => {
+    const html = renderToStaticMarkup(<FieldGroup title="Zahlung">x</FieldGroup>);
+    expect(html).not.toMatch(/ui-field-group__(intro|actions)/);
+  });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@finance/ui";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
@@ -114,121 +115,124 @@ export default function RegisterPage() {
 
   if (succeeded) {
     return (
-      <div>
-        <h1>{t("successTitle")}</h1>
-        <p>{t("successMessage")}</p>
-        <p>
-          <strong>{email}</strong>
-        </p>
-        {resendFeedback === null ? null : <p role="status">{resendFeedback}</p>}
-        <button
-          type="button"
-          className="btn btn--primary btn--block"
-          onClick={() => void handleResend()}
-          disabled={resending}
-        >
-          {resending ? t("resendingButton") : t("resendButton")}
-        </button>
-        <p>
-          <Link href="/sign-in" className="btn btn--ghost btn--block">
-            {t("switchToSignIn")}
-          </Link>
-        </p>
-      </div>
+      <>
+        <Card>
+          <div className="ui-stack">
+            <h1>{t("successTitle")}</h1>
+            <p>{t("successMessage")}</p>
+            <p>
+              <strong>{email}</strong>
+            </p>
+            {resendFeedback === null ? null : <p role="status">{resendFeedback}</p>}
+            <button
+              type="button"
+              className="btn btn--primary btn--block"
+              onClick={() => void handleResend()}
+              disabled={resending}
+            >
+              {resending ? t("resendingButton") : t("resendButton")}
+            </button>
+          </div>
+        </Card>
+        <Link href="/sign-in" className="btn btn--ghost btn--block auth__other">
+          {t("switchToSignIn")}
+        </Link>
+      </>
     );
   }
 
   const throttled = retryAfterSeconds !== null && retryAfterSeconds > 0;
 
   return (
-    <form onSubmit={(event) => void handleSubmit(event)} noValidate>
-      <h1>{t("title")}</h1>
+    <>
+      <Card>
+        <form className="ui-stack" onSubmit={(event) => void handleSubmit(event)} noValidate>
+          <h1>{t("title")}</h1>
 
-      <div className="field">
-        <label htmlFor={displayNameId}>{t("displayNameLabel")}</label>
-        <input
-          id={displayNameId}
-          ref={displayNameRef}
-          type="text"
-          autoComplete="name"
-          required
-          value={displayName}
-          aria-invalid={fieldErrors["displayName"] === undefined ? undefined : true}
-          aria-describedby={
-            fieldErrors["displayName"] === undefined ? undefined : `${displayNameId}-error`
-          }
-          onChange={(event) => {
-            setDisplayName(event.target.value);
-          }}
-        />
-        {fieldErrors["displayName"] === undefined ? null : (
-          <p id={`${displayNameId}-error`} role="alert">
-            {fieldErrors["displayName"]}
-          </p>
-        )}
-      </div>
+          <div className="field">
+            <label htmlFor={displayNameId}>{t("displayNameLabel")}</label>
+            <input
+              id={displayNameId}
+              ref={displayNameRef}
+              type="text"
+              autoComplete="name"
+              required
+              value={displayName}
+              aria-invalid={fieldErrors["displayName"] === undefined ? undefined : true}
+              aria-describedby={
+                fieldErrors["displayName"] === undefined ? undefined : `${displayNameId}-error`
+              }
+              onChange={(event) => {
+                setDisplayName(event.target.value);
+              }}
+            />
+            {fieldErrors["displayName"] === undefined ? null : (
+              <p id={`${displayNameId}-error`} role="alert">
+                {fieldErrors["displayName"]}
+              </p>
+            )}
+          </div>
 
-      <div className="field">
-        <label htmlFor={emailId}>{t("emailLabel")}</label>
-        <input
-          id={emailId}
-          ref={emailRef}
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          aria-invalid={fieldErrors["email"] === undefined ? undefined : true}
-          aria-describedby={fieldErrors["email"] === undefined ? undefined : `${emailId}-error`}
-          onChange={(event) => {
-            setEmail(event.target.value);
-          }}
-        />
-        {fieldErrors["email"] === undefined ? null : (
-          <p id={`${emailId}-error`} role="alert">
-            {fieldErrors["email"]}
-          </p>
-        )}
-      </div>
+          <div className="field">
+            <label htmlFor={emailId}>{t("emailLabel")}</label>
+            <input
+              id={emailId}
+              ref={emailRef}
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              aria-invalid={fieldErrors["email"] === undefined ? undefined : true}
+              aria-describedby={fieldErrors["email"] === undefined ? undefined : `${emailId}-error`}
+              onChange={(event) => {
+                setEmail(event.target.value);
+              }}
+            />
+            {fieldErrors["email"] === undefined ? null : (
+              <p id={`${emailId}-error`} role="alert">
+                {fieldErrors["email"]}
+              </p>
+            )}
+          </div>
 
-      <div className="field">
-        <label htmlFor={passwordId}>{t("passwordLabel")}</label>
-        <input
-          id={passwordId}
-          ref={passwordRef}
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={12}
-          value={password}
-          aria-invalid={fieldErrors["password"] === undefined ? undefined : true}
-          aria-describedby={`${passwordId}-hint${fieldErrors["password"] === undefined ? "" : ` ${passwordId}-error`}`}
-          onChange={(event) => {
-            setPassword(event.target.value);
-          }}
-        />
-        <p id={`${passwordId}-hint`}>{t("passwordHint")}</p>
-        {fieldErrors["password"] === undefined ? null : (
-          <p id={`${passwordId}-error`} role="alert">
-            {fieldErrors["password"]}
-          </p>
-        )}
-      </div>
+          <div className="field">
+            <label htmlFor={passwordId}>{t("passwordLabel")}</label>
+            <input
+              id={passwordId}
+              ref={passwordRef}
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={12}
+              value={password}
+              aria-invalid={fieldErrors["password"] === undefined ? undefined : true}
+              aria-describedby={`${passwordId}-hint${fieldErrors["password"] === undefined ? "" : ` ${passwordId}-error`}`}
+              onChange={(event) => {
+                setPassword(event.target.value);
+              }}
+            />
+            <p id={`${passwordId}-hint`}>{t("passwordHint")}</p>
+            {fieldErrors["password"] === undefined ? null : (
+              <p id={`${passwordId}-error`} role="alert">
+                {fieldErrors["password"]}
+              </p>
+            )}
+          </div>
 
-      {formError === null ? null : <p role="alert">{formError}</p>}
+          {formError === null ? null : <p role="alert">{formError}</p>}
 
-      <button
-        type="submit"
-        className="btn btn--primary btn--block"
-        disabled={submitting || throttled}
-      >
-        {submitting ? t("submitting") : t("submit")}
-      </button>
-
-      <p>
-        <Link href="/sign-in" className="btn btn--ghost btn--block">
-          {t("switchToSignIn")}
-        </Link>
-      </p>
-    </form>
+          <button
+            type="submit"
+            className="btn btn--primary btn--block"
+            disabled={submitting || throttled}
+          >
+            {submitting ? t("submitting") : t("submit")}
+          </button>
+        </form>
+      </Card>
+      <Link href="/sign-in" className="btn btn--ghost btn--block auth__other">
+        {t("switchToSignIn")}
+      </Link>
+    </>
   );
 }

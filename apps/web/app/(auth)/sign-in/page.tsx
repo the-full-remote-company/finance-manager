@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@finance/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -108,68 +109,69 @@ export default function SignInPage() {
   }
 
   return (
-    <form onSubmit={(event) => void handleSubmit(event)} noValidate>
-      <h1>{t("title")}</h1>
+    <>
+      <Card>
+        <form className="ui-stack" onSubmit={(event) => void handleSubmit(event)} noValidate>
+          <h1>{t("title")}</h1>
 
-      <div className="field">
-        <label htmlFor={emailId}>{t("emailLabel")}</label>
-        <input
-          id={emailId}
-          ref={emailRef}
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => {
-            setEmail(event.target.value);
-          }}
-        />
-      </div>
+          <div className="field">
+            <label htmlFor={emailId}>{t("emailLabel")}</label>
+            <input
+              id={emailId}
+              ref={emailRef}
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+              }}
+            />
+          </div>
 
-      <div className="field">
-        <label htmlFor={passwordId}>{t("passwordLabel")}</label>
-        <input
-          id={passwordId}
-          ref={passwordRef}
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(event) => {
-            setPassword(event.target.value);
-          }}
-        />
-      </div>
+          <div className="field">
+            <label htmlFor={passwordId}>{t("passwordLabel")}</label>
+            <input
+              id={passwordId}
+              ref={passwordRef}
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+              }}
+            />
+          </div>
 
-      {formError === null ? null : (
-        <div role="alert">
-          <p>{formError}</p>
-          {unconfirmedEmail && (
-            <button
-              type="button"
-              className="btn btn--secondary btn--block"
-              onClick={() => void handleResendConfirmation()}
-              disabled={resending}
-            >
-              {resending ? t("resendingButton") : t("resendButton")}
-            </button>
+          {formError === null ? null : (
+            <div role="alert" className="ui-stack">
+              <p>{formError}</p>
+              {unconfirmedEmail && (
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--block"
+                  onClick={() => void handleResendConfirmation()}
+                  disabled={resending}
+                >
+                  {resending ? t("resendingButton") : t("resendButton")}
+                </button>
+              )}
+            </div>
           )}
-        </div>
-      )}
 
-      <button
-        type="submit"
-        className="btn btn--primary btn--block"
-        disabled={submitting || throttled}
-      >
-        {submitting ? t("submitting") : t("submit")}
-      </button>
-
-      <p>
-        <Link href="/register" className="btn btn--ghost btn--block">
-          {t("switchToRegister")}
-        </Link>
-      </p>
-    </form>
+          <button
+            type="submit"
+            className="btn btn--primary btn--block"
+            disabled={submitting || throttled}
+          >
+            {submitting ? t("submitting") : t("submit")}
+          </button>
+        </form>
+      </Card>
+      <Link href="/register" className="btn btn--ghost btn--block auth__other">
+        {t("switchToRegister")}
+      </Link>
+    </>
   );
 }
