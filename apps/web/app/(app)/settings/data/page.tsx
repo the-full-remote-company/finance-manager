@@ -1,5 +1,6 @@
 "use client";
 
+import { Card, FieldGroup, PageHeader } from "@finance/ui";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState, type SubmitEvent } from "react";
@@ -96,63 +97,73 @@ export default function DataRightsPage() {
   if (!ready) return null;
 
   return (
-    <section>
-      <h1>{t("title")}</h1>
+    <>
+      <PageHeader title={t("title")} />
 
-      <section aria-labelledby="export-heading">
-        <h2 id="export-heading">{t("exportTitle")}</h2>
-        <p>{t("exportDescription")}</p>
-        {exportError !== null && <p role="alert">{exportError}</p>}
-        <button
-          type="button"
-          className="btn btn--secondary"
-          onClick={() => {
-            void handleExport();
-          }}
-          disabled={exporting}
-        >
-          {exporting ? t("exporting") : t("exportSubmit")}
-        </button>
-      </section>
+      <div className="settings-cards">
+        <section aria-labelledby="export-heading">
+          <Card title={<span id="export-heading">{t("exportTitle")}</span>}>
+            <div className="ui-stack">
+              <p>{t("exportDescription")}</p>
+              {exportError !== null && <p role="alert">{exportError}</p>}
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => {
+                  void handleExport();
+                }}
+                disabled={exporting}
+              >
+                {exporting ? t("exporting") : t("exportSubmit")}
+              </button>
+            </div>
+          </Card>
+        </section>
 
-      <section aria-labelledby="delete-heading">
-        <h2 id="delete-heading">{t("deleteTitle")}</h2>
-        <p>{t("deleteWarning")}</p>
         <form onSubmit={(event) => void handleDelete(event)} noValidate>
-          <div className="field">
-            <label htmlFor={passwordId}>{t("deletePasswordLabel")}</label>
-            <input
-              id={passwordId}
-              type="password"
-              value={password}
-              required
-              onChange={(event) => {
-                setPassword(event.target.value);
-              }}
-            />
-          </div>
-          <div className="field">
-            <label htmlFor={confirmationId}>{t("deleteConfirmationLabel")}</label>
-            <input
-              id={confirmationId}
-              type="text"
-              value={confirmation}
-              required
-              onChange={(event) => {
-                setConfirmation(event.target.value);
-              }}
-            />
-          </div>
-          {deleteError !== null && <p role="alert">{deleteError}</p>}
-          <button
-            type="submit"
-            className="btn btn--primary btn--block max-lg:mt-2"
-            disabled={deleting}
+          <FieldGroup
+            title={t("deleteTitle")}
+            intro={t("deleteWarning")}
+            actions={
+              <>
+                {deleteError !== null && (
+                  <p role="alert" className="form-error">
+                    {deleteError}
+                  </p>
+                )}
+                <button type="submit" className="btn btn--secondary ui-removes" disabled={deleting}>
+                  {deleting ? t("deleting") : t("deleteSubmit")}
+                </button>
+              </>
+            }
           >
-            {deleting ? t("deleting") : t("deleteSubmit")}
-          </button>
+            <div className="field">
+              <label htmlFor={passwordId}>{t("deletePasswordLabel")}</label>
+              <input
+                id={passwordId}
+                type="password"
+                value={password}
+                required
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                }}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor={confirmationId}>{t("deleteConfirmationLabel")}</label>
+              <input
+                id={confirmationId}
+                type="text"
+                value={confirmation}
+                required
+                onChange={(event) => {
+                  setConfirmation(event.target.value);
+                }}
+              />
+            </div>
+          </FieldGroup>
         </form>
-      </section>
-    </section>
+      </div>
+    </>
   );
 }

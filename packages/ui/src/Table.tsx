@@ -27,7 +27,7 @@ export interface TableProps<Row> {
  * tabular data with named columns a screen reader must announce as such
  * (Article IV).
  *
- * On a phone its rows are stacked (`.data-table` in the app's `globals.css`).
+ * On a phone its rows are stacked (`.data-table` in `styles/components.css`).
  * The roles are written out, because some browsers drop the meaning of a table
  * when its display changes (feature 007, research R11).
  */

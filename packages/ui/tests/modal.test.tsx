@@ -23,4 +23,20 @@ describe("Modal", () => {
     expect(html).toContain('aria-label="Schließen"');
     expect(html).toContain("Inhalt");
   });
+
+  it("has its button to close at the end, so that the first field gets the focus", () => {
+    const html = renderToStaticMarkup(
+      <Modal
+        open
+        onClose={() => undefined}
+        titleId="edit-title"
+        title="Bearbeiten"
+        closeLabel="Schließen"
+      >
+        <input id="name" />
+      </Modal>,
+    );
+    expect(html.indexOf("<input")).toBeGreaterThan(html.indexOf("</h2>"));
+    expect(html.indexOf("<button")).toBeGreaterThan(html.indexOf("<input"));
+  });
 });

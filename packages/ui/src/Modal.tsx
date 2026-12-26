@@ -44,6 +44,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
+      className="ui-modal"
       aria-labelledby={titleId}
       onClose={onClose}
       onCancel={(event) => {
@@ -54,12 +55,12 @@ export function Modal({
       }}
     >
       <h2 id={titleId}>{title}</h2>
-      {children}
-      {/* `.btn` sets only a minimum height, and "×" alone is narrower than 44 px. */}
+      <div className="ui-modal__body">{children}</div>
+      {/* Drawn beside the title, but last in the page: the first field gets the
+          focus when the dialog opens. */}
       <button
         type="button"
-        className="btn btn--ghost"
-        style={{ minWidth: "var(--touch-min)" }}
+        className="btn btn--ghost ui-modal__close"
         aria-label={closeLabel}
         onClick={onClose}
       >
