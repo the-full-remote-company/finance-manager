@@ -36,6 +36,45 @@ describe("ListRow", () => {
   });
 });
 
+describe("ListRow with details and a link", () => {
+  const entry = (
+    <ListRow
+      name="Miete"
+      details="Girokonto"
+      detail="monatl."
+      amount="-900,00 €"
+      link={{ label: "Bearbeiten", render: (props) => <a href="/miete" {...props} /> }}
+    />
+  );
+
+  it("reads name, details, mark, amount and link in this order", () => {
+    expect(texts(renderToStaticMarkup(entry))).toEqual([
+      "Miete",
+      "Girokonto",
+      "monatl.",
+      "-900,00 €",
+      "Bearbeiten",
+    ]);
+  });
+
+  it("gives the link the name for its place on a phone, where it is the whole row", () => {
+    const html = renderToStaticMarkup(entry);
+    expect(html).toMatch(
+      /<a href="\/miete" class="[^"]*ui-list-row__link[^"]*" data-name="Miete">/,
+    );
+    expect(html.match(/<(a|button)\b/g)).toHaveLength(1);
+  });
+
+  it("shows a name that is cut off on a computer to the mouse", () => {
+    expect(renderToStaticMarkup(entry)).toContain('title="Miete"');
+  });
+
+  it("has no empty place for details or a link that are not given", () => {
+    const html = renderToStaticMarkup(<ListRow name="Miete" amount="1" />);
+    expect(html).not.toMatch(/ui-list-row__(main|details|link)|ui-list-row--/);
+  });
+});
+
 describe("Card with the end of a row", () => {
   it("shows the percentage before the total, and only with one", () => {
     expect(

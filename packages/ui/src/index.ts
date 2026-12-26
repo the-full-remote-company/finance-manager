@@ -15,7 +15,8 @@ export { ShareBar, type ShareBarProps, type SharePart } from "./ShareBar.js";
 export { Summary, type SummaryProps, type SummaryFigure } from "./Summary.js";
 export { MonthNav, type MonthNavProps } from "./MonthNav.js";
 export { ViewSwitch, type ViewSwitchProps } from "./ViewSwitch.js";
-export { ListRow, type ListRowProps } from "./ListRow.js";
+export { ListRow, type ListRowProps, type ListRowLinkProps } from "./ListRow.js";
+export { FieldGroup, type FieldGroupProps } from "./FieldGroup.js";
 export {
   OutlookChart,
   type OutlookChartProps,

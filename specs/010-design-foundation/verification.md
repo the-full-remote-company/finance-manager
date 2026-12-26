@@ -25,6 +25,13 @@ Recorded results, one part per phase. The database `finance` was not used.
 | End-to-end, phone and computer | 660 pass, 4 skipped, 0 fail |
 | Images and amounts (`screens/`), taken once | Same script and data as before |
 
+`main` at `c46b5a5`, 2026-12-25, before the first change of phase 4.
+
+| Tests | Result |
+|---|---|
+| End-to-end, phone and computer | 687 pass, 4 skipped, 1 fail: the unstable test in `docs/known-e2e-failures.md` |
+| Images and amounts (`screens/`), taken once | Same script and data as before |
+
 ## Results
 
 ### Phase 1: navigation and basic parts, 2026-12-23
@@ -217,16 +224,91 @@ their height. It now measures after the whole page is laid out.
 - **`Card` has a small note** beside its title.
 - **Forced colours**: the stripes and the line are drawn in the colours of the system, because fills disappear there.
 
+### Phase 4: commitments and transfers, 2026-12-25
+
+**Seen to fail first** (T041), against `main`: 21 of 22 fail.
+
+| Test | Reason |
+|---|---|
+| Commitment list | No cards |
+| Three groups, order of the fields | No groups, another order |
+| Amounts beside the form | They stand below it at 1280 pixels |
+| Months in words, transfers like the other pages | "2027-01", no shared month selection |
+| What removes something | The same colour as "Bearbeiten" |
+| One card per destination | No cards |
+| Checks of quickstart step 3, forced colours on or off | No cards |
+| The same with 200 % text | Parts cut off on the list, the opened commitment and, on a computer, the transfers. The new commitment already fitted |
+
+**Amounts** (SC-004): all 192 amounts per width are the same as on `main`, for a month with a surplus and
+one with a shortfall, in both views, at 390, 768 and 1280 pixels. The total of a transfer destination now
+stands beside its name instead of below its rows.
+
+**Existing tests that were changed.** They check what they checked before.
+
+| Test | Change |
+|---|---|
+| `support/amount-entry.ts`, `support/layout.ts`, `feature-005-edit-amount`, `feature-006-commitment-list`, `feature-006-direction`, `feature-007-layout`, `feature-007-months`, `feature-007-names`, `feature-007-new-commitment`, `feature-010-twelve-months`, `us2-capture` | New places only. `feature-006-direction` and `feature-010-twelve-months` are not named in T047, but they look for the old classes too |
+| `feature-007-commitments` | New places. "The letter icon is hidden on a phone" is gone with the icon (FR-005). `feature-010-commitments` checks instead that no width has one. The sign that an entry opens is an icon instead of "›" |
+| `feature-007-remaining` | New places. Months of single amounts in words |
+| `us8-amount-history` | Chooses the month by its name in words. Not named in T047 |
+| `design-system-contract.test.ts` and `scripts/verify-design-system.mjs` | 12 instead of 17 classes: `list`, `row`, `row__main`, `row__s` and `row__t` of the design system are not used any more |
+
+**Checks**
+
+| Check | Result |
+|---|---|
+| Unit tests | 464 pass |
+| Integration and isolation tests | 280 and 61 pass |
+| End-to-end, phone and computer | 731 pass, 4 skipped, 1 fail, see below |
+| Types, code, boundaries, styles, format | No finding. Boundaries in a copy without build output |
+| `verify:design`, `verify:design-system`, image pins, OpenAPI | No finding, OpenAPI unchanged |
+| Production build | Builds and starts |
+
+The failure is the unstable test in `docs/known-e2e-failures.md`, `us3-offline`, "a save attempt offline
+...". In the complete run on `main` the same test failed with the same message. Repeated 24 times each on
+its own, it passes every time, on `main` and with this change.
+
+**Keyboard pass**, by script in Chromium, at 1280 and 390 pixels:
+
+- Commitments: after the navigation "Neue Verpflichtung", then one stop per entry.
+- Opened commitment: the fields in the order of the image, "Änderungen speichern", then for each amount "Bearbeiten" and "Entfernen", the form for a new amount, and the same for single months. On a phone "Verpflichtungen", the way back, comes before the fields.
+- New commitment: the same fields, with "Betrag in Euro" as the last one of "Zahlung".
+- Transfers: "Vorheriger Monat", "Nächster Monat". The Enter key changes the month, and the focus stays on the arrow.
+- Every stop has a visible focus frame. The calendar inside a date field is drawn by the browser itself, as before.
+
+**Screen reader: open, for the owner.** An agent cannot do it. With VoiceOver on a Mac (Cmd+F5):
+
+1. Open "Verpflichtungen" and go to the list of headings (Ctrl+Option+U). Expected: "Verpflichtungen", "Einnahmen" and every category.
+2. Read one entry. Expected: name, accounts, rhythm, amount, "Bearbeiten". No single letter before the name.
+3. Open a commitment and go through the fields with Tab. Expected: "Grunddaten", "Zahlung" and "Vertrag" are announced as groups when their first field is reached.
+4. Go on to the amounts. Expected: "Betrag ab … bearbeiten", then "Entfernen". Months are read in words.
+5. Open "Überweisungen". Expected: each account as a heading, then "Gesamtbetrag Zielkonto" with the amount.
+6. On the phone: swipe through "Verpflichtungen". Expected: one target per entry, "Miete Bearbeiten".
+
+### Decisions in phase 4
+
+- **Texts of today stay** where an image differs without a requirement: "monatl." instead of "monatlich", "Betrag" instead of "Abweichender Betrag", dates without "ab", and the mark "Anteil".
+- **"Betrag hinzufügen"** stood above the form and on its button. The heading is now only for screen readers, as in the image. "Gesamt" is no row any more, as in phase 2.
+- **"Frist endet bald"** has the red of the design system, as in the image, and stands beside the deadline at every width.
+- **Date and amount stand beside each other** if "September 2026" and an amount fit, otherwise below each other, for example at 1024 pixels.
+- **Cards have less inner distance below 360 pixels**, so that a choice of 30 letters still fits into its field.
+- **Text of 200 % on a screen of 320 pixels**: buttons and fields have less inner distance, so that a complete date and every button fit.
+
+### Finding outside the spec
+
+**The accounts on the transfers page have no fixed order.** The same data can show them in another order
+after a change. It was the same before this feature, and FR-012 names only categories and commitments. Not
+changed here.
+
 ## Handover
 
-For phase 4:
+For phase 5:
 
-- **`ListRow`** has name, detail, amount and what stands below. Commitments and transfers need more, such as accounts, an action or the whole entry as a link: add it there.
-- **`MonthNav`** replaces `.transfers-month`. Its rules for phones stand in `globals.css`, because they depend on the top bar. The name of the navigation is a property: transfers has its own.
-- **`MonthHeader`** in `_components` is for pages with a view. Transfers needs month and title only.
-- **Month inside `PageHeader`**: on a phone neither the header nor its actions are a box there, so that the month stays in view while scrolling.
+- **`FieldGroup`** is for the forms of accounts, categories and sign in, if they need a named group. `.amount-form` in `globals.css` shows how fields stand beside each other in a small card.
+- **`.ui-removes`** in `components.css` marks buttons that delete or remove something (FR-017). Accounts, categories and data management still need it.
+- **`ListRow`** can have `details` below the name and a `link`, which on a phone covers the row.
+- **`Card` without a title** holds what a page says when it is empty.
+- **`Table`** is also the list of the twelve months, with distances and lines of its own (`.ui-outlook__list` in `components.css`). When it gets its new look, those rules may become unnecessary.
+- **`Modal`** is unchanged, so the dialog "Betrag bearbeiten" still looks as before.
 
-- **`Table`** is also the list of the twelve months, with distances and lines of its own (`.ui-outlook__list` in `components.css`). When phase 5 gives `Table` its new look, those rules may become unnecessary.
-- **`Card`** can have a `note` beside its title.
-
-Still old on purpose: `.cl-*`, `.transfers-month`, `.data-table*` and everything on the pages of phases 4 and 5.
+Still old on purpose: `.data-table*`, dialogs, and everything on the pages of phase 5.

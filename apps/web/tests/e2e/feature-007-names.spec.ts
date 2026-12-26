@@ -164,7 +164,7 @@ test("Feature 007: names of categories and sections open too", async ({ page }) 
   for (const [path, place] of [
     ["/dashboard", ".ui-list-row__name"],
     ["/plan", ".ui-card__header .name"],
-    ["/commitments", ".cl-section__title"],
+    ["/commitments", ".ui-card__header .name"],
   ] as const) {
     await page.goto(path);
     const button = page.locator(place).getByRole("button", { name: CATEGORY, exact: true });

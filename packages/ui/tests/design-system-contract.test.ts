@@ -26,13 +26,8 @@ const CONSUMED_CLASSES = [
   "btn--primary",
   "btn--secondary",
   "field",
-  "list",
   "num",
   "pill",
-  "row",
-  "row__main",
-  "row__s",
-  "row__t",
   "seg",
 ];
 
@@ -64,7 +59,7 @@ describe("design system class contract", () => {
     expect(pattern.test(css), `.${className} is missing from @tfrc/product`).toBe(true);
   });
 
-  it("consumes exactly the 17 classes this app uses", () => {
-    expect(CONSUMED_CLASSES).toHaveLength(17);
+  it("consumes exactly the 12 classes this app uses", () => {
+    expect(CONSUMED_CLASSES).toHaveLength(12);
   });
 });

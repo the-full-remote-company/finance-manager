@@ -48,10 +48,10 @@ test.describe("US2: capture what I am committed to (Story 2)", () => {
     await page.goto("/commitments");
     // Spec 003 (Phase 3) replaced the table with one card per category: the
     // category is the card's title, every other field is in the row.
-    const section = page.locator(".cl-section").filter({
-      has: page.locator(".cl-section__title", { hasText: "Wohnen" }),
+    const section = page.locator(".ui-card").filter({
+      has: page.locator(".ui-card__header", { hasText: "Wohnen" }),
     });
-    const row = section.locator(".cl-row").filter({ hasText: "Miete" });
+    const row = section.locator(".ui-list-row").filter({ hasText: "Miete" });
     await expect(row).toBeVisible();
     await expect(row.getByText("Miete", { exact: true })).toBeVisible();
     await expect(row.getByText("Girokonto", { exact: true })).toBeVisible();
@@ -130,7 +130,7 @@ test.describe("US2: capture what I am committed to (Story 2)", () => {
     await page.getByLabel("Betrag in Euro").fill("950,00");
     await page.getByRole("button", { name: "Verpflichtung anlegen" }).click();
     await page.waitForURL("**/commitments");
-    await expect(page.locator(".cl-row").getByText("Miete", { exact: true })).toBeVisible();
+    await expect(page.locator(".ui-list-row").getByText("Miete", { exact: true })).toBeVisible();
 
     const elapsedSeconds = (Date.now() - start) / 1000;
     expect(elapsedSeconds, `took ${elapsedSeconds.toFixed(1)}s`).toBeLessThan(60);

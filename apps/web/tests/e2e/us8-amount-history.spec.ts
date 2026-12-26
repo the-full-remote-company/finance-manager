@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectNoSeriousA11yViolations } from "../support/a11y.js";
+import { formatMonthLong } from "../../lib/format-month.js";
 import { registerAndConfirm } from "../support/account.js";
 
 /**
@@ -186,7 +187,7 @@ test.describe("US8: amounts that change over time (Story 8)", () => {
     await expect(page.getByRole("heading", { name: "Monatsüberschreibungen" })).toBeVisible();
 
     // Select current month in the override dropdown and set amount to 0
-    await page.locator("#override-month").selectOption({ label: cur });
+    await page.locator("#override-month").selectOption({ label: formatMonthLong(cur) });
     const overrideInput = page.locator("input.num").last();
     await overrideInput.fill("0,00");
     await page.getByRole("button", { name: "Überschreiben" }).click();

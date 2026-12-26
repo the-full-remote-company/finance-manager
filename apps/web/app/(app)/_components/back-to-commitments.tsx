@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@finance/ui";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -11,7 +12,7 @@ export function BackToCommitments() {
   const t = useTranslations("commitments.form");
   return (
     <Link href="/commitments" className="back-link lg:hidden">
-      <span aria-hidden="true">‹</span>
+      <Icon name="previous" />
       {t("backToList")}
     </Link>
   );

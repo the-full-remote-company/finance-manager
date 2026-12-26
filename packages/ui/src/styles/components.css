@@ -133,6 +133,68 @@ h3 {
   font-weight: 600;
 }
 
+/* With details below the name, the amount stands in the middle beside both. */
+.ui-list-row__line:has(> .ui-list-row__main) {
+  align-items: center;
+}
+
+.ui-list-row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-list-row__main > .ui-list-row__name {
+  display: block;
+}
+
+.ui-list-row__details {
+  min-width: 0;
+  color: var(--app-text-muted);
+  font-size: var(--step-sm);
+}
+
+/* The link has the room of its word, so amounts stand below each other. */
+.ui-list-row__link {
+  flex-shrink: 0;
+  margin-right: calc(-1 * var(--space-3));
+  padding-inline: var(--space-3);
+  text-decoration: none;
+}
+
+.ui-list-row--linked {
+  transition: background var(--duration-fast);
+}
+
+.ui-list-row--linked:hover {
+  background: var(--color-surface-sunken);
+}
+
+/* Fields that belong together: two columns, on a phone one */
+.ui-field-group + .ui-field-group {
+  margin-top: var(--space-5);
+}
+
+.ui-field-group__fields {
+  display: grid;
+  align-items: start;
+  gap: var(--space-4);
+}
+
+/* A field takes the width of its column, however long its content is. */
+.ui-field-group__fields > * {
+  min-width: 0;
+}
+
+/* Not a letter in a line, which would leave a space below it. */
+.ui-field-group textarea {
+  display: block;
+}
+
+/* Deletes or removes something. Its word says so too (FR-017). */
+.ui-removes {
+  color: var(--color-danger-fg);
+}
+
 /* Fills of a bar and of the samples beside its words. Forced colours remove the
    fills and draw the transparent borders. */
 .ui-tone--strong,
@@ -551,6 +613,16 @@ h3 {
   }
 }
 
+@media (width >= 48rem) {
+  .ui-field-group__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ui-list-row__link-mark {
+    display: none;
+  }
+}
+
 /* Title of the page and its actions. Below 64rem the top bar shows the title,
    and the app keeps the `<h1>` for screen readers only. */
 .ui-page-header {
@@ -686,6 +758,68 @@ h3 {
     min-width: 0;
   }
 
+  /* Details below name and amount, across the full width */
+  .ui-list-row__main {
+    display: contents;
+  }
+
+  .ui-list-row__details {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  /* With a link: the name / mark and amount / details, and the sign that it
+     opens at the end. */
+  .ui-card > .ui-list-row--linked {
+    position: relative;
+    padding-right: var(--space-10);
+  }
+
+  .ui-list-row--linked :is(.ui-list-row__name, .ui-row-end) {
+    flex-basis: 100%;
+  }
+
+  .ui-list-row--linked .ui-row-end {
+    justify-content: space-between;
+  }
+
+  .ui-list-row--linked .ui-row-end__amount {
+    margin-left: auto;
+  }
+
+  /* The link lies over the whole row, so a tap anywhere opens it. */
+  .ui-list-row__link {
+    position: absolute;
+    inset: 0;
+    justify-content: flex-end;
+    margin: 0;
+    border-radius: 0;
+    color: var(--app-text-muted);
+  }
+
+  .ui-list-row__link:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .ui-list-row__link::before {
+    content: attr(data-name) " ";
+  }
+
+  .ui-list-row__link::before,
+  .ui-list-row__link-text {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ui-list-row__link-mark {
+    display: flex;
+  }
+
   .ui-summary__amount {
     flex-basis: calc((100% - var(--space-4)) / 2);
   }
@@ -701,6 +835,19 @@ h3 {
   color: var(--color-info-fg);
   font-size: var(--step-sm);
   font-weight: 600;
+}
+
+/* The narrowest phones: a choice of 30 letters fits into its field (feature 007). */
+@media (width < 22.5rem) {
+  .ui-card__header,
+  .ui-card__body,
+  .ui-card > .ui-list-row {
+    padding-inline: var(--space-3);
+  }
+
+  .ui-card > .ui-list-row--linked {
+    padding-right: var(--space-10);
+  }
 }
 
 /* Only with enlarged text (feature 007): at the usual size, no phone is this
@@ -719,5 +866,15 @@ h3 {
   /* An amount of eight digits stays complete. */
   .ui-row-end__amount .amt {
     font-size: min(var(--step-body), 6.5vw);
+  }
+
+  .ui-card__header,
+  .ui-card__body,
+  .ui-card > .ui-list-row {
+    padding-inline: var(--space-2);
+  }
+
+  .ui-card > .ui-list-row--linked {
+    padding-right: var(--space-8);
   }
 }

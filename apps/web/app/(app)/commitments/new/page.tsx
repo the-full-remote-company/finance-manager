@@ -1,6 +1,6 @@
 "use client";
 
-import { AmountField, DatePicker, Select } from "@finance/ui";
+import { AmountField, DatePicker, FieldGroup, PageHeader, Select } from "@finance/ui";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState, type SubmitEvent } from "react";
@@ -134,153 +134,153 @@ export default function NewCommitmentPage() {
   return (
     <>
       <BackToCommitments />
+      <PageHeader title={t("title")} />
       <form onSubmit={(event) => void handleSubmit(event)} noValidate>
-        <h1>{t("title")}</h1>
-
-        <div className="field">
-          <label htmlFor={nameId}>{t("nameLabel")}</label>
-          <input
-            id={nameId}
-            type="text"
-            required
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-          />
-        </div>
-
-        <Select
-          id="commitment-direction"
-          label={t("directionLabel")}
-          value={direction}
-          onChange={(value) => {
-            const next = value === "income" ? "income" : "expense";
-            setDirection(next);
-            if (next === "income") setKind("expense");
-          }}
-          options={[
-            { value: "expense", label: t("directionExpense") },
-            { value: "income", label: t("directionIncome") },
-          ]}
-        />
-
-        {direction === "expense" && (
-          <Select
-            id="commitment-kind"
-            label={t("kindLabel")}
-            value={kind}
-            onChange={(value) => {
-              setKind(value === "reserve" ? "reserve" : "expense");
-            }}
-            options={[
-              { value: "expense", label: t("kindExpense") },
-              { value: "reserve", label: t("kindReserve") },
-            ]}
-          />
-        )}
-
-        <Select
-          id="commitment-category"
-          label={t("categoryLabel")}
-          value={categoryId}
-          onChange={setCategoryId}
-          options={categories.map((category) => ({ value: category.id, label: category.name }))}
-        />
-
-        <Select
-          id="commitment-source-account"
-          label={t("sourceAccountLabel")}
-          value={sourceAccountId}
-          onChange={setSourceAccountId}
-          options={accounts.map((account) => ({ value: account.id, label: account.name }))}
-        />
-
-        <Select
-          id="commitment-transfer-account"
-          label={t("transferAccountLabel")}
-          value={transferAccountId}
-          onChange={setTransferAccountId}
-          options={[
-            { value: "", label: t("transferAccountNone") },
-            ...accounts.map((account) => ({ value: account.id, label: account.name })),
-          ]}
-        />
-
-        <Select
-          id="commitment-rhythm"
-          label={t("rhythmLabel")}
-          value={rhythm}
-          onChange={(value) => {
-            setRhythm(value as Rhythm);
-          }}
-          options={[
-            { value: "monthly", label: tRhythm("monthly") },
-            { value: "quarterly", label: tRhythm("quarterly") },
-            { value: "half_yearly", label: tRhythm("half_yearly") },
-            { value: "yearly", label: tRhythm("yearly") },
-            { value: "one_off", label: tRhythm("one_off") },
-          ]}
-        />
-
-        {rhythm !== "monthly" && (
+        <FieldGroup title={t("groupBasics")}>
           <div className="field">
-            <label htmlFor="commitment-anchor-month">{t("anchorMonthLabel")}</label>
+            <label htmlFor={nameId}>{t("nameLabel")}</label>
             <input
-              id="commitment-anchor-month"
-              type="month"
+              id={nameId}
+              type="text"
               required
-              value={anchorMonth}
+              value={name}
               onChange={(event) => {
-                setAnchorMonth(event.target.value);
+                setName(event.target.value);
               }}
             />
           </div>
-        )}
-
-        <DatePicker
-          id="commitment-start-date"
-          label={t("startDateLabel")}
-          value={startDate}
-          onChange={setStartDate}
-        />
-        <DatePicker
-          id="commitment-end-date"
-          label={t("endDateLabel")}
-          value={endDate}
-          onChange={setEndDate}
-        />
-
-        <DatePicker
-          id="commitment-notice-deadline"
-          label={t("noticeDeadlineLabel")}
-          value={noticeDeadline}
-          onChange={setNoticeDeadline}
-        />
-
-        <div className="field">
-          <label htmlFor="commitment-description">{t("descriptionLabel")}</label>
-          <textarea
-            id="commitment-description"
-            value={description}
-            onChange={(event) => {
-              setDescription(event.target.value);
-            }}
+          <Select
+            id="commitment-category"
+            label={t("categoryLabel")}
+            value={categoryId}
+            onChange={setCategoryId}
+            options={categories.map((category) => ({ value: category.id, label: category.name }))}
           />
-        </div>
+          <Select
+            id="commitment-direction"
+            label={t("directionLabel")}
+            value={direction}
+            onChange={(value) => {
+              const next = value === "income" ? "income" : "expense";
+              setDirection(next);
+              if (next === "income") setKind("expense");
+            }}
+            options={[
+              { value: "expense", label: t("directionExpense") },
+              { value: "income", label: t("directionIncome") },
+            ]}
+          />
+          {direction === "expense" && (
+            <Select
+              id="commitment-kind"
+              label={t("kindLabel")}
+              value={kind}
+              onChange={(value) => {
+                setKind(value === "reserve" ? "reserve" : "expense");
+              }}
+              options={[
+                { value: "expense", label: t("kindExpense") },
+                { value: "reserve", label: t("kindReserve") },
+              ]}
+            />
+          )}
+        </FieldGroup>
 
-        <AmountField
-          {...initialAmount.fieldProps}
-          id={amountId}
-          label={t("amountLabel")}
-          required
-        />
+        <FieldGroup title={t("groupPayment")}>
+          <Select
+            id="commitment-source-account"
+            label={t("sourceAccountLabel")}
+            value={sourceAccountId}
+            onChange={setSourceAccountId}
+            options={accounts.map((account) => ({ value: account.id, label: account.name }))}
+          />
+          <Select
+            id="commitment-transfer-account"
+            label={t("transferAccountLabel")}
+            value={transferAccountId}
+            onChange={setTransferAccountId}
+            options={[
+              { value: "", label: t("transferAccountNone") },
+              ...accounts.map((account) => ({ value: account.id, label: account.name })),
+            ]}
+          />
+          <Select
+            id="commitment-rhythm"
+            label={t("rhythmLabel")}
+            value={rhythm}
+            onChange={(value) => {
+              setRhythm(value as Rhythm);
+            }}
+            options={[
+              { value: "monthly", label: tRhythm("monthly") },
+              { value: "quarterly", label: tRhythm("quarterly") },
+              { value: "half_yearly", label: tRhythm("half_yearly") },
+              { value: "yearly", label: tRhythm("yearly") },
+              { value: "one_off", label: tRhythm("one_off") },
+            ]}
+          />
+          {rhythm !== "monthly" && (
+            <div className="field">
+              <label htmlFor="commitment-anchor-month">{t("anchorMonthLabel")}</label>
+              <input
+                id="commitment-anchor-month"
+                type="month"
+                required
+                value={anchorMonth}
+                onChange={(event) => {
+                  setAnchorMonth(event.target.value);
+                }}
+              />
+            </div>
+          )}
+          <DatePicker
+            id="commitment-start-date"
+            label={t("startDateLabel")}
+            value={startDate}
+            onChange={setStartDate}
+          />
+          <AmountField
+            {...initialAmount.fieldProps}
+            id={amountId}
+            label={t("amountLabel")}
+            required
+          />
+        </FieldGroup>
 
-        {formError !== null && <p role="alert">{formError}</p>}
+        <FieldGroup title={t("groupContract")}>
+          <DatePicker
+            id="commitment-end-date"
+            label={t("endDateLabel")}
+            value={endDate}
+            onChange={setEndDate}
+          />
+          <DatePicker
+            id="commitment-notice-deadline"
+            label={t("noticeDeadlineLabel")}
+            value={noticeDeadline}
+            onChange={setNoticeDeadline}
+          />
+          <div className="field">
+            <label htmlFor="commitment-description">{t("descriptionLabel")}</label>
+            <textarea
+              id="commitment-description"
+              value={description}
+              onChange={(event) => {
+                setDescription(event.target.value);
+              }}
+            />
+          </div>
+        </FieldGroup>
+
+        {formError !== null && (
+          <p role="alert" className="form-error">
+            {formError}
+          </p>
+        )}
 
         <button
           type="submit"
-          className="btn btn--primary btn--block"
+          className="btn btn--primary form-submit"
           disabled={submitting || choices !== "loaded"}
         >
           {choices === "loading" ? tCommon("loading") : submitting ? t("submitting") : t("submit")}

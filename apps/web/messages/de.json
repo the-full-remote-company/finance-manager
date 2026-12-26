@@ -198,6 +198,9 @@
     },
     "form": {
       "title": "Neue Verpflichtung",
+      "groupBasics": "Grunddaten",
+      "groupPayment": "Zahlung",
+      "groupContract": "Vertrag",
       "nameLabel": "Name",
       "directionLabel": "Richtung",
       "directionIncome": "Einnahme",
@@ -272,7 +275,6 @@
     "horizonBoundaryFirst": "Dies ist der früheste verfügbare Monat.",
     "horizonBoundaryLast": "Dies ist der späteste verfügbare Monat.",
     "empty": "In diesem Monat sind keine Beträge an ein Zielkonto weiterzuleiten.",
-    "totalLabel": "Gesamt",
     "fromLabel": "Von",
     "shareLabel": "Anteil",
     "amountLabel": "Überweisung",

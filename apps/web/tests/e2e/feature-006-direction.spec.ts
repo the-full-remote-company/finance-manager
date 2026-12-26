@@ -117,7 +117,7 @@ test.describe("Feature 006: the amounts of a commitment", () => {
 
     await expect(storedAmounts(history(page))).toHaveText(INCOME[0]);
     await expect(storedAmounts(overrides(page))).toHaveText(INCOME[1]);
-    await expectNoSeriousA11yViolations(page, "amounts of an income", ".list");
+    await expectNoSeriousA11yViolations(page, "amounts of an income", ".commitment-edit__amounts");
   });
 
   test("an expense looks as before", async ({ page, request }) => {

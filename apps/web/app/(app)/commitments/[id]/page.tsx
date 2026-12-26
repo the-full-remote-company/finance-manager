@@ -1,10 +1,20 @@
 "use client";
 
-import { Amount, AmountField, DatePicker, Select } from "@finance/ui";
+import {
+  Amount,
+  AmountField,
+  Card,
+  DatePicker,
+  FieldGroup,
+  ListRow,
+  PageHeader,
+  Select,
+} from "@finance/ui";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useState, type SubmitEvent } from "react";
 import { formatDate } from "../../../../lib/format-date.js";
+import { formatMonthLong } from "../../../../lib/format-month.js";
 import { toAppClientError, trpc } from "../../../../lib/trpc/browser.js";
 import { useAmountField } from "../../../../lib/use-amount-field.js";
 import { useRequireSession } from "../../../../lib/use-require-session.js";
@@ -311,8 +321,10 @@ export default function EditCommitmentPage() {
     return (
       <>
         <BackToCommitments />
-        <h1 className="sr-only">{t("editTitle")}</h1>
-        <p role="alert">{tErrors("generic")}</p>
+        <PageHeader title={t("editTitle")} />
+        <Card>
+          <p role="alert">{tErrors("generic")}</p>
+        </Card>
       </>
     );
   }
@@ -324,289 +336,312 @@ export default function EditCommitmentPage() {
       {storedName.length > COMPLETE_IN_LIST ? (
         <p className="complete-name lg:hidden">{storedName}</p>
       ) : null}
-      <form onSubmit={(event) => void handleSubmit(event)} noValidate>
-        <h1>{t("editTitle")}</h1>
-
-        <div className="field">
-          <label htmlFor={nameId}>{t("nameLabel")}</label>
-          <input
-            id={nameId}
-            type="text"
-            required
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-          />
-        </div>
-
-        <Select
-          id="commitment-direction"
-          label={t("directionLabel")}
-          value={direction}
-          onChange={(value) => {
-            const next = value === "income" ? "income" : "expense";
-            setDirection(next);
-            if (next === "income") setKind("expense");
-          }}
-          options={[
-            { value: "expense", label: t("directionExpense") },
-            { value: "income", label: t("directionIncome") },
-          ]}
-        />
-
-        {direction === "expense" && (
-          <Select
-            id="commitment-kind"
-            label={t("kindLabel")}
-            value={kind}
-            onChange={(value) => {
-              setKind(value === "reserve" ? "reserve" : "expense");
-            }}
-            options={[
-              { value: "expense", label: t("kindExpense") },
-              { value: "reserve", label: t("kindReserve") },
-            ]}
-          />
-        )}
-
-        <Select
-          id="commitment-category"
-          label={t("categoryLabel")}
-          value={categoryId}
-          onChange={setCategoryId}
-          options={categories.map((category) => ({ value: category.id, label: category.name }))}
-        />
-
-        <Select
-          id="commitment-source-account"
-          label={t("sourceAccountLabel")}
-          value={sourceAccountId}
-          onChange={setSourceAccountId}
-          options={accounts.map((account) => ({ value: account.id, label: account.name }))}
-        />
-
-        <Select
-          id="commitment-transfer-account"
-          label={t("transferAccountLabel")}
-          value={transferAccountId}
-          onChange={setTransferAccountId}
-          options={[
-            { value: "", label: t("transferAccountNone") },
-            ...accounts.map((account) => ({ value: account.id, label: account.name })),
-          ]}
-        />
-
-        <Select
-          id="commitment-rhythm"
-          label={t("rhythmLabel")}
-          value={rhythm}
-          onChange={(value) => {
-            setRhythm(value as Rhythm);
-          }}
-          options={[
-            { value: "monthly", label: tRhythm("monthly") },
-            { value: "quarterly", label: tRhythm("quarterly") },
-            { value: "half_yearly", label: tRhythm("half_yearly") },
-            { value: "yearly", label: tRhythm("yearly") },
-            { value: "one_off", label: tRhythm("one_off") },
-          ]}
-        />
-
-        {rhythm !== "monthly" && (
-          <div className="field">
-            <label htmlFor="commitment-anchor-month">{t("anchorMonthLabel")}</label>
-            <input
-              id="commitment-anchor-month"
-              type="month"
-              required
-              value={anchorMonth}
-              onChange={(event) => {
-                setAnchorMonth(event.target.value);
-              }}
-            />
-          </div>
-        )}
-
-        <DatePicker
-          id="commitment-start-date"
-          label={t("startDateLabel")}
-          value={startDate}
-          onChange={setStartDate}
-        />
-        <DatePicker
-          id="commitment-end-date"
-          label={t("endDateLabel")}
-          value={endDate}
-          onChange={setEndDate}
-        />
-
-        <DatePicker
-          id="commitment-notice-deadline"
-          label={t("noticeDeadlineLabel")}
-          value={noticeDeadline}
-          onChange={setNoticeDeadline}
-        />
-
-        <div className="field">
-          <label htmlFor="commitment-description">{t("descriptionLabel")}</label>
-          <textarea
-            id="commitment-description"
-            value={description}
-            onChange={(event) => {
-              setDescription(event.target.value);
-            }}
-          />
-        </div>
-
-        {formError !== null && <p role="alert">{formError}</p>}
-
-        <button type="submit" className="btn btn--primary btn--block" disabled={submitting}>
-          {submitting ? t("editSubmitting") : t("editSubmit")}
-        </button>
-      </form>
-
-      {/* T140: Amount history panel */}
-      <section aria-labelledby="amounts-heading">
-        <h2 id="amounts-heading">{tAmounts("historyTitle")}</h2>
-
-        {amountError !== null && <p role="alert">{amountError}</p>}
-
-        <div className="list">
-          {amounts.map((entry) => (
-            <div className="row amount-row" key={entry.id}>
-              <div className="row__main">
-                <div className="row__t">{formatDate(entry.effectiveFrom)}</div>
-              </div>
-              <Amount
-                value={{ minor: BigInt(entry.amount.minor), currency: entry.amount.currency }}
-                direction={storedDirection}
-                directionLabel={
-                  storedDirection === "income" ? t("directionIncome") : tAmounts("amountLabel")
-                }
+      <PageHeader title={t("editTitle")} />
+      <div className="commitment-edit">
+        <form onSubmit={(event) => void handleSubmit(event)} noValidate>
+          <FieldGroup title={t("groupBasics")}>
+            <div className="field">
+              <label htmlFor={nameId}>{t("nameLabel")}</label>
+              <input
+                id={nameId}
+                type="text"
+                required
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value);
+                }}
               />
-              <span className="amount-row__actions md:contents">
-                <button
-                  type="button"
-                  className="btn btn--ghost"
-                  aria-label={tAmounts("editActionLabel", {
-                    date: formatDate(entry.effectiveFrom),
-                  })}
-                  onClick={() => {
-                    setEditedAmount({
-                      id: entry.id,
-                      minor: entry.amount.minor,
-                      since: formatDate(entry.effectiveFrom),
-                    });
-                  }}
-                >
-                  {tAmounts("editAction")}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--ghost"
-                  onClick={() => void handleRemoveAmount(entry.id)}
-                >
-                  {tAmounts("removeAction")}
-                </button>
-              </span>
             </div>
-          ))}
-        </div>
+            <Select
+              id="commitment-category"
+              label={t("categoryLabel")}
+              value={categoryId}
+              onChange={setCategoryId}
+              options={categories.map((category) => ({ value: category.id, label: category.name }))}
+            />
+            <Select
+              id="commitment-direction"
+              label={t("directionLabel")}
+              value={direction}
+              onChange={(value) => {
+                const next = value === "income" ? "income" : "expense";
+                setDirection(next);
+                if (next === "income") setKind("expense");
+              }}
+              options={[
+                { value: "expense", label: t("directionExpense") },
+                { value: "income", label: t("directionIncome") },
+              ]}
+            />
+            {direction === "expense" && (
+              <Select
+                id="commitment-kind"
+                label={t("kindLabel")}
+                value={kind}
+                onChange={(value) => {
+                  setKind(value === "reserve" ? "reserve" : "expense");
+                }}
+                options={[
+                  { value: "expense", label: t("kindExpense") },
+                  { value: "reserve", label: t("kindReserve") },
+                ]}
+              />
+            )}
+          </FieldGroup>
 
-        <form onSubmit={(event) => void handleAddAmount(event)} noValidate>
-          <h3>{tAmounts("addTitle")}</h3>
-          <DatePicker
-            id="new-amount-effective-from"
-            label={tAmounts("effectiveFromLabel")}
-            value={newEffectiveFrom}
-            onChange={setNewEffectiveFrom}
-          />
-          <AmountField {...newAmount.fieldProps} id={newAmountId} label={tAmounts("amountLabel")} />
-          <button
-            type="submit"
-            className="btn btn--secondary btn--block"
-            disabled={addingAmount || newEffectiveFrom.length === 0}
-          >
-            {tAmounts("addSubmit")}
+          <FieldGroup title={t("groupPayment")}>
+            <Select
+              id="commitment-source-account"
+              label={t("sourceAccountLabel")}
+              value={sourceAccountId}
+              onChange={setSourceAccountId}
+              options={accounts.map((account) => ({ value: account.id, label: account.name }))}
+            />
+            <Select
+              id="commitment-transfer-account"
+              label={t("transferAccountLabel")}
+              value={transferAccountId}
+              onChange={setTransferAccountId}
+              options={[
+                { value: "", label: t("transferAccountNone") },
+                ...accounts.map((account) => ({ value: account.id, label: account.name })),
+              ]}
+            />
+            <Select
+              id="commitment-rhythm"
+              label={t("rhythmLabel")}
+              value={rhythm}
+              onChange={(value) => {
+                setRhythm(value as Rhythm);
+              }}
+              options={[
+                { value: "monthly", label: tRhythm("monthly") },
+                { value: "quarterly", label: tRhythm("quarterly") },
+                { value: "half_yearly", label: tRhythm("half_yearly") },
+                { value: "yearly", label: tRhythm("yearly") },
+                { value: "one_off", label: tRhythm("one_off") },
+              ]}
+            />
+            {rhythm !== "monthly" && (
+              <div className="field">
+                <label htmlFor="commitment-anchor-month">{t("anchorMonthLabel")}</label>
+                <input
+                  id="commitment-anchor-month"
+                  type="month"
+                  required
+                  value={anchorMonth}
+                  onChange={(event) => {
+                    setAnchorMonth(event.target.value);
+                  }}
+                />
+              </div>
+            )}
+            <DatePicker
+              id="commitment-start-date"
+              label={t("startDateLabel")}
+              value={startDate}
+              onChange={setStartDate}
+            />
+          </FieldGroup>
+
+          <FieldGroup title={t("groupContract")}>
+            <DatePicker
+              id="commitment-end-date"
+              label={t("endDateLabel")}
+              value={endDate}
+              onChange={setEndDate}
+            />
+            <DatePicker
+              id="commitment-notice-deadline"
+              label={t("noticeDeadlineLabel")}
+              value={noticeDeadline}
+              onChange={setNoticeDeadline}
+            />
+            <div className="field">
+              <label htmlFor="commitment-description">{t("descriptionLabel")}</label>
+              <textarea
+                id="commitment-description"
+                value={description}
+                onChange={(event) => {
+                  setDescription(event.target.value);
+                }}
+              />
+            </div>
+          </FieldGroup>
+
+          {formError !== null && (
+            <p role="alert" className="form-error">
+              {formError}
+            </p>
+          )}
+
+          <button type="submit" className="btn btn--primary form-submit" disabled={submitting}>
+            {submitting ? t("editSubmitting") : t("editSubmit")}
           </button>
         </form>
-      </section>
 
-      {/* T140: Override editor */}
-      {dueMonths.length > 0 && (
-        <section aria-labelledby="overrides-heading">
-          <h2 id="overrides-heading">{tOverrides("title")}</h2>
+        {/* Each amount keeps a form of its own, so they stand beside the main form. */}
+        <div className="commitment-edit__amounts">
+          {/* T140: Amount history panel */}
+          <section aria-labelledby="amounts-heading">
+            <Card title={<span id="amounts-heading">{tAmounts("historyTitle")}</span>}>
+              {amountError !== null && (
+                <p role="alert" className="form-error">
+                  {amountError}
+                </p>
+              )}
 
-          {overrideError !== null && <p role="alert">{overrideError}</p>}
-
-          {overrides.length > 0 ? (
-            <div className="list">
-              {overrides.map((entry) => (
-                <div className="row amount-row" key={entry.id}>
-                  <div className="row__main">
-                    <div className="row__t">{entry.month}</div>
-                  </div>
-                  <Amount
-                    value={{
-                      minor: BigInt(entry.amount.minor),
-                      currency: entry.amount.currency,
-                    }}
-                    direction={storedDirection}
-                    directionLabel={
-                      storedDirection === "income"
-                        ? t("directionIncome")
-                        : tOverrides("amountLabel")
-                    }
-                  />
-                  <span className="amount-row__actions md:contents">
+              {amounts.map((entry) => (
+                <ListRow
+                  key={entry.id}
+                  name={formatDate(entry.effectiveFrom)}
+                  amount={
+                    <Amount
+                      value={{ minor: BigInt(entry.amount.minor), currency: entry.amount.currency }}
+                      direction={storedDirection}
+                      directionLabel={
+                        storedDirection === "income"
+                          ? t("directionIncome")
+                          : tAmounts("amountLabel")
+                      }
+                    />
+                  }
+                >
+                  <div className="amount-actions">
                     <button
                       type="button"
                       className="btn btn--ghost"
-                      onClick={() => void handleRemoveOverride(entry.id)}
+                      aria-label={tAmounts("editActionLabel", {
+                        date: formatDate(entry.effectiveFrom),
+                      })}
+                      onClick={() => {
+                        setEditedAmount({
+                          id: entry.id,
+                          minor: entry.amount.minor,
+                          since: formatDate(entry.effectiveFrom),
+                        });
+                      }}
                     >
-                      {tOverrides("removeAction")}
+                      {tAmounts("editAction")}
                     </button>
-                  </span>
-                </div>
+                    <button
+                      type="button"
+                      className="btn btn--ghost ui-removes"
+                      onClick={() => void handleRemoveAmount(entry.id)}
+                    >
+                      {tAmounts("removeAction")}
+                    </button>
+                  </div>
+                </ListRow>
               ))}
-            </div>
-          ) : (
-            <p>{tOverrides("empty")}</p>
-          )}
 
-          <form onSubmit={(event) => void handleSetOverride(event)} noValidate>
-            <div className="field">
-              <label htmlFor="override-month">{tOverrides("monthLabel")}</label>
-              <select
-                id="override-month"
-                value={overrideMonth}
-                onChange={(event) => {
-                  setOverrideMonth(event.target.value);
-                }}
+              <form
+                className="amount-form"
+                onSubmit={(event) => void handleAddAmount(event)}
+                noValidate
               >
-                {dueMonths.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <AmountField
-              {...overrideAmount.fieldProps}
-              id={overrideAmountId}
-              label={tOverrides("amountLabel")}
-            />
-            <button
-              type="submit"
-              className="btn btn--secondary btn--block"
-              disabled={settingOverride}
-            >
-              {tOverrides("setSubmit")}
-            </button>
-          </form>
-        </section>
-      )}
+                {/* The button below the fields says the same to the eye. */}
+                <h3 className="sr-only">{tAmounts("addTitle")}</h3>
+                <DatePicker
+                  id="new-amount-effective-from"
+                  label={tAmounts("effectiveFromLabel")}
+                  value={newEffectiveFrom}
+                  onChange={setNewEffectiveFrom}
+                />
+                <AmountField
+                  {...newAmount.fieldProps}
+                  id={newAmountId}
+                  label={tAmounts("amountLabel")}
+                />
+                <div className="amount-form__actions">
+                  <button
+                    type="submit"
+                    className="btn btn--secondary"
+                    disabled={addingAmount || newEffectiveFrom.length === 0}
+                  >
+                    {tAmounts("addSubmit")}
+                  </button>
+                </div>
+              </form>
+            </Card>
+          </section>
+
+          {/* T140: Override editor */}
+          {dueMonths.length > 0 && (
+            <section aria-labelledby="overrides-heading">
+              <Card title={<span id="overrides-heading">{tOverrides("title")}</span>}>
+                {overrideError !== null && (
+                  <p role="alert" className="form-error">
+                    {overrideError}
+                  </p>
+                )}
+
+                {overrides.length > 0 ? (
+                  overrides.map((entry) => (
+                    <ListRow
+                      key={entry.id}
+                      name={formatMonthLong(entry.month)}
+                      amount={
+                        <Amount
+                          value={{
+                            minor: BigInt(entry.amount.minor),
+                            currency: entry.amount.currency,
+                          }}
+                          direction={storedDirection}
+                          directionLabel={
+                            storedDirection === "income"
+                              ? t("directionIncome")
+                              : tOverrides("amountLabel")
+                          }
+                        />
+                      }
+                    >
+                      <div className="amount-actions">
+                        <button
+                          type="button"
+                          className="btn btn--ghost ui-removes"
+                          onClick={() => void handleRemoveOverride(entry.id)}
+                        >
+                          {tOverrides("removeAction")}
+                        </button>
+                      </div>
+                    </ListRow>
+                  ))
+                ) : (
+                  <p>{tOverrides("empty")}</p>
+                )}
+
+                <form
+                  className="amount-form"
+                  onSubmit={(event) => void handleSetOverride(event)}
+                  noValidate
+                >
+                  <Select
+                    id="override-month"
+                    label={tOverrides("monthLabel")}
+                    value={overrideMonth}
+                    onChange={setOverrideMonth}
+                    options={dueMonths.map((month) => ({
+                      value: month,
+                      label: formatMonthLong(month),
+                    }))}
+                  />
+                  <AmountField
+                    {...overrideAmount.fieldProps}
+                    id={overrideAmountId}
+                    label={tOverrides("amountLabel")}
+                  />
+                  <div className="amount-form__actions">
+                    <button type="submit" className="btn btn--secondary" disabled={settingOverride}>
+                      {tOverrides("setSubmit")}
+                    </button>
+                  </div>
+                </form>
+              </Card>
+            </section>
+          )}
+        </div>
+      </div>
 
       <EditAmountDialog
         amount={editedAmount}
