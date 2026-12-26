@@ -203,8 +203,8 @@ description: "Task list for 010-design-foundation"
 
 ### Final comparison
 
-- [ ] T057 Go through SC-001 to SC-008 and record each result in `specs/010-design-foundation/verification.md`. The owner compares the 12 pages with the images, on a computer and on the own phone
-- [ ] T058 Set the status of `spec.md` to implemented, as the owner decides, and close the pull request as described under "Done"
+- [ ] T057 _(SC-002 to SC-008 are recorded, the comparison by the owner is open)_ Go through SC-001 to SC-008 and record each result in `specs/010-design-foundation/verification.md`. The owner compares the 12 pages with the images, on a computer and on the own phone
+- [x] T058 Set the status of `spec.md` to implemented, as the owner decides, and close the pull request as described under "Done"
 
 ---
 
