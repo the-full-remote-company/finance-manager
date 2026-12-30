@@ -1,0 +1,81 @@
+{
+  "name": "Feature branches",
+  "target": "branch",
+  "source_type": "Repository",
+  "source": "the-full-remote-company/finance-manager",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": ["refs/heads/feature/**"]
+    }
+  },
+  "rules": [
+    {
+      "type": "non_fast_forward"
+    },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": false,
+        "required_reviewers": [],
+        "require_code_owner_review": false,
+        "dismissal_restriction": {
+          "enabled": false,
+          "allowed_actors": []
+        },
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": false,
+        "require_extra_approval_for_unattributed_changes": true,
+        "allowed_merge_methods": ["merge", "squash", "rebase"]
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": true,
+        "required_status_checks": [
+          {
+            "context": "Type check"
+          },
+          {
+            "context": "Code check"
+          },
+          {
+            "context": "Style check"
+          },
+          {
+            "context": "Formatting"
+          },
+          {
+            "context": "Container image pins"
+          },
+          {
+            "context": "Unit tests and coverage floors"
+          },
+          {
+            "context": "Integration and cross-tenant isolation"
+          },
+          {
+            "context": "Design system contract"
+          },
+          {
+            "context": "OpenAPI document is generated, not hand-maintained"
+          },
+          {
+            "context": "End-to-end and accessibility"
+          },
+          {
+            "context": "Self-hosted build boots against the container database"
+          },
+          {
+            "context": "Dependency vulnerability scan"
+          }
+        ]
+      }
+    }
+  ],
+  "bypass_actors": []
+}

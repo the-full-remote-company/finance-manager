@@ -39,7 +39,17 @@ export function createPool(options: PoolOptions = {}): pg.Pool {
       "DATABASE_URL is not set: the application must connect as the non-owner `app` role",
     );
   }
-  return new pg.Pool({ connectionString, max: options.max ?? 10 });
+  const pool = new pg.Pool({ connectionString, max: options.max ?? 10 });
+  // A hosted database closes idle connections, for example when it goes to
+  // sleep. The pool has already removed the connection when it reports this,
+  // and the next query opens a new one. Without a listener, Node ends the
+  // process. Only the code is logged: the error itself can carry the address
+  // and the password of the database (Article VIII).
+  pool.on("error", (error: Error & { code?: unknown }) => {
+    const code = typeof error.code === "string" ? error.code : "unknown";
+    console.error(`[db] idle connection lost (${code})`);
+  });
+  return pool;
 }
 
 export function createDatabase(pool: pg.Pool): Database {
