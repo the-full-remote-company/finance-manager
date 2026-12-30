@@ -392,9 +392,9 @@ passed in the second run.
 | SC-007, parts and replacements | Each part of FR-031 exists once. Found and joined: the name of the app with its sign (navigation and sign in), the lines and distances of tables. Each replacement is defined once, in `globals.css`. Every row of `PROMOTE.md` was compared with the code |
 | SC-008, checks | All pass, apart from the unstable test in `docs/known-e2e-failures.md`. No new exception |
 
-**Still open before the feature counts as implemented**: the owner's comparison (SC-001), the
-screen-reader passes of phases 1 to 5, for none of which a result was reported, and the status of
-`spec.md` (T058).
+**Implemented**, as the owner decided on 2026-12-26 (T058). Two checks are still open, both for the
+owner: the comparison of the 12 pages (SC-001), and the screen-reader passes of phases 1 to 5, for none
+of which a result was reported.
 
 ## Handover
 

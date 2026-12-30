@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Approved on 2026-12-23
+**Status**: Implemented on 2026-12-26 (approved on 2026-12-23). Still open, for the owner: the comparison of the 12 pages with the images (SC-001) and the screen-reader passes of phases 1 to 5, see [verification.md](./verification.md).
 
 **Input**: The owner asked for the design of the finance manager, in the direction of Finanzfluss
 Copilot (2026-12-23). Feature 007 left the look to this specification on purpose.
