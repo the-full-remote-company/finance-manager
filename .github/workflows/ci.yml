@@ -221,6 +221,11 @@ jobs:
           done
           echo "the self-hosted build did not answer within 120s"
           exit 1
+      # Last, because it replaces the build that the step above has started.
+      # Needs no account and no key. A file missing from this build does not
+      # show in the self-hosted one (feature 012, FR-005).
+      - name: Build for Vercel and look for the password library
+        run: pnpm verify:vercel-build
 
   audit:
     name: Dependency vulnerability scan

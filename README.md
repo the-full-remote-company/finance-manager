@@ -202,6 +202,7 @@ pnpm verify:design-system  # No copied design-system CSS + class contract test
 pnpm openapi:check       # Regenerates OpenAPI doc and diffs it
 pnpm test:e2e            # Playwright (needs running app)
 pnpm build               # Production build
+pnpm verify:vercel-build # Builds as Vercel does and looks for the password library (no account needed)
 ```
 
 If you change the tRPC router, regenerate the committed OpenAPI document:

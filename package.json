@@ -27,7 +27,9 @@
     "db:reset": "pnpm --filter @finance/db reset",
     "db:seed:dev": "pnpm --filter @finance/db seed:dev",
     "db:verify:generated-columns": "pnpm --filter @finance/db verify:generated-columns",
-    "verify": "pnpm typecheck && pnpm lint && pnpm format && pnpm verify:image-pins && pnpm test:unit && pnpm test:integration && pnpm test:isolation && pnpm verify:design && pnpm verify:design-system && pnpm openapi:check && pnpm test:e2e && pnpm build",
+    "vercel": "pnpm dlx vercel@69.8.0",
+    "verify:vercel-build": "node ./scripts/verify-vercel-build.mjs",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format && pnpm verify:image-pins && pnpm test:unit && pnpm test:integration && pnpm test:isolation && pnpm verify:design && pnpm verify:design-system && pnpm openapi:check && pnpm test:e2e && pnpm build && pnpm verify:vercel-build",
     "verify:image-pins": "node ./scripts/verify-image-pins.mjs"
   },
   "devDependencies": {
