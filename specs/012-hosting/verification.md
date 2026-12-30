@@ -26,7 +26,7 @@ PostgreSQL 16, an owner role without superuser rights, but with `CREATEDB`, `CRE
 
 ### Local checks, 2026-12-30
 
-`main` at `4110144` with the changes of this phase. Separate databases, PostgreSQL 16.
+`main` at `4110144` with the changes of this phase, and the scan again after pull request 17. Separate databases, PostgreSQL 16.
 
 | Check | Result |
 |---|---|
@@ -36,7 +36,7 @@ PostgreSQL 16, an owner role without superuser rights, but with `CREATEDB`, `CRE
 | End-to-end, phone and computer | No test fails in the final setting. In a first run, 10 failed because the local server used another cookie name than CI. They pass with the right one |
 | `verify:design`, `verify:design-system`, OpenAPI | No finding, OpenAPI unchanged |
 | Production build and build for Vercel | Pass |
-| Dependency vulnerability scan | **Fails**, also on `main`: `minimatch` below 11.0.25, reported since today. Not caused by this feature |
+| Dependency vulnerability scan | No finding, after `minimatch` was updated in `main` (pull request 17) |
 
 The commands ran one by one, not through `pnpm verify`.
 
