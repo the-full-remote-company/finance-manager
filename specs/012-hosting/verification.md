@@ -42,7 +42,21 @@ The commands ran one by one, not through `pnpm verify`.
 
 ### The trial at Neon and Vercel
 
-Not run yet. It starts with the merge of pull request 1 into `feature/012-hosting`.
+First run, 2026-12-30: stopped at the check of the keys, because the address of the database was the pooled one.
+
+Second run, 2026-12-31, 00:48 to 01:05 in Berlin: **passed, but on PostgreSQL 18.7.** The plan and `setup.md` say 17.
+
+| Check | Result |
+|---|---|
+| Database changes as Neon's owner role | Applied |
+| Rights | The owner role has `BYPASSRLS`, `app` does not |
+| Isolation tests through the pooled address (FR-004) | 61 of 61 pass, none skipped |
+| Build uploaded to Vercel | Online, password library included |
+| Region of the server function (FR-002) | `fra1`. The request came from the USA and arrived in `cle1` |
+| Create an account, sign in | Work |
+| First page after 11 minutes without use (SC-003) | 1.8 seconds |
+| First sign-in after it, without a second try | Works, 4.6 seconds. The database had slept |
+| Clean-up | Database `trial` and Vercel project deleted, the final database is empty |
 
 ## Handover
 
@@ -50,3 +64,7 @@ Not run yet. It starts with the merge of pull request 1 into `feature/012-hostin
 - `pnpm run vercel` is the Vercel CLI, pinned in the `package.json`. Dependabot does not update it. Its own dependencies are not in the lockfile, so give it only the keys that a step needs.
 - `create-app-role.sql` and `verify-roles.sql` are meant for the release too. The role `app` exists once per Neon project and stays after the trial. Its rights in the final database do not: run `create-app-role.sql` there before the first database changes.
 - `trial.yml` and `scripts/trial/` are removed in phase 2 (T038).
+- `pg_dump` 17 refuses a server with version 18. The copies (T034) use the container with 17, so Neon has to run 17 too.
+- `pg` warns that `sslmode=require` will check less in a later version. Put `sslmode=verify-full` into the address that the app gets.
+- Vercel unpacks an uploaded build on a machine in the USA (`iad1`). It holds code, no data. ADR 0016 should name it.
+- The log of the Vercel CLI is public and shows the name of the Vercel account.
