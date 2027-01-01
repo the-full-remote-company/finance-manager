@@ -150,11 +150,69 @@ flag (`REGISTRATION_OPEN=false pnpm build && pnpm start`):
   build. `pnpm test:e2e` starts with it, so the check at GitHub covers both, and the open build is the last
   one in the folder.
 
+## Phase 4: account commands, pull request 4
+
+### Seen to fail first, 2027-01-01
+
+The tests were written against empty commands that do nothing. 30 of 33 failed for the intended reason:
+no account, the old password still works, no question asked hidden, no refusal. The other 3 say that a
+local address stays as it is, which an empty command fulfils too.
+
+### What was checked
+
+| Requirement | Result |
+|---|---|
+| The command works with a closed registration (FR-013) | All tests of the commands run without the flag |
+| The account is confirmed, and sign-in works at once | Yes. No confirmation link is created |
+| The workspace is empty (FR-012) | No account, category, commitment or amount |
+| An existing address, also in capitals | The command says so. Every account row is unchanged |
+| A short password, two different passwords, an invalid address, an empty name | Refused, nothing written |
+| `account:set-password` | The old password is refused, the new one works, all sessions of this account end, another account keeps its session |
+| Nothing secret is shown | Checked for both commands with five wrong addresses. Only a code or a fixed sentence appears |
+| Owner of the database instead of `app` | Refused before anything else is asked |
+| Existing registration tests | Pass unchanged (T028) |
+
+**Tried in a real terminal** with made-up data: both commands through `pnpm`, with the arrow keys after the
+hidden question (nothing comes back), Ctrl+C (nothing is written), a pipe (refused) and a server with a
+certificate that does not match (refused). Not tried against Neon: that is T045.
+
+### Local checks, 2027-01-01
+
+| Check | Result |
+|---|---|
+| Types, code, styles, format, image pins, package boundaries | No finding |
+| Unit tests | 471 pass |
+| Integration and isolation tests | 326 and 61 pass, 33 of them new |
+| End-to-end with closed registration, phone and computer | 12 pass |
+| End-to-end with open registration, phone and computer | 812 pass, 4 are skipped by the tests themselves |
+| `verify:design`, `verify:design-system`, OpenAPI | No finding, OpenAPI unchanged |
+| Production build and build for Vercel | Pass |
+| Dependency vulnerability scan | No finding |
+
+The commands are those of `pnpm verify`, run in parts, with PostgreSQL 16 and separate databases.
+
+### Decisions in phase 4
+
+- **The commands are in `packages/api/scripts/`**, not in `packages/auth/scripts/` as in the plan. There they
+  use the same rules for address, name and password as `auth.register` (`schemas/account.ts`), without a new
+  dependency. The shared creation is in `packages/auth/src/create-account.ts` as planned.
+- **Online only with a checked certificate.** For every address that is not on this computer, the command
+  sets `sslmode=verify-full`, whatever the address says. Without `sslmode`, `pg` would not encrypt at all.
+- **Nothing is accepted as an argument or through a pipe**, because it would be stored in the history of the terminal.
+- **A new password does not confirm an unconfirmed account.** The command says so.
+
+### Found on the way
+
+**A new password leaves no entry in the audit log.** The log has no type for it, and a new type is a change of
+the database, which this feature does not make. Creating the account is recorded as `account_confirmed`. It
+needs its own specification.
+
 ## Handover
 
-- Phases 1 to 3 are done, so phase 4 can start after the merge of pull request 3. T026 is the owner's: tick it when the owner has reported it.
+- Phases 1 to 4 are done, so phase 5 can start after the merge of pull request 4. T026 and T031 are the owner's: tick them when the owner has reported them.
 - The release action sets `REGISTRATION_OPEN` **while building**, from a GitHub setting. Every value except `true` makes a closed build, a missing one too. `auth.register` then answers with 403 and `REGISTRATION_CLOSED`, which the test of the online app can look for.
-- Phase 4 moves the creation of the account out of `auth.register`. The refusal stays in front of it (`registrationProcedure`). The command must not depend on the flag.
+- For `docs/operations.md` (T037): `pnpm account:set-password` is the way for a forgotten password. It asks for the address with the role `app`, pooled or direct. After 10 failed sign-ins, the address is blocked for 15 minutes, also with the new password.
+- `packages/api/scripts/account.ts` shows how a hidden question works in the terminal, in case the restore (T035) needs one.
 - The integration tests run with the flag on (`vitest.config.ts`). A server started by hand for the end-to-end tests needs a build with the flag on.
 - `pnpm run vercel` is the Vercel CLI, pinned in the `package.json`. Dependabot does not update it. Its own dependencies are not in the lockfile, so give it only the keys that a step needs.
 - `create-app-role.sql` and `verify-roles.sql` are meant for the release too. The role `app` exists once per Neon project and stays after the trial. Its rights in the final database do not: run `create-app-role.sql` there before the first database changes.

@@ -132,6 +132,19 @@ geschlossen".
 4. Click the confirmation link, press **Konto bestätigen**
 5. You land on the dashboard
 
+### With a command
+
+This also works while registration is closed, and it is the way to an account online:
+
+```bash
+pnpm account:create          # a confirmed account with an empty workspace
+pnpm account:set-password    # a new password; signs out all devices
+```
+
+Both ask for the address of the database first. Use the one with the role `app`; locally that is
+`DATABASE_URL` from `.env.local`. What you type there and as the password is not shown. A database on
+another computer is only reached over an encrypted connection with a checked certificate.
+
 > **Safari note**: open `http://` explicitly (not `https://`). If Safari was
 > previously redirected to HTTPS (from a production build), clear the cached
 > HSTS entry via **Develop → Reset All Cached HSTS Settings**.

@@ -1,8 +1,7 @@
 import { amountInForce, formatMonth, monthOfIsoDate } from "@finance/core";
-import { eq, schema } from "@finance/db";
+import { eq, isUniqueViolation, schema } from "@finance/db";
 import { z } from "zod";
 import { appError, notFound, toTrpcError } from "../errors.js";
-import { isUniqueViolation } from "../pg-errors.js";
 import { chargeAmountSchema, dateSchema } from "../schemas/primitives.js";
 import { protectedProcedure, router } from "../trpc.js";
 

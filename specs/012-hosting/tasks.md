@@ -68,10 +68,10 @@ description: "Task list for 012-hosting"
 
 ## Phase 4: Account commands, pull request 4
 
-- [ ] T027 [US3] _(test first)_ Integration tests: the account is confirmed, sign-in works, the workspace is empty, an existing address changes nothing, a short password is refused (FR-012, FR-013)
-- [ ] T028 [US3] Move the creation of workspace and account from `auth.register` into a shared function. All existing registration tests pass unchanged
-- [ ] T029 [US3] Add `pnpm account:create`. It hides password and database address and shows no key in an error
-- [ ] T030 [US3] _(test first)_ Add `pnpm account:set-password`, which also ends all sessions
+- [x] T027 [US3] _(test first)_ Integration tests: the account is confirmed, sign-in works, the workspace is empty, an existing address changes nothing, a short password is refused (FR-012, FR-013)
+- [x] T028 [US3] Move the creation of workspace and account from `auth.register` into a shared function. All existing registration tests pass unchanged
+- [x] T029 [US3] Add `pnpm account:create`. It hides password and database address and shows no key in an error
+- [x] T030 [US3] _(test first)_ Add `pnpm account:set-password`, which also ends all sessions
 - [ ] T031 [Owner] Review the change
 
 ## Phase 5: Release button and copies, pull request 5
