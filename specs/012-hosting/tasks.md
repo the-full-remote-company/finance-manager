@@ -72,16 +72,16 @@ description: "Task list for 012-hosting"
 - [x] T028 [US3] Move the creation of workspace and account from `auth.register` into a shared function. All existing registration tests pass unchanged
 - [x] T029 [US3] Add `pnpm account:create`. It hides password and database address and shows no key in an error
 - [x] T030 [US3] _(test first)_ Add `pnpm account:set-password`, which also ends all sessions
-- [ ] T031 [Owner] Review the change
+- [x] T031 [Owner] Review the change
 
 ## Phase 5: Release button and copies, pull request 5
 
-- [ ] T032 [US4] _(test first)_ Write `scripts/release-guard.mjs`: only the latest `main`, all 12 checks green, flag and exception fit together, reminder with the five points (FR-014, FR-015, FR-020)
-- [ ] T033 [US4] Write `.github/workflows/release.yml` in the order of the plan, only started by hand, only one at a time, with the environment `production`. Database changes before the upload, then the test of the online app. Keys come only from that environment, which allows only `main` (FR-016)
-- [ ] T034 [US5] _(test first)_ Write the script for the copies: `pg_dump` from the container, encryption with `age`, deletion after 30 days only after a new copy, notice after 7 days (FR-009, FR-011)
-- [ ] T035 [US5] _(test first)_ Write `pnpm backup:restore`. It refuses the database `finance` and compares the rows of every table (FR-010)
-- [ ] T036 [US5] Add the daily start on macOS, with a command to install and remove it
-- [ ] T037 Write `docs/operations.md`: setup and renewal of the keys, release, going back, copy and restore, forgotten password, opening the app for others
+- [x] T032 [US4] _(test first)_ Write `scripts/release-guard.mjs`: only the latest `main`, all 12 checks green, flag and exception fit together, reminder with the five points (FR-014, FR-015, FR-020)
+- [x] T033 [US4] Write `.github/workflows/release.yml` in the order of the plan, only started by hand, only one at a time, with the environment `production`. Database changes before the upload, then the test of the online app. Keys come only from that environment, which allows only `main` (FR-016)
+- [x] T034 [US5] _(test first)_ Write the script for the copies: `pg_dump` from the container, encryption with `age`, deletion after 30 days only after a new copy, notice after 7 days (FR-009, FR-011)
+- [x] T035 [US5] _(test first)_ Write `pnpm backup:restore`. It refuses the database `finance` and compares the rows of every table (FR-010)
+- [x] T036 [US5] Add the daily start on macOS, with a command to install and remove it
+- [x] T037 Write `docs/operations.md`: setup and renewal of the keys, release, going back, copy and restore, forgotten password, opening the app for others
 - [ ] T039 [Owner] Install the copies on the Mac and try a copy and a restore with a local database with made-up data
 
 ## Phase 6: Into `main` and online

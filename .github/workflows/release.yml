@@ -1,0 +1,183 @@
+name: Release to production
+
+# Puts the latest `main` online (feature 012, FR-014 to FR-016). Only the owner
+# starts it, by hand: "Actions", "Release to production", "Run workflow". A
+# merge never does. What to do when it stops: docs/operations.md.
+#
+# The keys are in the environment "production", which accepts only `main`, so no
+# pull request can read them. Each step gets only the keys it needs, and no step
+# prints its environment: this log is public.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: read
+
+# A second release waits. Then the guard checks whether its version is still
+# the latest.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  VERCEL_TELEMETRY_DISABLED: "1"
+  VERCEL_PROJECT: finance-manager
+
+defaults:
+  run:
+    # With pipefail, unlike the default.
+    shell: bash
+
+jobs:
+  release:
+    # Not the name of a required check.
+    name: Put the latest main online
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Latest main, all checks green, registration allowed
+        id: guard
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REGISTRATION_OPEN: ${{ vars.REGISTRATION_OPEN }}
+        run: node scripts/release-guard.mjs
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check and hide the keys
+        env:
+          DATABASE_URL_OWNER: ${{ secrets.DATABASE_URL_OWNER }}
+          APP_DB_PASSWORD: ${{ secrets.APP_DB_PASSWORD }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          node scripts/release/address.mjs mask
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "The secret VERCEL_TOKEN is missing."
+            exit 1
+          fi
+
+      - name: "Vercel: the project and its settings"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          # Works only for the first release, afterwards the project exists. The
+          # next command then finds it, or fails with the real reason.
+          pnpm --silent run vercel project create "$VERCEL_PROJECT" --non-interactive || true
+          pnpm --silent run vercel project update "$VERCEL_PROJECT" --non-interactive \
+            --framework nextjs --root-directory apps/web --node-version 22.x
+          pnpm --silent run vercel link --yes --non-interactive --project "$VERCEL_PROJECT"
+          pnpm --silent run vercel pull --yes --non-interactive --environment production
+          # The build uses only what is in the repository, no variable that
+          # somebody has set at Vercel.
+          rm -f .vercel/.env*
+
+      - name: Build and look for the password library
+        env:
+          REGISTRATION_OPEN: ${{ steps.guard.outputs.registration }}
+        run: pnpm verify:vercel-build
+
+      # Before the upload, because the new version may need them. The old version
+      # keeps running on the changed database, so a change may only add (README).
+      # All changes of one release are one transaction: all of them or none.
+      - name: "Neon: role of the app, rights, database changes"
+        env:
+          DATABASE_URL_OWNER: ${{ secrets.DATABASE_URL_OWNER }}
+          APP_DB_PASSWORD: ${{ secrets.APP_DB_PASSWORD }}
+          PGSSLROOTCERT: system
+        run: |
+          DATABASE_URL_OWNER="$(node scripts/release/address.mjs owner)"
+          export DATABASE_URL_OWNER
+          psql "$DATABASE_URL_OWNER" -X -q -f packages/db/scripts/create-app-role.sql
+          psql "$DATABASE_URL_OWNER" -X -q -f packages/db/scripts/verify-roles.sql
+          pnpm db:migrate
+
+      - name: "Vercel: upload the build"
+        id: upload
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DATABASE_URL_OWNER: ${{ secrets.DATABASE_URL_OWNER }}
+          APP_DB_PASSWORD: ${{ secrets.APP_DB_PASSWORD }}
+        run: |
+          app_address="$(node scripts/release/address.mjs app)"
+          # Vercel needs only the address of the app.
+          unset DATABASE_URL_OWNER APP_DB_PASSWORD
+          printf '%s' "$app_address" |
+            pnpm --silent run vercel env add DATABASE_URL --environment production \
+              --sensitive --force --yes --non-interactive
+          printf '__Host-session' |
+            pnpm --silent run vercel env add SESSION_COOKIE_NAME --environment production \
+              --no-sensitive --force --yes --non-interactive
+
+          previous="$(pnpm --silent run vercel api "/v9/projects/$VERCEL_PROJECT" --raw |
+            node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).targets?.production?.url ?? ""')"
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+
+          pnpm --silent run vercel deploy --prebuilt --prod --yes --non-interactive \
+            --meta "commit=$GITHUB_SHA" | tee "$RUNNER_TEMP/deployment"
+
+          domain="$(pnpm --silent run vercel api "/v9/projects/$VERCEL_PROJECT/domains" --raw |
+            node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).domains[0].name')"
+          echo "address=https://$domain" >> "$GITHUB_OUTPUT"
+          build="$(cat apps/web/.next/BUILD_ID)"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+          # After going back to an old version, Vercel keeps that one online until
+          # a new one is chosen explicitly.
+          if ! APP_URL="https://$domain" BUILD_ID="$build" \
+            node scripts/release/check-online.mjs --only-version; then
+            new="$(grep -oE 'https://[a-z0-9-]+\.vercel\.app' "$RUNNER_TEMP/deployment" | head -n 1)"
+            pnpm --silent run vercel promote "$new" --yes --non-interactive
+          fi
+
+      - name: Test the online app
+        env:
+          APP_URL: ${{ steps.upload.outputs.address }}
+          BUILD_ID: ${{ steps.upload.outputs.build }}
+          REGISTRATION: ${{ steps.guard.outputs.registration }}
+          EXPECTED_REGION: fra1
+        run: node scripts/release/check-online.mjs
+
+      - name: Show the version that is online
+        env:
+          APP_URL: ${{ steps.upload.outputs.address }}
+          REGISTRATION: ${{ steps.guard.outputs.registration }}
+        run: |
+          {
+            echo "## Online since $(date -u '+%Y-%m-%d %H:%M') UTC"
+            echo
+            echo "- Version: $(git log -1 --format='%h, %s')"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Address: $APP_URL"
+            echo "- Registration: $([ "$REGISTRATION" = true ] && echo open || echo closed)"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: What is online after the error
+        if: failure() && steps.guard.outcome == 'success'
+        env:
+          UPLOAD: ${{ steps.upload.outcome }}
+          PREVIOUS: ${{ steps.upload.outputs.previous }}
+        run: |
+          {
+            echo "## The release failed"
+            echo
+            if [ "$UPLOAD" = skipped ]; then
+              echo "The previous version is still online."
+            else
+              echo "The new version may be online, with an error. To go back to the previous one:"
+              echo
+              echo "- at Vercel, open the project and click \"Instant Rollback\", or"
+              echo "- in the Terminal: \`pnpm run vercel rollback ${PREVIOUS:-<previous deployment>}\`"
+              echo
+              echo "Going back does not undo database changes. See docs/operations.md."
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"

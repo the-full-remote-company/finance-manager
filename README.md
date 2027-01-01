@@ -16,6 +16,7 @@ each month, and track amounts that change over time — without a spreadsheet.
 | Node.js | 22 LTS | [nodejs.org](https://nodejs.org) |
 | pnpm | 12.4.2 | `corepack enable && corepack prepare pnpm@12.4.2 --activate` |
 | Docker Desktop | any current | [docker.com](https://www.docker.com/products/docker-desktop) |
+| `age` | 1.1 or newer | `brew install age`. Only for the copies of the online database and their test |
 
 ---
 
@@ -180,6 +181,10 @@ pnpm test:integration
 # Cross-tenant isolation tests (requires Docker)
 pnpm test:isolation
 
+# The copy of the online database and its restore (requires Docker and `age`).
+# Starts two containers of its own and does not use the running database
+pnpm test:backup
+
 # End-to-end tests (requires Docker + running app — builds first)
 docker compose up -d
 pnpm db:reset
@@ -220,6 +225,7 @@ pnpm format              # Prettier check
 pnpm test:unit           # Vitest unit tests
 pnpm test:integration    # Vitest integration tests (needs database)
 pnpm test:isolation      # Cross-tenant RLS leak tests (needs database)
+pnpm test:backup         # Copy and restore with the real tools (needs Docker and `age`)
 pnpm verify:design       # Design system checker of the installed @tfrc/product (warnings fail)
 pnpm verify:design-system  # No copied design-system CSS + class contract test
 pnpm openapi:check       # Regenerates OpenAPI doc and diffs it
@@ -268,6 +274,7 @@ decisions/                Architecture Decision Records (ADR 0001–0016)
 docs/
   keyboard-traversal.md   Keyboard + screen-reader verification checklist
   pr-description.md       Article compliance statement for the PR
+  operations.md           Keys, release, going back, copies and restore
   processors.md           Companies that process data, with purpose and location
   future-features.md      Features the owner wants later
 ```
@@ -350,7 +357,8 @@ pnpm audit --audit-level moderate
   One last pull request brings the complete feature into `main`. So `main` never contains half a
   feature, and a correction can go online while a feature is still being built.
 - The same 12 checks run for both, and only the owner merges.
-- **A merge puts nothing online.** The owner starts a release by hand, and it takes the latest `main`.
+- **A merge puts nothing online.** The owner starts a release by hand, and it takes the latest `main`
+  ([docs/operations.md](docs/operations.md#release)).
 
 ### Database changes
 
@@ -374,8 +382,8 @@ household, and registration stays closed
 ([ADR 0016](decisions/0016-household-exception.md)). Who processes which data is listed in
 [docs/processors.md](docs/processors.md).
 
-The release action is part of [specification 012](specs/012-hosting/tasks.md), which is still in
-progress.
+How to release, go back, create accounts, and make and restore copies:
+[docs/operations.md](docs/operations.md).
 
 ### Self-hosted
 

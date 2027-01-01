@@ -93,6 +93,10 @@ jobs:
       # incomplete change and MUST NOT merge. This is that gate.
       - run: pnpm test:isolation
       - run: pnpm test:integration
+      # The copy of the online database and its restore (feature 012, FR-010),
+      # in two containers of its own. An update of PostgreSQL could break them.
+      - run: sudo apt-get update -q && sudo apt-get install -yq age
+      - run: pnpm test:backup
 
   design-system:
     name: Design system contract
