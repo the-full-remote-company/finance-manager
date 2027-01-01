@@ -86,7 +86,7 @@ description: "Task list for 012-hosting"
 
 ## Phase 6: Into `main` and online
 
-- [ ] T040 Bring changes from `main` into the feature branch, run `pnpm verify` and open the last pull request into `main`
+- [x] T040 Bring changes from `main` into the feature branch, run `pnpm verify` and open the last pull request into `main`
 - [ ] T041 [Owner] Merge. Nothing goes online by this
 - [ ] T042 [Owner] Check in GitHub that the environment `production` accepts only `main`. The rest of the setup is done since T001
 - [ ] T043 [Owner] [US4] Start the first release

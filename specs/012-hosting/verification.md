@@ -313,9 +313,34 @@ the app changed.
 - **Excluded from Time Machine**, which would keep the copies longer than 30 days.
 - The scripts of the release are in `scripts/release/`, next to `scripts/release-guard.mjs`.
 
+## Phase 6: into `main` and online
+
+### T040, 2027-01-01
+
+`feature/012-hosting` at `4772aa3` already contained the latest `main` (`1870bb4`), so there was nothing to
+merge. The last pull request adds only this record and the ticked task.
+
+| Check | Result |
+|---|---|
+| Types, code, styles, format, image pins, package boundaries | No finding |
+| Unit tests | 573 pass |
+| Integration and isolation tests | 326 and 61 pass |
+| Copy and restore with the real tools | 5 pass |
+| End-to-end with closed registration, phone and computer | 12 pass |
+| End-to-end with open registration, phone and computer | 811 pass, 4 are skipped by the tests themselves, 1 failed: the known unstable test below, on the computer view. Repeated alone, it passed 3 times out of 3 |
+| `verify:design`, `verify:design-system`, OpenAPI | No finding, OpenAPI unchanged |
+| Production build and build for Vercel | Pass |
+| Dependency vulnerability scan | Passes, one finding of low severity |
+
+The commands are those of `pnpm verify`, run in parts, with PostgreSQL 17 and separate databases.
+
+"End-to-end and accessibility" is red for `main` at `1870bb4`, because of the known unstable test in
+`us3-offline.spec.ts` (`docs/known-e2e-failures.md`). It was the only failure of 812 tests there.
+
 ## Handover
 
-- Phases 1 to 5 are done, so phase 6 can start after the merge of pull request 5. T026 and T039 are the owner's: tick them when the owner has reported them.
+- T040 is done. After the merge (T041), the release follows: T042 to T046.
+- T026 and T039 are the owner's: tick them when the owner has reported them.
 - **Before the first release, `main` needs 12 green checks.** On 2027-01-01, "End-to-end and accessibility" was red for the latest `main` (`docs/known-e2e-failures.md` lists unstable tests). "Re-run failed jobs" is enough if it was one of them.
 - The first release creates the project `finance-manager` at Vercel and the tables at Neon. Watch the step "Vercel: upload the build": reading the previous version and `vercel promote` could not be tried before.
 - The address online is given by Vercel and appears in the summary of the release. T044 checks it from outside. `node scripts/release/check-online.mjs` does a part of it, with the variables that are described in the file.
