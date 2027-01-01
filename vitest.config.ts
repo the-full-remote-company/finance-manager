@@ -53,7 +53,18 @@ export default defineConfig({
         test: {
           name: "scripts",
           include: ["scripts/tests/**/*.test.ts"],
+          exclude: ["scripts/tests/backup-roundtrip.test.ts"],
           environment: "node",
+        },
+      },
+      {
+        // The copy of the online database and its restore, with the real tools.
+        // Needs Docker and `age`, starts two containers of its own (feature 012).
+        test: {
+          name: "backup",
+          include: ["scripts/tests/backup-roundtrip.test.ts"],
+          environment: "node",
+          testTimeout: 60_000,
         },
       },
       {
