@@ -24,6 +24,8 @@
     "verify:design": "node ./scripts/verify-design.mjs",
     "verify:design-system": "node ./scripts/verify-design-system.mjs && vitest run --project ui -t \"design system class contract\"",
     "openapi:check": "turbo run openapi:generate && git diff --exit-code -- packages/api/openapi/openapi.json",
+    "account:create": "pnpm --filter @finance/api account:create",
+    "account:set-password": "pnpm --filter @finance/api account:set-password",
     "db:migrate": "pnpm --filter @finance/db migrate",
     "db:reset": "pnpm --filter @finance/db reset",
     "db:seed:dev": "pnpm --filter @finance/db seed:dev",
