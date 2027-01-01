@@ -47,13 +47,13 @@ description: "Task list for 012-hosting"
 
 ## Phase 2: Rules and decisions, pull request 2
 
-- [ ] T013 Write `decisions/0015-hosting-on-vercel-and-neon.md`: choice, region, dependence, cost of leaving, results of the trial (FR-017). It answers the open question of ADR 0002
-- [ ] T014 Write `decisions/0016-household-exception.md` and `decisions/household-exception.json`: what it deviates from, when it ends, the five points, and that Vercel accepts requests near the device (FR-018, FR-020)
-- [ ] T015 Add the section "Temporary exceptions" to the constitution, version 1.2.0, with its change report. Articles VII and VIII keep their wording
-- [ ] T016 [P] Write `docs/processors.md`: Vercel, Neon and GitHub with purpose, data and location (FR-019)
-- [ ] T017 [P] Write `docs/future-features.md` with "One budget for several accounts" and "Forgot password" (FR-023)
-- [ ] T018 [P] Describe feature branches and the rule for database changes in the README, and correct its section "Production deployment" (FR-021, FR-022)
-- [ ] T038 Remove `trial.yml` and its scripts, so that a later merge does not start the trial again
+- [x] T013 Write `decisions/0015-hosting-on-vercel-and-neon.md`: choice, region, dependence, cost of leaving, results of the trial (FR-017). It answers the open question of ADR 0002
+- [x] T014 Write `decisions/0016-household-exception.md` and `decisions/household-exception.json`: what it deviates from, when it ends, the five points, and that Vercel accepts requests near the device (FR-018, FR-020)
+- [x] T015 Add the section "Temporary exceptions" to the constitution, version 1.2.0, with its change report. Articles VII and VIII keep their wording
+- [x] T016 [P] Write `docs/processors.md`: Vercel, Neon and GitHub with purpose, data and location (FR-019)
+- [x] T017 [P] Write `docs/future-features.md` with "One budget for several accounts" and "Forgot password" (FR-023)
+- [x] T018 [P] Describe feature branches and the rule for database changes in the README, and correct its section "Production deployment" (FR-021, FR-022)
+- [x] T038 Remove `trial.yml` and its scripts, so that a later merge does not start the trial again
 - [ ] T019 [Owner] Read and approve both decision records and the change of the constitution
 
 ## Phase 3: Registration flag, pull request 3

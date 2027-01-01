@@ -1,6 +1,6 @@
 # ADR 0002 — PostgreSQL runs in a local container; managed hosting is deferred
 
-**Status**: Accepted
+**Status**: Accepted. The managed host is chosen in [ADR 0015](0015-hosting-on-vercel-and-neon.md)
 
 **Date**: 2026-09-15
 
