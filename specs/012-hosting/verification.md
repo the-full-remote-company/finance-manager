@@ -42,25 +42,26 @@ The commands ran one by one, not through `pnpm verify`.
 
 ### The trial at Neon and Vercel
 
-First run, 2026-12-30: stopped at the check of the keys, because the address of the database was the pooled one.
+**Passed on 2027-01-01**, with the final project at Neon on PostgreSQL 17.12. Two runs came before it:
 
-Second run, 2026-12-31, 00:48 to 01:05 in Berlin: **passed, but on PostgreSQL 18.7.** The plan and `setup.md` say 17.
+- 2026-12-30: stopped at the check of the keys, because the address of the database was the pooled one.
+- 2026-12-31: passed, but the project at Neon had PostgreSQL 18.7 instead of 17. The owner created it again with 17.
 
-| Check | Result |
-|---|---|
-| Database changes as Neon's owner role | Applied |
-| Rights | The owner role has `BYPASSRLS`, `app` does not |
-| Isolation tests through the pooled address (FR-004) | 61 of 61 pass, none skipped |
-| Build uploaded to Vercel | Online, password library included |
-| Region of the server function (FR-002) | `fra1`. The request came from the USA and arrived in `cle1` |
-| Create an account, sign in | Work |
-| First page after 11 minutes without use (SC-003) | 1.8 seconds |
-| First sign-in after it, without a second try | Works, 4.6 seconds. The database had slept |
-| Clean-up | Database `trial` and Vercel project deleted, the final database is empty |
+| Check | 2027-01-01, version 17 | 2026-12-31, version 18 |
+|---|---|---|
+| Database changes as Neon's owner role | Applied | Applied |
+| Rights: the owner role has `BYPASSRLS`, `app` does not | Yes | Yes |
+| Isolation tests through the pooled address (FR-004) | 61 of 61 pass | 61 of 61 pass |
+| Build uploaded to Vercel, password library included | Online | Online |
+| Region of the server function (FR-002). The request came from the USA and arrived in `cle1` | `fra1` | `fra1` |
+| Create an account, sign in | Work | Work |
+| First page after 11 minutes without use (SC-003) | 1.6 seconds | 1.8 seconds |
+| First sign-in after it, without a second try. The database had slept | 2.2 seconds | 4.6 seconds |
+| Database `trial` and Vercel project deleted, final database empty | Yes | Yes |
 
 ## Handover
 
-- Continue only if the part above says that Neon and Vercel both work.
+- Neon and Vercel both work, so phase 2 can start.
 - `pnpm run vercel` is the Vercel CLI, pinned in the `package.json`. Dependabot does not update it. Its own dependencies are not in the lockfile, so give it only the keys that a step needs.
 - `create-app-role.sql` and `verify-roles.sql` are meant for the release too. The role `app` exists once per Neon project and stays after the trial. Its rights in the final database do not: run `create-app-role.sql` there before the first database changes.
 - `trial.yml` and `scripts/trial/` are removed in phase 2 (T038).
