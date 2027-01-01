@@ -74,7 +74,7 @@ Written on 2027-01-01. No code of the app changed.
 | `verify:design`, `verify:design-system`, OpenAPI | No finding, OpenAPI unchanged |
 | End-to-end, phone and computer | 812 pass, 4 are skipped by the tests themselves |
 | Production build and build for Vercel | Pass |
-| Dependency vulnerability scan | **Five findings, not caused by this phase**, see 4 below |
+| Dependency vulnerability scan | Passes, after `glob` and `js-yaml` were updated in `main` (pull request 20), see 4 below |
 
 The commands are those of `pnpm verify`, run in parts, with PostgreSQL 16 and a separate database.
 
@@ -87,9 +87,9 @@ The commands are those of `pnpm verify`, run in parts, with PostgreSQL 16 and a 
 3. **Old sign-in attempts are never deleted.** The function `pruneRateLimits` exists and is tested, but
    nothing calls it. So hashes of e-mail and network addresses stay, also after the account is deleted
    (Article VIII). It needs its own specification.
-4. **The dependency scan is red on `main` too**, since 2026-12-31: new reports about `glob` and `js-yaml`,
-   which are used for building and checking. Pull request 18 raises `glob` to 14.0.9, but one report
-   needs 15.0.5. Until this is corrected, no pull request passes the scan.
+4. **The dependency scan was red, on `main` too**, since 2026-12-31: new reports about `glob` and
+   `js-yaml`, which are used for building and checking. The owner decided to correct it directly in
+   `main` (pull request 20), which is part of this branch.
 
 ## Handover
 
