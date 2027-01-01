@@ -3,6 +3,8 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": ["REGISTRATION_OPEN"],
+      "inputs": ["$TURBO_DEFAULT$", ".env.local"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "typecheck": {

@@ -44,6 +44,8 @@ describe("error contract", () => {
       ACCOUNT_NOT_CONFIRMED: "UNAUTHORIZED",
       TOKEN_INVALID: "BAD_REQUEST",
       ALREADY_CONFIRMED: "CONFLICT",
+      // Feature 012 (specs/012-hosting/contracts/errors.md).
+      REGISTRATION_CLOSED: "FORBIDDEN",
     };
 
     for (const [code, transport] of Object.entries(expected)) {
@@ -73,6 +75,7 @@ describe("error contract", () => {
         "NEGATIVE_AMOUNT",
         "NOT_FOUND",
         "RATE_LIMITED",
+        "REGISTRATION_CLOSED",
         "STILL_REFERENCED",
         "TOKEN_INVALID",
         "TRANSFER_EQUALS_SOURCE",

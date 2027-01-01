@@ -41,10 +41,11 @@ export type AppErrorCode =
   | "MONTH_OUT_OF_HORIZON"
   | "ACCOUNT_NOT_CONFIRMED"
   | "TOKEN_INVALID"
-  | "ALREADY_CONFIRMED";
+  | "ALREADY_CONFIRMED"
+  | "REGISTRATION_CLOSED";
 
 type TransportCode =
-  "BAD_REQUEST" | "UNAUTHORIZED" | "NOT_FOUND" | "TOO_MANY_REQUESTS" | "CONFLICT";
+  "BAD_REQUEST" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "TOO_MANY_REQUESTS" | "CONFLICT";
 
 /** The mapping table from contracts/errors.md. */
 export const APP_ERROR_TRANSPORT: Readonly<Record<AppErrorCode, TransportCode>> = {
@@ -69,6 +70,7 @@ export const APP_ERROR_TRANSPORT: Readonly<Record<AppErrorCode, TransportCode>> 
   ACCOUNT_NOT_CONFIRMED: "UNAUTHORIZED",
   TOKEN_INVALID: "BAD_REQUEST",
   ALREADY_CONFIRMED: "CONFLICT",
+  REGISTRATION_CLOSED: "FORBIDDEN",
 };
 
 /**
@@ -99,6 +101,7 @@ export interface AppErrorDetails {
   ACCOUNT_NOT_CONFIRMED: { email: string };
   TOKEN_INVALID: never;
   ALREADY_CONFIRMED: never;
+  REGISTRATION_CLOSED: never;
 }
 
 /** The allow-list, enforced at construction rather than trusted. */
@@ -124,6 +127,7 @@ const PERMITTED_DETAIL_KEYS: Readonly<Record<AppErrorCode, readonly string[]>> =
   ACCOUNT_NOT_CONFIRMED: ["email"],
   TOKEN_INVALID: [],
   ALREADY_CONFIRMED: [],
+  REGISTRATION_CLOSED: [],
 };
 
 export interface AppError<Code extends AppErrorCode = AppErrorCode> {

@@ -94,6 +94,10 @@ SESSION_TTL_HOURS=720
 AUTH_MAX_ATTEMPTS=10
 AUTH_WINDOW_MINUTES=15
 
+# Registration. Only the exact value `true` opens it, and it is read while
+# building: build again after a change, or restart `pnpm dev`.
+REGISTRATION_OPEN=true
+
 # Email (Mailpit catches everything locally — nothing leaves your machine)
 # Use 127.0.0.1, not localhost: on Docker Desktop, Node tries ::1 first and
 # the IPv6 proxy intermittently hangs.
@@ -118,6 +122,9 @@ pnpm --filter @finance/auth mail:test you@example.test
 ---
 
 ## Registering an account
+
+This needs `REGISTRATION_OPEN=true` in `.env.local`. Without it, the page says "Registrierung
+geschlossen".
 
 1. Open **http://localhost:3000/register**
 2. Fill in display name, email, password
@@ -165,6 +172,9 @@ docker compose up -d
 pnpm db:reset
 pnpm exec playwright test --workers=1
 
+# The closed registration: builds without the flag, needs port 3000 to be free
+pnpm test:e2e:closed
+
 # Run a single e2e spec
 pnpm exec playwright test apps/web/tests/e2e/feature-003-plan.spec.ts --workers=1
 ```
@@ -200,7 +210,7 @@ pnpm test:isolation      # Cross-tenant RLS leak tests (needs database)
 pnpm verify:design       # Design system checker of the installed @tfrc/product (warnings fail)
 pnpm verify:design-system  # No copied design-system CSS + class contract test
 pnpm openapi:check       # Regenerates OpenAPI doc and diffs it
-pnpm test:e2e            # Playwright (needs running app)
+pnpm test:e2e            # Playwright, first with closed registration (port 3000 must be free)
 pnpm build               # Production build
 pnpm verify:vercel-build # Builds as Vercel does and looks for the password library (no account needed)
 ```
@@ -379,6 +389,9 @@ pnpm db:migrate
 pnpm build
 pnpm start
 ```
+
+Registration is closed in this build. To open it, set `REGISTRATION_OPEN=true` **before**
+`pnpm build`. Changing it for the running app has no effect.
 
 ```text
 DATABASE_URL=postgres://app:<password of app>@<host>:5432/<database>

@@ -34,6 +34,8 @@ export default defineConfig({
     // Built, not dev: the service worker is inactive in dev, and every offline
     // assertion in US3 depends on it (ADR 0006).
     command: "pnpm --filter @finance/web build && pnpm --filter @finance/web start",
+    // The closed registration has its own build: playwright.closed.config.ts.
+    env: { REGISTRATION_OPEN: "true" },
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
