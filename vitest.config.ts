@@ -66,6 +66,9 @@ export default defineConfig({
           ],
           exclude: ["packages/db/tests/isolation/**"],
           environment: "node",
+          // Closed unless switched on (feature 012, FR-006). The tests of the
+          // closed registration take it away again, in register-closed.test.ts.
+          env: { REGISTRATION_OPEN: "true" },
           hookTimeout: 60_000,
           testTimeout: 30_000,
           fileParallelism: false,

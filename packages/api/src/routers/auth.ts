@@ -16,6 +16,7 @@ import { z } from "zod";
 import { appError, toTrpcError } from "../errors.js";
 import { AUTH_RATE_LIMIT, consumeRateLimit } from "../middleware/rate-limit.js";
 import { isUniqueViolation } from "../pg-errors.js";
+import { isRegistrationOpen } from "../registration.js";
 import { publicProcedure, resolveSession, router } from "../trpc.js";
 
 /**
@@ -49,8 +50,18 @@ function sendInBackground(to: string, link: string): void {
 /** Case-insensitive per `users_email_lower_key`; normalised once, at the boundary. */
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
 
+/**
+ * Feature 012, FR-007. A middleware and not the first line of the resolver,
+ * because it runs before the input is checked: neither the address nor the
+ * database has been looked at, so the answer cannot depend on them.
+ */
+const registrationProcedure = publicProcedure.use(({ next }) => {
+  if (!isRegistrationOpen()) throw toTrpcError(appError("REGISTRATION_CLOSED"));
+  return next();
+});
+
 export const authRouter = router({
-  register: publicProcedure
+  register: registrationProcedure
     .meta({
       openapi: {
         method: "POST",

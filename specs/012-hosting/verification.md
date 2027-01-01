@@ -91,14 +91,76 @@ The commands are those of `pnpm verify`, run in parts, with PostgreSQL 16 and a 
    `js-yaml`, which are used for building and checking. The owner decided to correct it directly in
    `main` (pull request 20), which is part of this branch.
 
+## Phase 3: registration flag, pull request 3
+
+### Seen to fail first, 2027-01-01
+
+Before the code existed, 11 tests failed, each because the account was created or the error did not exist:
+the flag missing, empty, `false`, misspelled, `TRUE`, `true` with a space and `1`; the same answer for a
+known, an unknown and an invalid address; no slow work before the refusal; and both tests of the list of
+errors. They pass with the code.
+
+### What was checked
+
+| Requirement | Result |
+|---|---|
+| Only exactly `true` opens (FR-006) | Seven other values refuse, and no table gets a row, not even the one for attempts |
+| Same answer for every address (FR-007) | Status and complete answer are identical for a known, an unknown and an invalid address |
+| A later change has no effect (research, R2) | The tested build is made with the flag off and **started with the flag on**: still closed |
+| Missing flag in the build for Vercel | The function that reads the flag always answers "closed" there. Nothing reads the variable while the app runs |
+| Sign-in and registration page | Identical to the images in `preview/` in every pixel, phone and computer |
+| Accessibility | No serious or critical finding. Everything fits at 320, 390, 768 and 1280 pixels, with targets of at least 44 pixels |
+| Existing tests | Only the list of errors got the new entry. No other expectation changed (SC-006) |
+
+### Local checks, 2027-01-01
+
+| Check | Result |
+|---|---|
+| Types, code, styles, format, image pins, package boundaries | No finding |
+| Unit tests | 471 pass |
+| Integration and isolation tests | 293 and 61 pass, 11 of them new |
+| End-to-end with closed registration, phone and computer | 12 pass |
+| End-to-end with open registration, phone and computer | 812 pass, 4 are skipped by the tests themselves |
+| `verify:design`, `verify:design-system`, OpenAPI | No finding, OpenAPI unchanged: it does not list the errors of the app |
+| Production build and build for Vercel | Pass |
+| Dependency vulnerability scan | No finding |
+
+The commands are those of `pnpm verify`, run in parts, with PostgreSQL 16 and separate databases.
+
+**Keyboard pass**, by script in Chromium, phone and computer, and part of the tests from now on:
+
+- Sign-in page: "Zum Inhalt springen", "E-Mail-Adresse", "Passwort", "Anmelden". Nothing after it.
+- Registration page: "Zum Inhalt springen", "Zur Anmeldung".
+- Every stop has a visible focus frame.
+
+**Screen reader: open, for the owner** (T026). With VoiceOver on a Mac (Cmd+F5), and a build without the
+flag (`REGISTRATION_OPEN=false pnpm build && pnpm start`):
+
+1. Open `/register`. Expected: "Finanzplaner", the heading "Registrierung geschlossen", the sentence, the link "Zur Anmeldung".
+2. Follow the link. Expected: the heading "Anmelden", both fields with their names, the button, and no link after it.
+
+### Decisions in phase 3
+
+- **The refusal comes before the input is checked**, as a step in front of `auth.register`. Otherwise an
+  invalid address would get another answer than a valid one.
+- **Turborepo knows the flag** (`turbo.json`). Without this, it would not pass the variable on to the
+  build, and after a change of `.env.local` it would bring back the old build from its cache. So an open
+  build could have appeared although the flag was off.
+- **The closed registration has its own test run**, `pnpm test:e2e:closed`, because it needs its own
+  build. `pnpm test:e2e` starts with it, so the check at GitHub covers both, and the open build is the last
+  one in the folder.
+
 ## Handover
 
-- Phases 1 and 2 are done, so phase 3 can start after the merge of pull request 2. Its merge is the approval of T019, which phase 3 ticks.
+- Phases 1 to 3 are done, so phase 4 can start after the merge of pull request 3. T026 is the owner's: tick it when the owner has reported it.
+- The release action sets `REGISTRATION_OPEN` **while building**, from a GitHub setting. Every value except `true` makes a closed build, a missing one too. `auth.register` then answers with 403 and `REGISTRATION_CLOSED`, which the test of the online app can look for.
+- Phase 4 moves the creation of the account out of `auth.register`. The refusal stays in front of it (`registrationProcedure`). The command must not depend on the flag.
+- The integration tests run with the flag on (`vitest.config.ts`). A server started by hand for the end-to-end tests needs a build with the flag on.
 - `pnpm run vercel` is the Vercel CLI, pinned in the `package.json`. Dependabot does not update it. Its own dependencies are not in the lockfile, so give it only the keys that a step needs.
 - `create-app-role.sql` and `verify-roles.sql` are meant for the release too. The role `app` exists once per Neon project and stays after the trial. Its rights in the final database do not: run `create-app-role.sql` there before the first database changes.
 - The trial is removed. Its steps are a good start for the release action: `git show 5788964:.github/workflows/trial.yml`, and `scripts/trial/address.mjs` there, which builds the pooled address and hides every part of it in the log.
 - The release action reads `decisions/household-exception.json`: `inForce`, and `beforeOpening` with `point`, `settled` and `record`. It should treat a missing or unreadable file as in force.
-- Phase 5 replaces the sentence "The release action is part of specification 012" in the README by a link to `docs/operations.md`. Phase 3 adds the registration flag to the variables in "Self-hosted".
+- Phase 5 replaces the sentence "The release action is part of specification 012" in the README by a link to `docs/operations.md`.
 - `pg_dump` 17 refuses a server with version 18. The copies (T034) use the container with 17, so Neon has to run 17 too.
 - `pg` warns that `sslmode=require` will check less in a later version. Put `sslmode=verify-full` into the address that the app gets.
 - Vercel unpacks an uploaded build on a machine in the USA (`iad1`). It holds code, no data. ADR 0016 names it.

@@ -54,16 +54,16 @@ description: "Task list for 012-hosting"
 - [x] T017 [P] Write `docs/future-features.md` with "One budget for several accounts" and "Forgot password" (FR-023)
 - [x] T018 [P] Describe feature branches and the rule for database changes in the README, and correct its section "Production deployment" (FR-021, FR-022)
 - [x] T038 Remove `trial.yml` and its scripts, so that a later merge does not start the trial again
-- [ ] T019 [Owner] Read and approve both decision records and the change of the constitution
+- [x] T019 [Owner] Read and approve both decision records and the change of the constitution
 
 ## Phase 3: Registration flag, pull request 3
 
-- [ ] T020 [US2] _(test first)_ API tests: a missing, misspelled or closed flag refuses the registration, a known and an unknown address get the same answer, no row is written (FR-006, FR-007)
-- [ ] T021 [US2] Add the flag to `next.config.ts` and one function that reads it. Only `true` opens. Switch it on in `.env.example`, in CI and in the test configuration
-- [ ] T022 [US2] Refuse in `auth.register` before anything else, with the new error `REGISTRATION_CLOSED` in `errors.ts`. Update the interface description if it changes
-- [ ] T023 [US2] Change the sign-in page and the registration page as in `preview/`, with texts in `messages/de.json`
-- [ ] T024 [US2] End-to-end test against a second build with a closed registration, on phone and computer, with the accessibility scan
-- [ ] T025 [US2] Record the keyboard check, and show the owner images of both pages
+- [x] T020 [US2] _(test first)_ API tests: a missing, misspelled or closed flag refuses the registration, a known and an unknown address get the same answer, no row is written (FR-006, FR-007)
+- [x] T021 [US2] Add the flag to `next.config.ts` and one function that reads it. Only `true` opens. Switch it on in `.env.example`, in CI and in the test configuration
+- [x] T022 [US2] Refuse in `auth.register` before anything else, with the new error `REGISTRATION_CLOSED` in `errors.ts`. Update the interface description if it changes
+- [x] T023 [US2] Change the sign-in page and the registration page as in `preview/`, with texts in `messages/de.json`
+- [x] T024 [US2] End-to-end test against a second build with a closed registration, on phone and computer, with the accessibility scan
+- [x] T025 [US2] Record the keyboard check, and show the owner images of both pages
 - [ ] T026 [Owner] Review the change of the registration, do the screen-reader check of both pages, and add the flag to `.env.local`
 
 ## Phase 4: Account commands, pull request 4
