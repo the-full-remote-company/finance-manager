@@ -6,11 +6,14 @@
   "exports": {
     ".": "./src/index.ts",
     "./router": "./src/router.ts",
-    "./errors": "./src/errors.ts"
+    "./errors": "./src/errors.ts",
+    "./registration": "./src/registration.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint . --no-error-on-unmatched-pattern",
+    "account:create": "tsx ./scripts/account.ts create",
+    "account:set-password": "tsx ./scripts/account.ts set-password",
     "openapi:generate": "tsx ./scripts/generate-openapi.ts"
   },
   "dependencies": {

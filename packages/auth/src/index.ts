@@ -1,6 +1,12 @@
 // Public entry point for @finance/auth.
 export { ARGON2ID_PARAMETERS, hashPassword, verifyPassword } from "./password.js";
 export {
+  createAccount,
+  setPassword,
+  type CreatedAccount,
+  type NewAccount,
+} from "./create-account.js";
+export {
   SESSION_TOKEN_BYTES,
   hashSessionToken,
   isExpired,

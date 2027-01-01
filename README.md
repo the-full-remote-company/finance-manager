@@ -16,6 +16,7 @@ each month, and track amounts that change over time — without a spreadsheet.
 | Node.js | 22 LTS | [nodejs.org](https://nodejs.org) |
 | pnpm | 12.4.2 | `corepack enable && corepack prepare pnpm@12.4.2 --activate` |
 | Docker Desktop | any current | [docker.com](https://www.docker.com/products/docker-desktop) |
+| `age` | 1.1 or newer | `brew install age`. Only for the copies of the online database and their test |
 
 ---
 
@@ -94,6 +95,10 @@ SESSION_TTL_HOURS=720
 AUTH_MAX_ATTEMPTS=10
 AUTH_WINDOW_MINUTES=15
 
+# Registration. Only the exact value `true` opens it, and it is read while
+# building: build again after a change, or restart `pnpm dev`.
+REGISTRATION_OPEN=true
+
 # Email (Mailpit catches everything locally — nothing leaves your machine)
 # Use 127.0.0.1, not localhost: on Docker Desktop, Node tries ::1 first and
 # the IPv6 proxy intermittently hangs.
@@ -119,11 +124,27 @@ pnpm --filter @finance/auth mail:test you@example.test
 
 ## Registering an account
 
+This needs `REGISTRATION_OPEN=true` in `.env.local`. Without it, the page says "Registrierung
+geschlossen".
+
 1. Open **http://localhost:3000/register**
 2. Fill in display name, email, password
 3. Open **http://localhost:8025** (Mailpit) — find the confirmation email
 4. Click the confirmation link, press **Konto bestätigen**
 5. You land on the dashboard
+
+### With a command
+
+This also works while registration is closed, and it is the way to an account online:
+
+```bash
+pnpm account:create          # a confirmed account with an empty workspace
+pnpm account:set-password    # a new password; signs out all devices
+```
+
+Both ask for the address of the database first. Use the one with the role `app`; locally that is
+`DATABASE_URL` from `.env.local`. What you type there and as the password is not shown. A database on
+another computer is only reached over an encrypted connection with a checked certificate.
 
 > **Safari note**: open `http://` explicitly (not `https://`). If Safari was
 > previously redirected to HTTPS (from a production build), clear the cached
@@ -160,10 +181,17 @@ pnpm test:integration
 # Cross-tenant isolation tests (requires Docker)
 pnpm test:isolation
 
+# The copy of the online database and its restore (requires Docker and `age`).
+# Starts two containers of its own and does not use the running database
+pnpm test:backup
+
 # End-to-end tests (requires Docker + running app — builds first)
 docker compose up -d
 pnpm db:reset
 pnpm exec playwright test --workers=1
+
+# The closed registration: builds without the flag, needs port 3000 to be free
+pnpm test:e2e:closed
 
 # Run a single e2e spec
 pnpm exec playwright test apps/web/tests/e2e/feature-003-plan.spec.ts --workers=1
@@ -197,11 +225,13 @@ pnpm format              # Prettier check
 pnpm test:unit           # Vitest unit tests
 pnpm test:integration    # Vitest integration tests (needs database)
 pnpm test:isolation      # Cross-tenant RLS leak tests (needs database)
+pnpm test:backup         # Copy and restore with the real tools (needs Docker and `age`)
 pnpm verify:design       # Design system checker of the installed @tfrc/product (warnings fail)
 pnpm verify:design-system  # No copied design-system CSS + class contract test
 pnpm openapi:check       # Regenerates OpenAPI doc and diffs it
-pnpm test:e2e            # Playwright (needs running app)
+pnpm test:e2e            # Playwright, first with closed registration (port 3000 must be free)
 pnpm build               # Production build
+pnpm verify:vercel-build # Builds as Vercel does and looks for the password library (no account needed)
 ```
 
 If you change the tRPC router, regenerate the committed OpenAPI document:
@@ -240,10 +270,13 @@ specs/
   002-email-verification/         Email confirmation spec + tasks — complete
   003-visual-shell/               Visual shell and UI redesign spec + tasks — complete
 
-decisions/                Architecture Decision Records (ADR 0001–0012)
+decisions/                Architecture Decision Records (ADR 0001–0016)
 docs/
   keyboard-traversal.md   Keyboard + screen-reader verification checklist
   pr-description.md       Article compliance statement for the PR
+  operations.md           Keys, release, going back, copies and restore
+  processors.md           Companies that process data, with purpose and location
+  future-features.md      Features the owner wants later
 ```
 
 ---
@@ -259,6 +292,8 @@ docs/
 | Read-only service-worker cache, no offline write queue | ADR 0006 |
 | Confirmation email sent after the HTTP response (enumeration resistance) | ADR 0011 |
 | Dependabot + pnpm audit for dependency security | ADR 0012 |
+| Hosting on Vercel and Neon, both in Frankfurt | ADR 0015 |
+| Exception from EU-only hosting while one household uses the app | ADR 0016 |
 
 Full ADRs: `decisions/`
 
@@ -314,33 +349,83 @@ pnpm audit --audit-level moderate
 
 ---
 
+## Branches and releases
+
+- **A specification with one pull request** goes directly into `main`. So do urgent corrections.
+- **A specification with several pull requests** gets its own branch from `main`, named
+  `feature/<number>-<name>`, for example `feature/012-hosting`. Its pull requests go into that branch.
+  One last pull request brings the complete feature into `main`. So `main` never contains half a
+  feature, and a correction can go online while a feature is still being built.
+- The same 12 checks run for both, and only the owner merges.
+- **A merge puts nothing online.** The owner starts a release by hand, and it takes the latest `main`
+  ([docs/operations.md](docs/operations.md#release)).
+
+### Database changes
+
+During a release, the old version of the app runs for a moment on the changed database. Going back to
+the old version does not undo the change either. So a database change may only **add** at first: a new
+table, or a new column that is optional or has a default. Removing or renaming something
+takes two releases:
+
+1. Add the new column and let the app use it.
+2. Remove the old one in a later release, when no running version needs it any more.
+
+---
+
 ## Production deployment
 
-The app is designed for self-hosting (a single `next start` process + PostgreSQL).
+### Online, for one household
+
+The app runs on Vercel and its database on Neon, both in Frankfurt and free of charge
+([ADR 0015](decisions/0015-hosting-on-vercel-and-neon.md)). This is an exception for the owner's
+household, and registration stays closed
+([ADR 0016](decisions/0016-household-exception.md)). Who processes which data is listed in
+[docs/processors.md](docs/processors.md).
+
+How to release, go back, create accounts, and make and restore copies:
+[docs/operations.md](docs/operations.md).
+
+### Self-hosted
+
+The app also runs without these providers, as a single `next start` process with PostgreSQL 17. CI
+proves it on every pull request.
+
+Two database roles are needed. The **owner role** applies the database changes and needs `BYPASSRLS`,
+otherwise nobody can sign in. The role **`app`** is used by the running app and must not have it.
 
 ```bash
-# Build
+# Only for the three database steps, never for the running app
+export DATABASE_URL_OWNER='postgres://owner:<password>@<host>:5432/<database>'
+
+# 1. Once: create the role `app`. Later only to change its password
+APP_DB_PASSWORD='<password of app>' psql "$DATABASE_URL_OWNER" -f packages/db/scripts/create-app-role.sql
+
+# 2. Check the rights of both roles
+psql "$DATABASE_URL_OWNER" -f packages/db/scripts/verify-roles.sql
+
+# 3. Before every new version: apply the database changes
+pnpm db:migrate
+
+# 4. Build and start, in an environment with the variables below
 pnpm build
-
-# Set environment variables in your deployment:
-#   DATABASE_URL=postgres://app:<password>@<host>:5432/finance
-#   DATABASE_URL_OWNER=postgres://owner:<password>@<host>:5432/finance
-#   SESSION_COOKIE_NAME=__Host-session   ← requires HTTPS
-#   SESSION_TTL_HOURS=720
-#   AUTH_MAX_ATTEMPTS=10
-#   AUTH_WINDOW_MINUTES=15
-#   SMTP_HOST=...
-#   SMTP_PORT=...
-#   SMTP_USER=...
-#   SMTP_PASS=...
-#   SMTP_FROM=noreply@your-domain.com
-#   APP_BASE_URL=https://your-domain.com
-
-# Run migrations against the production database (once, as the owner role)
-DATABASE_URL_OWNER=postgres://owner:<pw>@<host>/finance pnpm db:migrate
-
-# Start
 pnpm start
+```
+
+Registration is closed in this build. To open it, set `REGISTRATION_OPEN=true` **before**
+`pnpm build`. Changing it for the running app has no effect.
+
+```text
+DATABASE_URL=postgres://app:<password of app>@<host>:5432/<database>
+SESSION_COOKIE_NAME=__Host-session
+SESSION_TTL_HOURS=720
+AUTH_MAX_ATTEMPTS=10
+AUTH_WINDOW_MINUTES=15
+SMTP_HOST=...
+SMTP_PORT=...
+SMTP_USER=...
+SMTP_PASS=...
+SMTP_FROM=noreply@your-domain.com
+APP_BASE_URL=https://your-domain.com
 ```
 
 > The `__Host-` session cookie prefix requires HTTPS with no `Domain` attribute

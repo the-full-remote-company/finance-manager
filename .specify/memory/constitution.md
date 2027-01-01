@@ -1,6 +1,20 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 1.1.0 → 1.2.0 (2027-01-01, decisions/0016)
+
+Modified principles: none. Articles VII and VIII keep their wording.
+
+Added sections:
+  - Temporary Exceptions: how an article may be deviated from for a limited
+    time, and the one exception in force, hosting for the owner's household.
+
+Removed sections: none
+
+Templates: no change needed. The plan template's Constitution Check is unchanged.
+
+Previous report (1.1.0) follows.
+
 Version change: 1.0.0 → 1.1.0 (2026-12-18, decisions/0013)
 
 Modified principles:
@@ -385,6 +399,28 @@ use counts) and `CONSUMERS.md` upstream MUST be updated in the same commit that
 makes them stale. A stale tracking file is worse than none, because the next
 contributor will trust it.
 
+## Temporary Exceptions
+
+An exception allows one named deviation from an article for a limited time. The
+article keeps its wording and stays the rule.
+
+- An exception MUST have an ADR that names the articles, what is allowed, who it
+  is for, and the condition that ends it. It MUST be listed in the table below.
+  Adding or extending one is an amendment of this document.
+- It covers only what its ADR names. Everything else in the article still
+  applies.
+- It ends by itself as soon as its condition is no longer met. No further
+  decision is needed for that.
+- Articles I, II, III, and IX MUST NOT have an exception.
+
+| Exception | Articles | In force while | ADR |
+|---|---|---|---|
+| The app runs on Vercel and Neon, two US companies, with the server functions and the database in Frankfurt | VII, VIII | only the owner's household uses the app, and the use is not commercial | `decisions/0016` |
+
+While this exception is in force, registration online MUST stay closed. Before
+the app is opened to anyone else, the points listed in `decisions/0016` MUST be
+settled and recorded.
+
 ## Governance
 
 This constitution supersedes all other practices, conventions, and habits in
@@ -413,4 +449,4 @@ The articles marked NON-NEGOTIABLE — I, II, III, and IX — MUST NOT be waived
 for any reason, including a demonstration, a prototype, or a deadline. Code
 that violates them does not merge.
 
-**Version**: 1.1.0 | **Ratified**: 2026-09-01 | **Last Amended**: 2026-12-18
+**Version**: 1.2.0 | **Ratified**: 2026-09-01 | **Last Amended**: 2027-01-01

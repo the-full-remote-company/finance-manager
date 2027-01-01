@@ -1,6 +1,7 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import {
   composeConfirmToken,
+  createAccount,
   hashPassword,
   issueConfirmToken,
   issueSessionToken,
@@ -15,7 +16,8 @@ import { sql, withWorkspace } from "@finance/db";
 import { z } from "zod";
 import { appError, toTrpcError } from "../errors.js";
 import { AUTH_RATE_LIMIT, consumeRateLimit } from "../middleware/rate-limit.js";
-import { isUniqueViolation } from "../pg-errors.js";
+import { isRegistrationOpen } from "../registration.js";
+import { displayNameSchema, emailSchema, newPasswordSchema } from "../schemas/account.js";
 import { publicProcedure, resolveSession, router } from "../trpc.js";
 
 /**
@@ -46,11 +48,18 @@ function sendInBackground(to: string, link: string): void {
   });
 }
 
-/** Case-insensitive per `users_email_lower_key`; normalised once, at the boundary. */
-const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
+/**
+ * Feature 012, FR-007. A middleware and not the first line of the resolver,
+ * because it runs before the input is checked: neither the address nor the
+ * database has been looked at, so the answer cannot depend on them.
+ */
+const registrationProcedure = publicProcedure.use(({ next }) => {
+  if (!isRegistrationOpen()) throw toTrpcError(appError("REGISTRATION_CLOSED"));
+  return next();
+});
 
 export const authRouter = router({
-  register: publicProcedure
+  register: registrationProcedure
     .meta({
       openapi: {
         method: "POST",
@@ -64,8 +73,8 @@ export const authRouter = router({
     .input(
       z.object({
         email: emailSchema,
-        password: z.string().min(12),
-        displayName: z.string().min(1).max(120),
+        password: newPasswordSchema,
+        displayName: displayNameSchema,
       }),
     )
     .output(z.object({ userId: z.string(), workspaceId: z.string() }))
@@ -78,13 +87,6 @@ export const authRouter = router({
       // purpose.
       const passwordHash = await hashPassword(input.password);
 
-      // Generated here, before either row exists, so the transaction can be
-      // opened with the workspace it is about to create — no unscoped read
-      // of `users` is needed to detect a collision (ADR 0008): the unique
-      // index on lower(email) raises 23505 regardless of row visibility.
-      const workspaceId = randomUUID();
-      const userId = randomUUID();
-
       // Issued on every path, duplicate or not, so the work done before the
       // collision is known is the same; it is microseconds either way.
       const {
@@ -93,32 +95,18 @@ export const authRouter = router({
         expiresAt: confirmExpiresAt,
       } = issueConfirmToken();
 
-      try {
-        // One transaction: the account, its workspace and its first token
-        // exist together or not at all (FR-001, FR-002). A duplicate fails at
-        // the user insert, so the token insert is never reached.
-        await withWorkspace(ctx.db, workspaceId, async (tx) => {
-          await tx.execute(
-            sql`insert into "workspaces" ("id", "name") values (${workspaceId}, ${input.displayName})`,
-          );
-          // Feature 002: confirmed = false for new registrations (FR-001)
-          await tx.execute(
-            sql`insert into "users" ("id", "workspace_id", "email", "display_name", "password_hash", "confirmed")
-                values (${userId}, ${workspaceId}, ${input.email}, ${input.displayName}, ${passwordHash}, false)`,
-          );
-          await tx.execute(
-            sql`insert into "confirmation_tokens" ("workspace_id", "user_id", "token_hash", "expires_at")
-                values (${workspaceId}, ${userId}, ${confirmHash}, ${confirmExpiresAt})`,
-          );
-        });
-      } catch (error) {
-        if (!isUniqueViolation(error)) throw error;
+      const { created, userId, workspaceId } = await createAccount(ctx.db, {
+        email: input.email,
+        displayName: input.displayName,
+        passwordHash,
+        // Feature 002: not confirmed until the link is used (FR-001)
+        confirmToken: { hash: confirmHash, expiresAt: confirmExpiresAt },
+      });
 
-        // FR-011/ADR 0003: the response does not disclose that the address
-        // is already registered. Same shape, same timing class as success —
-        // and NO session is created, NO email is sent (enumeration resistance).
-        return { userId, workspaceId };
-      }
+      // FR-011/ADR 0003: the response does not disclose that the address
+      // is already registered. Same shape, same timing class as success —
+      // and NO session is created, NO email is sent (enumeration resistance).
+      if (!created) return { userId, workspaceId };
 
       // FR-002: exactly one email per genuine registration. FR-017: a send
       // failure is logged inside, never surfaced; and the response must not

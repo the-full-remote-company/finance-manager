@@ -16,4 +16,5 @@ export {
   type Pool,
   type PoolOptions,
 } from "./client.js";
+export { isForeignKeyViolation, isUniqueViolation } from "./pg-errors.js";
 export { currentWorkspaceId, withWorkspace } from "./rls.js";

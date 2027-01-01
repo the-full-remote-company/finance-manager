@@ -67,6 +67,12 @@ const nextConfig: NextConfig = {
   // configuration, and CI must prove it. `standalone` is what the container
   // build boots.
   output: "standalone",
+  // Feature 012, FR-006: writes the flag into the build. So registration cannot
+  // be opened by changing a variable on the server, past the release action.
+  // Always one of two values: a missing one would be read while the app runs.
+  env: {
+    REGISTRATION_OPEN: process.env.REGISTRATION_OPEN === "true" ? "true" : "false",
+  },
   transpilePackages: [
     "@finance/core",
     "@finance/ui",

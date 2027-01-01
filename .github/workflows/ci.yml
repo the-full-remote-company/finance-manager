@@ -13,6 +13,8 @@ env:
   DATABASE_URL_OWNER: postgres://owner:owner@localhost:5432/finance
   DATABASE_URL: postgres://app:app@localhost:5432/finance
   SESSION_COOKIE_NAME: __Host-session
+  # Closed unless switched on. The closed registration has its own tests.
+  REGISTRATION_OPEN: "true"
 
 jobs:
   # One job each, so that a red check names what is wrong and hides nothing
@@ -91,6 +93,10 @@ jobs:
       # incomplete change and MUST NOT merge. This is that gate.
       - run: pnpm test:isolation
       - run: pnpm test:integration
+      # The copy of the online database and its restore (feature 012, FR-010),
+      # in two containers of its own. An update of PostgreSQL could break them.
+      - run: sudo apt-get update -q && sudo apt-get install -yq age
+      - run: pnpm test:backup
 
   design-system:
     name: Design system contract
@@ -221,6 +227,11 @@ jobs:
           done
           echo "the self-hosted build did not answer within 120s"
           exit 1
+      # Last, because it replaces the build that the step above has started.
+      # Needs no account and no key. A file missing from this build does not
+      # show in the self-hosted one (feature 012, FR-005).
+      - name: Build for Vercel and look for the password library
+        run: pnpm verify:vercel-build
 
   audit:
     name: Dependency vulnerability scan

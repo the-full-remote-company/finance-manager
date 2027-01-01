@@ -34,6 +34,9 @@ blob-report/
 # Turborepo
 .turbo/
 
+# Vercel CLI: settings of the project and the finished build
+.vercel/
+
 # Editor / OS
 .DS_Store
 .idea/

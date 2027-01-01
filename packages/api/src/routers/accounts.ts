@@ -1,7 +1,6 @@
-import { eq, inArray, or, schema, sql, type Db } from "@finance/db";
+import { eq, inArray, isUniqueViolation, or, schema, sql, type Db } from "@finance/db";
 import { z } from "zod";
 import { appError, notFound, toTrpcError } from "../errors.js";
-import { isUniqueViolation } from "../pg-errors.js";
 import { protectedProcedure, router } from "../trpc.js";
 
 /**

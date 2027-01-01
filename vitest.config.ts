@@ -53,7 +53,18 @@ export default defineConfig({
         test: {
           name: "scripts",
           include: ["scripts/tests/**/*.test.ts"],
+          exclude: ["scripts/tests/backup-roundtrip.test.ts"],
           environment: "node",
+        },
+      },
+      {
+        // The copy of the online database and its restore, with the real tools.
+        // Needs Docker and `age`, starts two containers of its own (feature 012).
+        test: {
+          name: "backup",
+          include: ["scripts/tests/backup-roundtrip.test.ts"],
+          environment: "node",
+          testTimeout: 60_000,
         },
       },
       {
@@ -66,6 +77,9 @@ export default defineConfig({
           ],
           exclude: ["packages/db/tests/isolation/**"],
           environment: "node",
+          // Closed unless switched on (feature 012, FR-006). The tests of the
+          // closed registration take it away again, in register-closed.test.ts.
+          env: { REGISTRATION_OPEN: "true" },
           hookTimeout: 60_000,
           testTimeout: 30_000,
           fileParallelism: false,

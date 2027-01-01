@@ -47,6 +47,11 @@
       "resendingButton": "Wird versendet …",
       "resendSuccess": "Neue Bestätigungs-E-Mail wurde versendet."
     },
+    "registerClosed": {
+      "title": "Registrierung geschlossen",
+      "message": "Zurzeit können keine neuen Konten erstellt werden.",
+      "toSignIn": "Zur Anmeldung"
+    },
     "confirm": {
       "title": "E-Mail-Adresse bestätigen",
       "instructions": "Klicken Sie auf die Schaltfläche unten, um Ihr Konto zu bestätigen.",
