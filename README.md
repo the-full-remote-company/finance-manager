@@ -241,10 +241,12 @@ specs/
   002-email-verification/         Email confirmation spec + tasks — complete
   003-visual-shell/               Visual shell and UI redesign spec + tasks — complete
 
-decisions/                Architecture Decision Records (ADR 0001–0012)
+decisions/                Architecture Decision Records (ADR 0001–0016)
 docs/
   keyboard-traversal.md   Keyboard + screen-reader verification checklist
   pr-description.md       Article compliance statement for the PR
+  processors.md           Companies that process data, with purpose and location
+  future-features.md      Features the owner wants later
 ```
 
 ---
@@ -260,6 +262,8 @@ docs/
 | Read-only service-worker cache, no offline write queue | ADR 0006 |
 | Confirmation email sent after the HTTP response (enumeration resistance) | ADR 0011 |
 | Dependabot + pnpm audit for dependency security | ADR 0012 |
+| Hosting on Vercel and Neon, both in Frankfurt | ADR 0015 |
+| Exception from EU-only hosting while one household uses the app | ADR 0016 |
 
 Full ADRs: `decisions/`
 
@@ -315,33 +319,79 @@ pnpm audit --audit-level moderate
 
 ---
 
+## Branches and releases
+
+- **A specification with one pull request** goes directly into `main`. So do urgent corrections.
+- **A specification with several pull requests** gets its own branch from `main`, named
+  `feature/<number>-<name>`, for example `feature/012-hosting`. Its pull requests go into that branch.
+  One last pull request brings the complete feature into `main`. So `main` never contains half a
+  feature, and a correction can go online while a feature is still being built.
+- The same 12 checks run for both, and only the owner merges.
+- **A merge puts nothing online.** The owner starts a release by hand, and it takes the latest `main`.
+
+### Database changes
+
+During a release, the old version of the app runs for a moment on the changed database. Going back to
+the old version does not undo the change either. So a database change may only **add** at first: a new
+table, or a new column that is optional or has a default. Removing or renaming something
+takes two releases:
+
+1. Add the new column and let the app use it.
+2. Remove the old one in a later release, when no running version needs it any more.
+
+---
+
 ## Production deployment
 
-The app is designed for self-hosting (a single `next start` process + PostgreSQL).
+### Online, for one household
+
+The app runs on Vercel and its database on Neon, both in Frankfurt and free of charge
+([ADR 0015](decisions/0015-hosting-on-vercel-and-neon.md)). This is an exception for the owner's
+household, and registration stays closed
+([ADR 0016](decisions/0016-household-exception.md)). Who processes which data is listed in
+[docs/processors.md](docs/processors.md).
+
+The release action is part of [specification 012](specs/012-hosting/tasks.md), which is still in
+progress.
+
+### Self-hosted
+
+The app also runs without these providers, as a single `next start` process with PostgreSQL 17. CI
+proves it on every pull request.
+
+Two database roles are needed. The **owner role** applies the database changes and needs `BYPASSRLS`,
+otherwise nobody can sign in. The role **`app`** is used by the running app and must not have it.
 
 ```bash
-# Build
+# Only for the three database steps, never for the running app
+export DATABASE_URL_OWNER='postgres://owner:<password>@<host>:5432/<database>'
+
+# 1. Once: create the role `app`. Later only to change its password
+APP_DB_PASSWORD='<password of app>' psql "$DATABASE_URL_OWNER" -f packages/db/scripts/create-app-role.sql
+
+# 2. Check the rights of both roles
+psql "$DATABASE_URL_OWNER" -f packages/db/scripts/verify-roles.sql
+
+# 3. Before every new version: apply the database changes
+pnpm db:migrate
+
+# 4. Build and start, in an environment with the variables below
 pnpm build
-
-# Set environment variables in your deployment:
-#   DATABASE_URL=postgres://app:<password>@<host>:5432/finance
-#   DATABASE_URL_OWNER=postgres://owner:<password>@<host>:5432/finance
-#   SESSION_COOKIE_NAME=__Host-session   ← requires HTTPS
-#   SESSION_TTL_HOURS=720
-#   AUTH_MAX_ATTEMPTS=10
-#   AUTH_WINDOW_MINUTES=15
-#   SMTP_HOST=...
-#   SMTP_PORT=...
-#   SMTP_USER=...
-#   SMTP_PASS=...
-#   SMTP_FROM=noreply@your-domain.com
-#   APP_BASE_URL=https://your-domain.com
-
-# Run migrations against the production database (once, as the owner role)
-DATABASE_URL_OWNER=postgres://owner:<pw>@<host>/finance pnpm db:migrate
-
-# Start
 pnpm start
+```
+
+```text
+DATABASE_URL=postgres://app:<password of app>@<host>:5432/<database>
+SESSION_COOKIE_NAME=__Host-session
+SESSION_TTL_HOURS=720
+AUTH_MAX_ATTEMPTS=10
+AUTH_WINDOW_MINUTES=15
+SMTP_HOST=...
+SMTP_PORT=...
+SMTP_USER=...
+SMTP_PASS=...
+SMTP_FROM=noreply@your-domain.com
+APP_BASE_URL=https://your-domain.com
 ```
 
 > The `__Host-` session cookie prefix requires HTTPS with no `Domain` attribute

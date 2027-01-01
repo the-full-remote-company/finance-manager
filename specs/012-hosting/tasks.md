@@ -32,7 +32,7 @@ description: "Task list for 012-hosting"
 
 **Goal**: Prove Neon, Vercel and GitHub together before anything else is built.
 
-- [ ] T001 [Owner] Do the steps in `setup.md`
+- [x] T001 [Owner] Do the steps in `setup.md`
 - [x] T002 Create the branch `feature/012-hosting` from `main`, and add the documents of this specification in `specs/012-hosting/`
 - [x] T003 [US1] Add `@node-rs/argon2` 2.2.2 to `apps/web/package.json` (research, R3)
 - [x] T004 [P] [US1] _(test first)_ Add a listener for dropped connections to the pool in `packages/db/src/client.ts`. It logs a code, never an address
@@ -42,18 +42,18 @@ description: "Task list for 012-hosting"
 - [x] T008 Add the temporary workflow `trial.yml`. It starts with a push to `feature/012-hosting`, because GitHub shows a button only for workflows on `main`. It uses the environment `production`, creates the role and a separate database `trial`, applies the database changes there and stops if the owner role lacks `BYPASSRLS` or `app` has it (research, R4)
 - [x] T009 [US1] Let the workflow run the isolation tests against the database `trial`, through the pooled address (FR-004). They delete all rows, so the workflow stops if the database has another name. Tests that need rights Neon does not give are reported, not skipped silently
 - [x] T010 [US1] Let the workflow build, upload to Vercel and test: the pages open, an account can be created and signed in, the answer comes from `fra1` (FR-002). Measure the first page after at least 10 minutes without use (SC-003)
-- [ ] T011 At the end of the workflow, also after a failure, delete the database `trial` and the Vercel project of the trial, and check that the final database is still empty. Open the pull request, then follow the checks. The trial itself runs after the merge into the feature branch
-- [ ] T012 Record the results in `verification.md` and report them. **Stop here if Neon or Vercel fails.** The owner decides again. If both work, the owner removes `feature/012-hosting` from the environment `production`
+- [x] T011 At the end of the workflow, also after a failure, delete the database `trial` and the Vercel project of the trial, and check that the final database is still empty. Open the pull request, then follow the checks. The trial itself runs after the merge into the feature branch
+- [x] T012 Record the results in `verification.md` and report them. **Stop here if Neon or Vercel fails.** The owner decides again. If both work, the owner removes `feature/012-hosting` from the environment `production`
 
 ## Phase 2: Rules and decisions, pull request 2
 
-- [ ] T013 Write `decisions/0015-hosting-on-vercel-and-neon.md`: choice, region, dependence, cost of leaving, results of the trial (FR-017). It answers the open question of ADR 0002
-- [ ] T014 Write `decisions/0016-household-exception.md` and `decisions/household-exception.json`: what it deviates from, when it ends, the five points, and that Vercel accepts requests near the device (FR-018, FR-020)
-- [ ] T015 Add the section "Temporary exceptions" to the constitution, version 1.2.0, with its change report. Articles VII and VIII keep their wording
-- [ ] T016 [P] Write `docs/processors.md`: Vercel, Neon and GitHub with purpose, data and location (FR-019)
-- [ ] T017 [P] Write `docs/future-features.md` with "One budget for several accounts" and "Forgot password" (FR-023)
-- [ ] T018 [P] Describe feature branches and the rule for database changes in the README, and correct its section "Production deployment" (FR-021, FR-022)
-- [ ] T038 Remove `trial.yml` and its scripts, so that a later merge does not start the trial again
+- [x] T013 Write `decisions/0015-hosting-on-vercel-and-neon.md`: choice, region, dependence, cost of leaving, results of the trial (FR-017). It answers the open question of ADR 0002
+- [x] T014 Write `decisions/0016-household-exception.md` and `decisions/household-exception.json`: what it deviates from, when it ends, the five points, and that Vercel accepts requests near the device (FR-018, FR-020)
+- [x] T015 Add the section "Temporary exceptions" to the constitution, version 1.2.0, with its change report. Articles VII and VIII keep their wording
+- [x] T016 [P] Write `docs/processors.md`: Vercel, Neon and GitHub with purpose, data and location (FR-019)
+- [x] T017 [P] Write `docs/future-features.md` with "One budget for several accounts" and "Forgot password" (FR-023)
+- [x] T018 [P] Describe feature branches and the rule for database changes in the README, and correct its section "Production deployment" (FR-021, FR-022)
+- [x] T038 Remove `trial.yml` and its scripts, so that a later merge does not start the trial again
 - [ ] T019 [Owner] Read and approve both decision records and the change of the constitution
 
 ## Phase 3: Registration flag, pull request 3

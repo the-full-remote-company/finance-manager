@@ -1,0 +1,32 @@
+{
+  "decision": "decisions/0016-household-exception.md",
+  "inForce": true,
+  "appliesWhile": "Only the owner's household uses the app, and the use is not commercial.",
+  "beforeOpening": [
+    {
+      "point": "Hosting that follows Article VIII, or a new decision about it.",
+      "settled": false,
+      "record": null
+    },
+    {
+      "point": "A plan that allows the use. Vercel's free plan is only for personal or non-commercial use.",
+      "settled": false,
+      "record": null
+    },
+    {
+      "point": "A provider for the confirmation e-mails, and e-mails that are sent reliably online.",
+      "settled": false,
+      "record": null
+    },
+    {
+      "point": "A privacy policy and an imprint, after an examination of what the law requires.",
+      "settled": false,
+      "record": null
+    },
+    {
+      "point": "A function for forgotten passwords.",
+      "settled": false,
+      "record": null
+    }
+  ]
+}
