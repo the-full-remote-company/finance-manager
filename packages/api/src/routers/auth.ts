@@ -238,6 +238,7 @@ export const authRouter = router({
       // client purges every cache and the persisted query store on this same
       // path regardless (FR-035e, asserted end-to-end, not here).
       ctx.clearSessionCookie?.();
+      ctx.clearBrowserCopies?.();
       return { ok: true as const };
     }),
 
@@ -269,8 +270,14 @@ export const authRouter = router({
         .nullable(),
     )
     .query(async ({ ctx }) => {
+      // Feature 013, FR-004: with a session that ended, its copies in the
+      // browser go too. The cookie stays as it is: a slow answer could arrive
+      // after a new sign-in and would end it.
       const session = await resolveSession(ctx.db, ctx.sessionToken);
-      if (!session) return null;
+      if (!session) {
+        ctx.clearBrowserCopies?.();
+        return null;
+      }
 
       return withWorkspace(ctx.db, session.workspaceId, async (tx) => {
         const found = await tx.execute<{ display_name: string }>(
@@ -279,7 +286,10 @@ export const authRouter = router({
         const displayName = found.rows[0]?.display_name;
         // The user row vanished mid-session (deleted account, revoked
         // elsewhere) — the same "no session" answer, not a 500.
-        if (displayName === undefined) return null;
+        if (displayName === undefined) {
+          ctx.clearBrowserCopies?.();
+          return null;
+        }
 
         return {
           userId: session.userId,

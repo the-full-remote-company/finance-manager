@@ -81,7 +81,13 @@ const nextConfig: NextConfig = {
     "@finance/db",
   ],
   headers() {
-    return Promise.resolve([{ source: "/:path*", headers: securityHeaders }]);
+    return Promise.resolve([
+      { source: "/:path*", headers: securityHeaders },
+      // Feature 013, FR-001: no data answer may be stored on the way or by the
+      // browser. Without this, a hosting provider adds a value of its own. The
+      // offline copy is not affected: the service worker writes it on purpose.
+      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
+    ]);
   },
   // This build uses webpack (`next build --webpack` / `next dev --webpack`,
   // see package.json), not the Turbopack default. Every package in this

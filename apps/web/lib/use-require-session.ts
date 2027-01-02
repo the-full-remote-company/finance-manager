@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { deleteOfflineCopy } from "./device-copies.js";
 import { trpc } from "./trpc/browser.js";
 
 /**
@@ -25,7 +26,14 @@ export function useRequireSession(): boolean {
       .then((session) => {
         if (cancelled) return;
         if (session === null) {
-          router.replace("/sign-in");
+          // Feature 013, FR-004: a session that ended by itself leaves no
+          // more behind than a sign-out. A failure must not keep the person
+          // from signing in again.
+          void deleteOfflineCopy()
+            .catch(() => undefined)
+            .then(() => {
+              router.replace("/sign-in");
+            });
           return;
         }
         setReady(true);

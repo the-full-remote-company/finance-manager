@@ -1,5 +1,5 @@
 import { hashIp } from "@finance/auth";
-import { sql, type Database, type Db } from "@finance/db";
+import { sql, type Db } from "@finance/db";
 import { appError, toTrpcError } from "../errors.js";
 
 /**
@@ -65,6 +65,8 @@ export async function consumeRateLimit(
     `,
   );
 
+  await pruneSafely(db, policy);
+
   const row = result.rows[0];
   if (!row) return;
 
@@ -78,9 +80,39 @@ export async function consumeRateLimit(
   }
 }
 
-/** Removes windows that have fully elapsed. Called opportunistically, not on a schedule. */
-export async function pruneRateLimits(db: Database, olderThanMinutes = 60): Promise<void> {
+/** One hour, or the window of the policy if that is longer: a running lock never ends early. */
+const MIN_RETENTION_MINUTES = 60;
+
+/**
+ * Feature 013, FR-006 and FR-007: old counts go with every use of the limit,
+ * and a failure never stands in the way of signing in.
+ *
+ * `transaction` is a savepoint when `db` already is a transaction (account
+ * deletion). Without it, PostgreSQL would refuse every later statement there.
+ */
+async function pruneSafely(db: Db, policy: RateLimitPolicy): Promise<void> {
+  try {
+    await db.transaction((tx) =>
+      pruneRateLimits(tx, Math.max(MIN_RETENTION_MINUTES, policy.windowMinutes)),
+    );
+  } catch {
+    // Without the error: it can carry the values of the statement (FR-009).
+    console.error("old counts of attempts could not be deleted");
+  }
+}
+
+/** Removes windows that have fully elapsed. Called with every use of the limit, not on a schedule. */
+export async function pruneRateLimits(db: Db, olderThanMinutes = 60): Promise<void> {
   await db.execute(
     sql`delete from "auth_attempts" where "window_start" < now() - make_interval(mins => ${olderThanMinutes})`,
   );
+}
+
+/** Removes every count for these identifiers, current ones included, from every address. */
+export async function deleteRateLimits(db: Db, identifiers: readonly string[]): Promise<void> {
+  for (const identifier of identifiers) {
+    await db.execute(
+      sql`delete from "auth_attempts" where "identifier_hash" = ${hashIp(identifier)}`,
+    );
+  }
 }

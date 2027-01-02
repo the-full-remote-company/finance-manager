@@ -3,7 +3,7 @@ import { formatMonth } from "@finance/core";
 import { eq, schema, sql } from "@finance/db";
 import { z } from "zod";
 import { appError, toTrpcError } from "../errors.js";
-import { AUTH_RATE_LIMIT, consumeRateLimit } from "../middleware/rate-limit.js";
+import { AUTH_RATE_LIMIT, consumeRateLimit, deleteRateLimits } from "../middleware/rate-limit.js";
 import { moneyOut } from "../schemas/primitives.js";
 import { protectedProcedure, router } from "../trpc.js";
 
@@ -347,12 +347,12 @@ export const dataRightsRouter = router({
 
       // Re-authentication: verify the password before destroying all data.
       const [user] = await ctx.db
-        .select({ passwordHash: schema.users.passwordHash })
+        .select({ passwordHash: schema.users.passwordHash, email: schema.users.email })
         .from(schema.users)
         .where(eq(schema.users.id, ctx.session.userId));
 
       const valid = await verifyPassword(user?.passwordHash ?? "", input.password);
-      if (!valid) {
+      if (!user || !valid) {
         throw toTrpcError(appError("AUTH_FAILED"));
       }
 
@@ -364,6 +364,10 @@ export const dataRightsRouter = router({
         .delete(schema.workspaces)
         .where(eq(schema.workspaces.id, ctx.session.workspaceId));
 
+      // Feature 013, FR-008: the counts belong to no workspace, so the cascade
+      // does not reach them. In the same transaction: all of it or nothing.
+      await deleteRateLimits(ctx.db, [user.email, ctx.session.userId]);
+
       // Append account_deleted with null workspace_id and user_id so the
       // retained audit row carries no personal data (FR-006, Article VIII).
       const ipHash = ctx.ip !== null ? hashIp(ctx.ip) : null;
@@ -374,6 +378,7 @@ export const dataRightsRouter = router({
 
       // Clear the session cookie so the browser does not reuse a now-dead session.
       ctx.clearSessionCookie?.();
+      ctx.clearBrowserCopies?.();
 
       return { ok: true as const };
     }),

@@ -60,6 +60,32 @@ const stampCachedAt: SerwistPlugin = {
   },
 };
 
+/** Goes up with every successful mutation, sign-out included. */
+let mutations = 0;
+
+/**
+ * Feature 013: an answer that was requested before a mutation must not reach
+ * the cache after it. At sign-out it would put amounts back on the device,
+ * after an edit it would bring back the old ones.
+ *
+ * Checked twice, because a mutation can also finish between the first check
+ * and the end of writing.
+ */
+const dropAnswersFromBeforeMutation: SerwistPlugin = {
+  handlerWillStart: ({ state }) => {
+    if (state) state["mutations"] = mutations;
+    return Promise.resolve();
+  },
+  cacheWillUpdate: ({ response, state }) =>
+    Promise.resolve(state?.["mutations"] === mutations ? response : null),
+  cacheDidUpdate: async ({ cacheName, request, state }) => {
+    if (state?.["mutations"] === mutations) return;
+    const cache = await caches.open(cacheName);
+    await cache.delete(request);
+    if ((await cache.keys()).length === 0) await caches.delete(cacheName);
+  },
+};
+
 /**
  * The wire shape from contracts/errors.md, hand-built here because this runs
  * in the service worker, outside `packages/api`: `-32600` is
@@ -98,7 +124,10 @@ async function handleMutation({ request, url }: RouteHandlerCallbackOptions): Pr
     // fresh, a stale-looking dashboard after an edit does not. Found by an
     // e2e test: editing a commitment's kind and immediately reopening the
     // dashboard still showed the pre-edit figures from this exact cache.
-    if (response.ok) await caches.delete(DASHBOARD_CACHE_NAME);
+    if (response.ok) {
+      mutations += 1;
+      await caches.delete(DASHBOARD_CACHE_NAME);
+    }
     return response;
   } catch {
     const path = url.pathname.slice(TRPC_PREFIX.length) || url.pathname;
@@ -146,7 +175,7 @@ const serwist = new Serwist({
       matcher: ({ url }) => url.pathname.startsWith(DASHBOARD_QUERY_PREFIX),
       handler: new StaleWhileRevalidate({
         cacheName: DASHBOARD_CACHE_NAME,
-        plugins: [stampCachedAt],
+        plugins: [stampCachedAt, dropAnswersFromBeforeMutation],
       }),
     },
   ],

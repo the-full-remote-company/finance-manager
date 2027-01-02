@@ -31,6 +31,12 @@ async function request(path, options = {}) {
   return { response, body: await response.text() };
 }
 
+/** Feature 013, FR-012: the hosting provider can add a value of its own. */
+function expectNotStored({ response }, name) {
+  const value = response.headers.get("cache-control") ?? "nothing";
+  expect(value.includes("no-store"), `${name} may be stored by the browser (${value})`);
+}
+
 /** Only the files of the new build have its name in their address. */
 async function newVersionIsOnline() {
   const end = Date.now() + waitSeconds * 1000;
@@ -64,6 +70,7 @@ async function run() {
     `the app cannot use the database (${String(session.response.status)})`,
   );
   console.log("The app reaches the database.");
+  expectNotStored(session, "a data answer");
 
   if (EXPECTED_REGION) {
     // <where the request arrived>::<where the function ran>::<number>
@@ -88,6 +95,8 @@ async function run() {
     expect(refused, `REGISTRATION IS NOT CLOSED (${String(register.response.status)})`);
   }
   console.log(`Registration is ${open ? "open" : "closed"}.`);
+  expectNotStored(register, "an error answer");
+  console.log("Data answers may not be stored.");
 }
 
 try {
