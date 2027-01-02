@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-02
 
-**Status**: Approved on 2027-01-02
+**Status**: Implemented on 2027-01-02 (approved on 2027-01-02). Details: [verification.md](./verification.md).
 
 **Input**: Owner, 2027-01-02, on the proposal "delete old sign-in attempts, which are currently kept
 forever, and tell browsers not to store your financial data": "Sounds like a good plan. Let's go"

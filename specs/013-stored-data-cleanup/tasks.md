@@ -45,8 +45,8 @@ description: "Task list for 013-stored-data-cleanup"
 - [x] T013 Measure how long sign-out takes in Chromium before and after, with filled browser storage. Report it to the owner before the merge if it adds more than one second
 - [x] T014 Run all local checks against a separate database, end-to-end tests and production build included. Confirm that `packages/api/openapi/openapi.json` does not change. Record the results
 - [x] T015 With the owner's go-ahead: push the branch and open the pull request, with the articles it touches
-- [ ] T016 Follow the twelve checks on GitHub and solve what fails without weakening a check
-- [ ] T017 Record the results, set the status in `spec.md` to implemented and mark the finished tasks
+- [x] T016 Follow the twelve checks on GitHub and solve what fails without weakening a check
+- [x] T017 Record the results, set the status in `spec.md` to implemented and mark the finished tasks
 
 ## Phase 5: After the merge, by the owner
 

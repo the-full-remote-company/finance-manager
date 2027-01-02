@@ -36,7 +36,9 @@ The one failure is the known unstable test of `docs/known-e2e-failures.md`: "a s
 fails immediately with an explanation, and the input is kept". Alone it passed 12 of 12 times. This
 feature does not change that test.
 
-Not run on this computer: the test of the daily copies (`pnpm test:backup`). It runs on GitHub.
+The test of the daily copies (`pnpm test:backup`) ran on GitHub only.
+
+All twelve checks of pull request 26 passed on GitHub on the first run (T016), on commit `2087bd0`.
 
 ## How long sign-out takes (T013)
 
