@@ -17,6 +17,11 @@ export interface Context {
   /** Set by the transport so auth procedures can issue and clear the cookie. */
   readonly setSessionCookie?: ((token: string, expiresAt: Date) => void) | undefined;
   readonly clearSessionCookie?: (() => void) | undefined;
+  /**
+   * Feature 013, FR-003: asks the transport to have the browser remove the
+   * answers it has stored. For every answer after which nobody is signed in.
+   */
+  readonly clearBrowserCopies?: (() => void) | undefined;
 }
 
 /** The identity a protected procedure runs as, resolved by middleware. */

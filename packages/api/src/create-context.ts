@@ -74,11 +74,14 @@ export interface CreateContextResult {
    * comma-joined into.
    */
   readonly cookies: string[];
+  /** Whether a resolver asked for it, read after the resolver returns (feature 013). */
+  readonly mustClearBrowserCopies: () => boolean;
 }
 
 export function createContext(request: Request): CreateContextResult {
   pool ??= createPool();
   const cookies: string[] = [];
+  let clearBrowserCopies = false;
 
   const context: Context = {
     db: createDatabase(pool),
@@ -90,7 +93,10 @@ export function createContext(request: Request): CreateContextResult {
     clearSessionCookie: () => {
       cookies.push(serializeClearedSessionCookie());
     },
+    clearBrowserCopies: () => {
+      clearBrowserCopies = true;
+    },
   };
 
-  return { context, cookies };
+  return { context, cookies, mustClearBrowserCopies: () => clearBrowserCopies };
 }

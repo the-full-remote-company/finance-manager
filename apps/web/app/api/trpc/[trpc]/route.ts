@@ -10,7 +10,7 @@ import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
  * degrades to POST would break FR-035b (VQ-2).
  */
 async function handler(request: Request): Promise<Response> {
-  const { context, cookies } = createContext(request);
+  const { context, cookies, mustClearBrowserCopies } = createContext(request);
 
   const response = await fetchRequestHandler({
     endpoint: "/api/trpc",
@@ -27,9 +27,13 @@ async function handler(request: Request): Promise<Response> {
   // auth.register / auth.signIn / auth.signOut set these on `context` during
   // the call; the fetch adapter has no hook for a resolver to reach the
   // outgoing Response itself, so they are appended here instead.
-  if (cookies.length === 0) return response;
+  const clearCopies = mustClearBrowserCopies();
+  if (cookies.length === 0 && !clearCopies) return response;
   const headers = new Headers(response.headers);
   for (const cookie of cookies) headers.append("Set-Cookie", cookie);
+  // Feature 013, FR-003: only the server can have the browser's own storage
+  // emptied. It does not cover the offline copy, see lib/device-copies.ts.
+  if (clearCopies) headers.set("Clear-Site-Data", '"cache"');
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,

@@ -87,6 +87,7 @@ describe("release: test of the online app", () => {
     status: number;
     body: string;
     region?: string;
+    cacheControl?: string;
   }
 
   const CLOSED: Record<string, Answer> = {
@@ -111,6 +112,7 @@ describe("release: test of the online app", () => {
         requests.push({ path, body });
         const answer = answers[path] ?? { status: 404, body: "" };
         response.statusCode = answer.status;
+        response.setHeader("cache-control", answer.cacheControl ?? "no-store");
         response.setHeader("x-vercel-id", `cle1::${answer.region ?? "fra1"}::abc-123`);
         response.end(answer.body);
       });
@@ -158,6 +160,13 @@ describe("release: test of the online app", () => {
       "another region answers",
       { "/api/trpc/auth.session": { ...CLOSED["/api/trpc/auth.session"], region: "iad1" } },
     ],
+    // The answers of the online app before feature 013.
+    ...["/api/trpc/auth.session", "/api/trpc/auth.register"].map(
+      (path): [string, Record<string, unknown>] => [
+        `the answer of ${path} may be stored`,
+        { [path]: { ...CLOSED[path], cacheControl: "public, max-age=0, must-revalidate" } },
+      ],
+    ),
   ])("fails when %s", async (_, change) => {
     const answers = { ...CLOSED, ...change } as Record<string, Answer>;
     expect((await check(answers)).status).toBe(1);

@@ -1,7 +1,8 @@
+import { hashIp } from "@finance/auth";
 import { createDatabase, createPool, sql, type Database } from "@finance/db";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Context } from "../src/context.js";
-import { AUTH_RATE_LIMIT } from "../src/middleware/rate-limit.js";
+import { AUTH_RATE_LIMIT, consumeRateLimit } from "../src/middleware/rate-limit.js";
 import { appRouter } from "../src/router.js";
 import { registerConfirmedWorkspace } from "./support/session.js";
 
@@ -134,5 +135,64 @@ describe("dataRights.deleteAccount", () => {
       // @ts-expect-error — testing that a wrong confirmation is rejected
       c.dataRights.deleteAccount({ password: PASSWORD, confirmation: "delete" }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  describe("counts of attempts (feature 013, FR-008)", () => {
+    const SECOND_IP = "198.51.100.9";
+
+    async function countsOf(...identifiers: string[]): Promise<number> {
+      const found = await ownerDb.execute<{ identifier: string }>(
+        sql`select encode("identifier_hash", 'hex') as identifier from "auth_attempts"`,
+      );
+      const hashes = identifiers.map((identifier) => hashIp(identifier).toString("hex"));
+      return found.rows.filter((row) => hashes.includes(row.identifier)).length;
+    }
+
+    async function accountWithCounts() {
+      await ownerDb.execute(sql`delete from "auth_attempts"`);
+      const email = `counts-${String(Date.now())}@example.test`;
+      const account = await registerConfirmedWorkspace(appDb, ownerDb, email);
+      for (const ip of ["10.0.0.1", SECOND_IP]) {
+        for (const identifier of [email, account.userId, "other@example.test"]) {
+          await consumeRateLimit(appDb, { identifier, ip }, AUTH_RATE_LIMIT);
+        }
+      }
+      return { ...account, email };
+    }
+
+    it("are gone for the address and the account, from every network address", async () => {
+      const { token, userId, email } = await accountWithCounts();
+      expect(await countsOf(email, userId)).toBeGreaterThanOrEqual(4);
+
+      await callerWithToken(token).dataRights.deleteAccount({
+        password: PASSWORD,
+        confirmation: "DELETE",
+      });
+
+      expect(await countsOf(email, userId)).toBe(0);
+      expect(await countsOf("other@example.test")).toBe(2);
+    });
+
+    it("keep the account if they cannot be deleted", async () => {
+      const { token, workspaceId } = await accountWithCounts();
+      const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      await ownerDb.execute(sql`revoke delete on "auth_attempts" from app`);
+      try {
+        await expect(
+          callerWithToken(token).dataRights.deleteAccount({
+            password: PASSWORD,
+            confirmation: "DELETE",
+          }),
+        ).rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR" });
+      } finally {
+        await ownerDb.execute(sql`grant delete on "auth_attempts" to app`);
+        log.mockRestore();
+      }
+
+      const remaining = await ownerDb.execute(
+        sql`select "id" from "workspaces" where "id" = ${workspaceId}`,
+      );
+      expect(remaining.rows).toHaveLength(1);
+    });
   });
 });

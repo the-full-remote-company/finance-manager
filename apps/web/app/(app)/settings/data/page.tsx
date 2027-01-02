@@ -4,6 +4,7 @@ import { Card, FieldGroup, PageHeader } from "@finance/ui";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useState, type SubmitEvent } from "react";
+import { deleteOfflineCopy } from "../../../../lib/device-copies.js";
 import { toAppClientError, trpc } from "../../../../lib/trpc/browser.js";
 import { useRequireSession } from "../../../../lib/use-require-session.js";
 
@@ -69,10 +70,7 @@ export default function DataRightsPage() {
       await trpc.dataRights.deleteAccount.mutate({ password, confirmation: "DELETE" });
       // T149: purge every cache so no personal data remains on the device
       // (FR-035e). Same path as sign-out in T102.
-      if (typeof caches !== "undefined") {
-        const keys = await caches.keys();
-        await Promise.all(keys.map((key) => caches.delete(key)));
-      }
+      await deleteOfflineCopy();
       router.push("/sign-in");
     } catch (error) {
       const appError = toAppClientError(error);

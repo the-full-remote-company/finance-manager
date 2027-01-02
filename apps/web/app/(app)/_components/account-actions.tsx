@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { deleteOfflineCopy } from "../../../lib/device-copies.js";
 import { trpc } from "../../../lib/trpc/browser.js";
 
 /** The name of the signed-in user, or null until it is known. */
@@ -25,10 +26,7 @@ export function AccountActions({ displayName }: { displayName: string | null }) 
 
   async function handleSignOut() {
     await trpc.auth.signOut.mutate({});
-    if (typeof caches !== "undefined") {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((key) => caches.delete(key)));
-    }
+    await deleteOfflineCopy();
     router.push("/sign-in");
   }
 
