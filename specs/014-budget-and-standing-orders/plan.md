@@ -73,7 +73,7 @@ specs/014-budget-and-standing-orders/
 │   ├── calculation.md         # Contributions, standing orders and changes, with examples
 │   └── api.md                 # New and changed queries and errors
 ├── verification.md            # Recorded results, written during implementation
-└── tasks.md                   # Created by /speckit-tasks, not by this plan
+└── tasks.md                   # One phase per pull request
 ```
 
 ### Source Code (repository root)
