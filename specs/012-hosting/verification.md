@@ -337,14 +337,55 @@ The commands are those of `pnpm verify`, run in parts, with PostgreSQL 17 and se
 "End-to-end and accessibility" is red for `main` at `1870bb4`, because of the known unstable test in
 `us3-offline.spec.ts` (`docs/known-e2e-failures.md`). It was the only failure of 812 tests there.
 
+### The first release, 2027-01-01
+
+Started by the owner (T043) after the merge (T041), with 12 green checks on `main`. Passed at the first
+try, [run 53214757464](https://github.com/the-full-remote-company/finance-manager/actions/runs/53214757464),
+version `6bfbc9d`.
+
+### T044: the online app from outside, 2027-01-01 and 2027-01-02
+
+| Requirement | Result |
+|---|---|
+| Encrypted connection (FR-001) | Valid certificate. TLS 1.2 and 1.3 work, 1.1 does not. Browsers are told to use only encrypted connections (HSTS, two years). **Not tested**: whether an address with `http://` is redirected, because the test environment cannot open one |
+| Security headers | Strict Content-Security-Policy with a new value for every request, no frames, no referrer |
+| Frankfurt (FR-002) | The server function runs in `fra1`. The request came from the USA and arrived in `iad1` |
+| Closed registration (SC-002) | Empty input, a valid and an invalid address: refused 3 of 3 times, with the same answer. The registration page says that it is closed |
+| One manual action, online within 15 minutes (SC-005) | 1 minute 42 seconds |
+| First page after several hours within 10 seconds (SC-003) | **Open, see below** |
+
+| Without use for | Sign-in page | First answer with the database |
+|---|---|---|
+| 6 minutes (after the release) | 1.0 seconds | 1.6 seconds |
+| A night | 1.7 seconds | **18.7 seconds** |
+| 13 minutes | not measured | 2.4 seconds |
+| In use | not measured | 0.3 to 0.5 seconds |
+
+The page itself is fast enough, but the data would have come after 18.7 seconds. The cause is not known.
+Neon names a few hundred milliseconds for waking up. It was measured once, so it has to be repeated before
+SC-003 counts as met or missed.
+
+### Reported by the owner
+
+| Task | Result |
+|---|---|
+| T039, copy and restore with made-up data on the Mac, 2027-01-01 | Passed |
+| T045, account made with the command, sign-in on phone and computer, 2027-01-02 | Worked |
+| T046, real copy made and restored, 2027-01-02 | Worked as expected |
+
+### Found on the way
+
+- **The answers of the API may be stored by the browser.** Online they carry `cache-control: public,
+  max-age=0, must-revalidate`, the default of Vercel, instead of `no-store`. It needs its own specification.
+- **`pnpm backup:install` refuses the public key when the whole line of `age-keygen` is pasted.** It wants only
+  the part that begins with `age1`.
+
 ## Handover
 
-- T040 is done. After the merge (T041), the release follows: T042 to T046.
-- T026 and T039 are the owner's: tick them when the owner has reported them.
-- **Before the first release, `main` needs 12 green checks.** On 2027-01-01, "End-to-end and accessibility" was red for the latest `main` (`docs/known-e2e-failures.md` lists unstable tests). "Re-run failed jobs" is enough if it was one of them.
-- The first release creates the project `finance-manager` at Vercel and the tables at Neon. Watch the step "Vercel: upload the build": reading the previous version and `vercel promote` could not be tried before.
-- The address online is given by Vercel and appears in the summary of the release. T044 checks it from outside. `node scripts/release/check-online.mjs` does a part of it, with the variables that are described in the file.
-- For T045, the address with the role `app`: `docs/operations.md`, "Accounts".
+- All phases are done and the app is online. Open for the owner: T026 (screen-reader check, flag in `.env.local`), T042 (look at the environment `production`) and T048 (bills, after one month).
+- SC-003 has to be measured again after a night without use.
+- **Every release needs 12 green checks on `main`.** The unstable test in `docs/known-e2e-failures.md` can turn "End-to-end and accessibility" red. "Re-run failed jobs" is enough if it was that one.
+- Going back with `vercel promote` after a rollback could not be tried yet.
 - `pg_dump` 17 refuses a server with version 18. A newer PostgreSQL at Neon needs a newer image in `docker-compose.yml` and in `scripts/backup/backup.sh`. A test compares the two. Afterwards run `pnpm backup:install` again.
 - The integration tests run with the flag on (`vitest.config.ts`). A server started by hand for the end-to-end tests needs a build with the flag on.
 - `pnpm run vercel` is the Vercel CLI, pinned in the `package.json`. Dependabot does not update it. Its own dependencies are not in the lockfile, so give it only the keys that a step needs.

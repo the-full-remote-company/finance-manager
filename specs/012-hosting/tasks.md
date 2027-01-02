@@ -82,18 +82,18 @@ description: "Task list for 012-hosting"
 - [x] T035 [US5] _(test first)_ Write `pnpm backup:restore`. It refuses the database `finance` and compares the rows of every table (FR-010)
 - [x] T036 [US5] Add the daily start on macOS, with a command to install and remove it
 - [x] T037 Write `docs/operations.md`: setup and renewal of the keys, release, going back, copy and restore, forgotten password, opening the app for others
-- [ ] T039 [Owner] Install the copies on the Mac and try a copy and a restore with a local database with made-up data
+- [x] T039 [Owner] Install the copies on the Mac and try a copy and a restore with a local database with made-up data
 
 ## Phase 6: Into `main` and online
 
 - [x] T040 Bring changes from `main` into the feature branch, run `pnpm verify` and open the last pull request into `main`
-- [ ] T041 [Owner] Merge. Nothing goes online by this
+- [x] T041 [Owner] Merge. Nothing goes online by this
 - [ ] T042 [Owner] Check in GitHub that the environment `production` accepts only `main`. The rest of the setup is done since T001
-- [ ] T043 [Owner] [US4] Start the first release
-- [ ] T044 Check the online app from outside: no registration, encrypted connection, Frankfurt. Record the results (FR-001, SC-002, SC-003, SC-005)
-- [ ] T045 [Owner] [US3] Create the account with the command, sign in on phone and computer
-- [ ] T046 [Owner] [US5] Make a copy, restore it once and compare (SC-004). **Only then enter real data**
-- [ ] T047 Set the status of the specification to implemented, in a small pull request into `main`
+- [x] T043 [Owner] [US4] Start the first release
+- [x] T044 Check the online app from outside: no registration, encrypted connection, Frankfurt. Record the results (FR-001, SC-002, SC-003, SC-005)
+- [x] T045 [Owner] [US3] Create the account with the command, sign in on phone and computer
+- [x] T046 [Owner] [US5] Make a copy, restore it once and compare (SC-004). **Only then enter real data**
+- [x] T047 Set the status of the specification to implemented, in a small pull request into `main`
 - [ ] T048 [Owner] After one month: check that both bills are 0 € (FR-003, SC-001)
 
 ## Order
