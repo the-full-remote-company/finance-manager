@@ -133,7 +133,7 @@ The commands are those of `pnpm verify`, run in parts, with PostgreSQL 16 and se
 - Registration page: "Zum Inhalt springen", "Zur Anmeldung".
 - Every stop has a visible focus frame.
 
-**Screen reader: open, for the owner** (T026). With VoiceOver on a Mac (Cmd+F5), and a build without the
+**Screen reader: done by the owner on 2027-01-02** (T026). With VoiceOver on a Mac (Cmd+F5), and a build without the
 flag (`REGISTRATION_OPEN=false pnpm build && pnpm start`):
 
 1. Open `/register`. Expected: "Finanzplaner", the heading "Registrierung geschlossen", the sentence, the link "Zur Anmeldung".
@@ -369,7 +369,9 @@ SC-003 counts as met or missed.
 
 | Task | Result |
 |---|---|
+| T026, screen-reader check of both pages and the flag in `.env.local`, 2027-01-02 | Done |
 | T039, copy and restore with made-up data on the Mac, 2027-01-01 | Passed |
+| T042, the environment `production` accepts only `main`, 2027-01-02 | Checked |
 | T045, account made with the command, sign-in on phone and computer, 2027-01-02 | Worked |
 | T046, real copy made and restored, 2027-01-02 | Worked as expected |
 
@@ -382,7 +384,7 @@ SC-003 counts as met or missed.
 
 ## Handover
 
-- All phases are done and the app is online. Open for the owner: T026 (screen-reader check, flag in `.env.local`), T042 (look at the environment `production`) and T048 (bills, after one month).
+- All phases are done and the app is online. Open for the owner: T048 (bills, after one month).
 - SC-003 has to be measured again after a night without use.
 - **Every release needs 12 green checks on `main`.** The unstable test in `docs/known-e2e-failures.md` can turn "End-to-end and accessibility" red. "Re-run failed jobs" is enough if it was that one.
 - Going back with `vercel promote` after a rollback could not be tried yet.

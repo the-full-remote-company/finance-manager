@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Implemented on 2027-01-02 (approved on 2026-12-27). Still open: the speed after a long break (SC-003), and for the owner T026, T042 and T048, see [verification.md](./verification.md).
+**Status**: Implemented on 2027-01-02 (approved on 2026-12-27). Still open: the speed after a long break (SC-003), and the bills after one month (T048), see [verification.md](./verification.md).
 
 **Input**: Owner, 2026-12-27: "Let's go with option 1. Let's definitely close registration for now.
 Please check the deployment option upfront." Option 1 is Vercel's free plan with a free Neon

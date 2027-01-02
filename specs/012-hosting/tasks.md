@@ -64,7 +64,7 @@ description: "Task list for 012-hosting"
 - [x] T023 [US2] Change the sign-in page and the registration page as in `preview/`, with texts in `messages/de.json`
 - [x] T024 [US2] End-to-end test against a second build with a closed registration, on phone and computer, with the accessibility scan
 - [x] T025 [US2] Record the keyboard check, and show the owner images of both pages
-- [ ] T026 [Owner] Review the change of the registration, do the screen-reader check of both pages, and add the flag to `.env.local`
+- [x] T026 [Owner] Review the change of the registration, do the screen-reader check of both pages, and add the flag to `.env.local`
 
 ## Phase 4: Account commands, pull request 4
 
@@ -88,7 +88,7 @@ description: "Task list for 012-hosting"
 
 - [x] T040 Bring changes from `main` into the feature branch, run `pnpm verify` and open the last pull request into `main`
 - [x] T041 [Owner] Merge. Nothing goes online by this
-- [ ] T042 [Owner] Check in GitHub that the environment `production` accepts only `main`. The rest of the setup is done since T001
+- [x] T042 [Owner] Check in GitHub that the environment `production` accepts only `main`. The rest of the setup is done since T001
 - [x] T043 [Owner] [US4] Start the first release
 - [x] T044 Check the online app from outside: no registration, encrypted connection, Frankfurt. Record the results (FR-001, SC-002, SC-003, SC-005)
 - [x] T045 [Owner] [US3] Create the account with the command, sign in on phone and computer
